@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>点点的游戏和学习 · 集合总入口</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧸</text></svg>">
-<meta name="description" content="「点点的游戏和学习」集合类项目总入口：8 个独立的纯前端游戏/学习/测评子项目，各自独立目录（含 README 与 docs），数据驱动、增量更新、打开即用。">
+<meta name="description" content="「点点的游戏和学习」集合类项目总入口：独立的纯前端游戏/学习/测评子项目，各自独立目录（含 README 与 docs），数据驱动、增量更新、打开即用。">
 <style>
 :root{
   --bg:#fff8f0; --bg2:#fff1e2; --paper:#ffffff; --ink:#33291f; --ink-soft:#7a6d5c; --ink-faint:#a99c88;
@@ -370,140 +370,76 @@ footer{margin-top:50px;border-top:1px solid var(--line);background:rgba(255,255,
 <nav class="nav">
   <div class="nav-inner">
     <a class="brand" href="#top">
-      <span class="brand-logo">🎮</span>
-      <span class="brand-txt"><b>点点的游戏和学习</b><small>COLLECTION · 集合总入口</small></span>
+      <span class="brand-logo" id="brandLogo">🎮</span>
+      <span class="brand-txt"><b id="brandName">点点的游戏和学习</b><small id="brandSub">COLLECTION · 集合总入口</small></span>
     </a>
     <button class="nav-search-toggle" id="searchToggle" type="button" aria-label="搜索子项目" aria-expanded="false">🔍</button>
     <div class="nav-search" id="navSearch">
       <span class="ico">🔍</span>
       <input id="searchInput" type="search" placeholder="搜索项目、学科、玩法…" aria-label="搜索子项目">
     </div>
-    <span class="nav-count" id="navCount">8 个子项目</span>
+    <span class="nav-count" id="navCount"></span>
   </div>
 </nav>
 
 <!-- Hero -->
 <header class="hero" id="top">
   <div class="wrap">
-    <span class="hero-badge"><span class="dot"></span>协同项目「点点的游戏和学习」· 集合类项目（总入口 + 独立子目录）</span>
-    <h1>把学习做成<span class="hl">能玩的网页</span><br>8 个独立子项目，一个总入口</h1>
-    <p class="lead">这里是为孩子做的 8 个纯前端小项目：数学口算与奥数、语文拼音与古诗词、英语单词、观察力游戏，还有自我认知测评。每个子项目都是独立目录（含 <b>index.html、README.md、docs/</b>），可单独运行、单独维护；本页是集合总入口，只负责导航与汇总。更新某个子项目只需改动它自己的目录，新增子项目时运行一次构建即可自动出现在这里。</p>
-    <div class="hero-stats">
-      <div class="hstat"><b>8</b><span>个独立子项目</span></div>
-      <div class="hstat"><b>2</b><span>款游戏</span></div>
-      <div class="hstat"><b>4</b><span>个学习工具</span></div>
-      <div class="hstat"><b>2</b><span>套测验测评</span></div>
-    </div>
-    <div class="hero-chips">
-      <span class="hchip">⚡ 打开即玩 · 无需安装</span>
-      <span class="hchip">🧩 独立子目录 · 增量更新</span>
-      <span class="hchip">💾 进度存本机 · 不上传</span>
-      <span class="hchip">🔒 已通过功能与合规评审</span>
-    </div>
+    <span class="hero-badge" id="heroBadge"></span>
+    <h1 id="heroTitle"></h1>
+    <p class="lead" id="heroLead"></p>
+    <div class="hero-stats" id="heroStats"></div>
+    <div class="hero-chips" id="heroChips"></div>
   </div>
-  <div class="hero-emoji">🧸</div>
+  <div class="hero-emoji" id="heroEmoji">🧸</div>
 </header>
 
 <!-- 筛选 -->
 <div class="filterbar">
   <div class="wrap filter-inner">
-    <div class="tabs" id="tabs">
-      <button class="tab active" data-type="all">全部 <span class="n" id="nAll">8</span></button>
-      <button class="tab" data-type="game">🎮 游戏 <span class="n" id="nGame">2</span></button>
-      <button class="tab" data-type="study">📚 学习 <span class="n" id="nStudy">4</span></button>
-      <button class="tab" data-type="quiz">🪞 测评 <span class="n" id="nQuiz">2</span></button>
-    </div>
-    <span class="filter-hint" id="filterHint">点击卡片查看完整说明与合规评审</span>
+    <div class="tabs" id="tabs"></div>
+    <span class="filter-hint" id="filterHint"></span>
   </div>
 </div>
 
 <!-- 卡片网格 -->
 <main class="wrap">
   <section class="grid" id="grid"></section>
-  <div class="empty" id="empty">
-    <div class="big">🔍</div>
-    <div style="font-size:16px;font-weight:800;margin-bottom:6px">没有找到匹配的子项目</div>
-    <div>换个关键词，或清空筛选条件试试。</div>
-  </div>
-  <div class="data-error" id="dataError" style="display:none">
-    <b>⚠️ 项目数据未加载。</b><br>
-    本门户的数据来自同目录的 <code>projects.data.js</code>（由 <code>build.py</code> 从各子项目的 <code>project.json</code> 自动生成）。
-    请确认该文件与 <code>index.html</code> 在同一目录；若缺失，请在集合根目录运行 <code>python3 build.py</code> 重新生成。
-  </div>
+  <div class="empty" id="empty"></div>
+  <div class="data-error" id="dataError" style="display:none"></div>
 </main>
 
 <!-- 架构与使用说明 -->
 <section class="section" id="tech">
   <div class="wrap">
     <div class="sec-head">
-      <div class="kicker">HOW IT WORKS</div>
-      <h2>集合架构 · 增量更新 · 部署</h2>
-      <p>没有后端、没有数据库；根目录是稳定的总入口，每个子项目是自包含、可独立成仓的静态站点。</p>
+      <div class="kicker" id="techKicker"></div>
+      <h2 id="techTitle"></h2>
+      <p id="techIntro"></p>
     </div>
-    <div class="feat-grid">
-      <div class="feat"><div class="fi" style="background:#fff0dc">⚡</div><h4>纯前端 · 打开即玩</h4><p>每个项目都是 HTML/CSS/JS，双击子目录 index.html 即可运行，无需安装 Node、无需构建、无需服务器。</p></div>
-      <div class="feat"><div class="fi" style="background:#e6f6f0">💾</div><h4>数据只存本机</h4><p>成绩、错题、打卡、设置都保存在浏览器 localStorage，不上传任何服务器；清除浏览器数据会重置。</p></div>
-      <div class="feat"><div class="fi" style="background:#eaf1fe">📱</div><h4>多端自适应</h4><p>移动端优先布局，卡片、字号、触控区域都按手机与平板优化，也兼容桌面浏览器。</p></div>
-      <div class="feat"><div class="fi" style="background:#f3edff">🧩</div><h4>独立子项目 + 总入口</h4><p>games/ 下每个目录都是标准 git 项目：index.html、project.json、README.md、docs/（项目说明、合规说明、CHANGELOG）。</p></div>
-      <div class="feat"><div class="fi" style="background:#ffeef0">🔄</div><h4>增量更新 · 自动汇总</h4><p>改已有子项目只动它自己的目录；新增子项目放好目录后运行 python3 build.py，门户自动出现，无需手改 index.html。</p></div>
-      <div class="feat"><div class="fi" style="background:#fff7d6">🔒</div><h4>功能与合规已评审</h4><p>8 个项目均经 Chromium 实测零报错，并核查外部依赖、数据外发、版权与儿童保护；报告见 docs/ 目录。</p></div>
-    </div>
+    <div class="feat-grid" id="featGrid"></div>
 
     <div class="two-col">
       <div class="panel">
         <h3>📁 目录结构</h3>
-        <div class="tree"><span class="dir">diandian-games/</span>                 <span class="cmt"># 集合项目（总入口）</span>
-├── <span class="dir">index.html</span>                <span class="cmt"># 汇总门户（纯模板，不写死数据）</span>
-├── <span class="dir">projects.data.js</span>           <span class="cmt"># 【自动生成】子项目清单，随仓库提交</span>
-├── <span class="dir">build.py</span>                    <span class="cmt"># 扫描 games/*/project.json 汇总+校验</span>
-├── README.md                     <span class="cmt"># 集合项目说明</span>
-├── .gitignore
-├── <span class="dir">docs/</span>                           <span class="cmt"># 集合级文档</span>
-│   ├── 架构与更新规范.md
-│   ├── 子项目功能与合规评审报告.md
-│   └── CHANGELOG.md
-└── <span class="dir">games/</span>                           <span class="cmt"># 8 个独立子项目</span>
-    └── <span class="dir">01-math-mixed/</span>              <span class="cmt"># 每个子项目结构相同 ↓</span>
-        ├── index.html            <span class="cmt"># 网站入口（+ 资源文件）</span>
-        ├── project.json          <span class="cmt"># 元数据契约（门户读取）</span>
-        ├── README.md             <span class="cmt"># git 项目说明</span>
-        └── <span class="dir">docs/</span>
-            ├── 项目说明.md
-            ├── 合规与隐私说明.md
-            └── CHANGELOG.md</div>
+        <div class="tree" id="treeBox"></div>
       </div>
       <div class="panel">
         <h3>🚀 更新 / 新增 / 部署</h3>
-        <ol class="steps">
-          <li><b>本地使用：</b>解压后双击根目录 <span class="code-inline">index.html</span>（数据来自同目录 <span class="code-inline">projects.data.js</span>，无需服务器）；也可在根目录运行 <span class="code-inline">python3 -m http.server 8080</span> 后访问。</li>
-          <li><b>更新已有子项目：</b>只改 <span class="code-inline">games/对应目录/</span> 里的 HTML / 资源 / 文档，门户与其他子项目不受影响；若改动了 <span class="code-inline">project.json</span> 的名称、简介、标签等元信息，回到根目录运行 <span class="code-inline">python3 build.py</span> 刷新清单。</li>
-          <li><b>新增子项目：</b>新建 <span class="code-inline">games/序号-英文名/</span>，放入 <span class="code-inline">index.html</span>、<span class="code-inline">project.json</span>（可复制现有项目改）、<span class="code-inline">README.md</span> 与 <span class="code-inline">docs/</span>，再运行 <span class="code-inline">python3 build.py</span>，门户自动生成卡片，<b>无需修改 index.html</b>。</li>
-          <li><b>独立成仓：</b>每个 <span class="code-inline">games/xx/</span> 自包含，可单独 <span class="code-inline">git init</span>、建远程仓库并部署到 Pages / Vercel / Netlify。</li>
-          <li><b>集合部署：</b>把整个目录（含已生成的 <span class="code-inline">projects.data.js</span>）推到 GitHub Pages 等静态托管即可；也可用 GitHub Actions 在 push 时自动跑 <span class="code-inline">build.py</span>。</li>
-        </ol>
-        <div class="notice">
-          <b>评审与合规提示（2026-12-16）：</b>
-          ① 8 个子项目均通过 Chromium 实测（零报错）与静态合规扫描，完整结论见
-          <a href="docs/子项目功能与合规评审报告.md">docs/子项目功能与合规评审报告.md</a>；
-          ② 眼力挑战 12 张题目图已无损本地化到 <span class="code-inline">assets/</span>，完全离线，图片版权归原作者、仅限家庭学习非商用；
-          ③ 古诗词 / 自画像使用在线中文字体（离线自动回退系统字体），单词发音优先有道 TTS（有系统语音兜底），平翘舌笔顺用公共 CDN（多源兜底）；
-          ④ 奥数导航保留 2 个豆包线上版可选链接，本地 6 模块已闭环；
-          ⑤ 自画像测评结果不构成心理诊断，建议家长陪同使用。
-        </div>
+        <ol class="steps" id="stepsBox"></ol>
+        <div class="notice" id="noticeBox"></div>
       </div>
     </div>
   </div>
 </section>
 
+<!-- 页脚 -->
 <footer>
   <div class="foot-inner">
-    <div class="foot-logo">🧸 点点的游戏和学习</div>
-    <p>集合类项目 · 总入口 + 8 个独立子目录 · 纯前端 · 本地存档 · 增量维护</p>
-    <div class="foot-tags">
-      <span>数学口算</span><span>小学奥数</span><span>语文拼音</span><span>古诗词</span>
-      <span>英语单词</span><span>观察力</span><span>自我认知</span>
-    </div>
-    <p style="margin-top:14px">每个子项目目录均含 README.md 与 docs/（项目说明 · 合规与隐私说明 · CHANGELOG）<br>子项目创建于 2026-12-12 至 2026-12-13 · 集合架构重构与评审于 2026-12-16</p>
+    <div class="foot-logo" id="footLogo"></div>
+    <p id="footLine"></p>
+    <div class="foot-tags" id="footTags"></div>
+    <p id="footDate"></p>
   </div>
 </footer>
 
@@ -531,32 +467,45 @@ footer{margin-top:50px;border-top:1px solid var(--line);background:rgba(255,255,
   </div>
 </div>
 
-<!-- 子项目数据：由 build.py 从 games/*/project.json 生成；普通 script 标签加载，file:// 双击也可用 -->
 <script src="projects.data.js"></script>
+<script src="site.data.js"></script>
 <script>
 /* ============================================================
- * 门户模板：数据全部来自 window.PROJECTS（projects.data.js）
- * 新增/修改子项目后运行 python3 build.py 重新生成数据文件。
+ * 门户渲染引擎（视图层）
+ * 数据来源：
+ *   window.PROJECTS  —— projects.data.js，build.py 从各子项目
+ *                      project.json 自动生成（卡片/弹窗/筛选/搜索）
+ *   window.SITE      —— site.data.js，手工维护的站点文案与配置
+ * 本文件不写死任何项目数量、名称或领域词；统计由 PROJECTS 实时计算。
  * ============================================================ */
+(function(){
+'use strict';
+
+const SITE = window.SITE || {};
+const PROJECTS = Array.isArray(window.PROJECTS) ? window.PROJECTS : [];
+
 const TYPE_META = {
   game : {label:'游戏',     color:'#ff6b6b'},
   study: {label:'学习工具', color:'#f08a3e'},
   quiz : {label:'测验测评', color:'#8b7cf6'}
 };
 
-const PROJECTS = Array.isArray(window.PROJECTS) ? window.PROJECTS : [];
+/* 统计：唯一事实源是 PROJECTS，新增/删除子项目后自动变化 */
+const STATS = {
+  total: PROJECTS.length,
+  game:  PROJECTS.filter(p=>p.type==='game').length,
+  study: PROJECTS.filter(p=>p.type==='study').length,
+  quiz:  PROJECTS.filter(p=>p.type==='quiz').length
+};
 
-const grid = document.getElementById('grid');
-const empty = document.getElementById('empty');
-const dataError = document.getElementById('dataError');
-const searchInput = document.getElementById('searchInput');
-const tabs = document.getElementById('tabs');
-const filterHint = document.getElementById('filterHint');
-let currentType = 'all';
-let keyword = '';
-let filtered = PROJECTS.slice();
-
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function tpl(str, vars){
+  return String(str == null ? '' : str).replace(/\{(\w+)\}/g, function(m,k){
+    return (vars && vars[k] != null) ? vars[k] : m;
+  });
+}
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
 function riskShort(p){
   const r = (p.compliance && p.compliance.risk) || '';
   const short = r.split('（')[0].split('(')[0].trim();
@@ -567,12 +516,112 @@ function riskShort(p){
 }
 function docHref(p, rel){ return encodeURI(`games/${p.dir}/${rel}`); }
 
+/* ---------------- 站点文案 / 结构渲染（数据来自 site.data.js） ---------------- */
+function fillSite(){
+  const $ = id => document.getElementById(id);
+
+  /* meta */
+  if(SITE.meta){
+    document.title = SITE.meta.title;
+    const md = $('metaDesc');
+    if(md) md.setAttribute('content', tpl(SITE.meta.description, STATS));
+  }
+
+  /* 品牌 */
+  if(SITE.brand){
+    $('brandLogo').textContent = SITE.brand.logo;
+    $('brandName').textContent = SITE.brand.name;
+    $('brandSub').textContent = SITE.brand.sub;
+  }
+
+  /* 导航 */
+  const si = $('searchInput');
+  if(si && SITE.nav){
+    si.placeholder = SITE.nav.searchPlaceholder;
+    si.setAttribute('aria-label', SITE.nav.searchAria);
+  }
+  $('navCount').textContent = tpl(SITE.nav && SITE.nav.countTemplate, {n: STATS.total});
+
+  /* Hero */
+  if(SITE.hero){
+    $('heroBadge').textContent = SITE.hero.badge;
+    $('heroTitle').innerHTML = tpl(SITE.hero.titleHtml, STATS);
+    $('heroLead').innerHTML = tpl(SITE.hero.leadHtml, STATS);
+    $('heroEmoji').textContent = SITE.hero.emoji;
+    $('heroStats').innerHTML = (SITE.hero.stats||[]).map(s=>
+      `<div class="hstat"><b>${STATS[s.key] != null ? STATS[s.key] : 0}</b><span>${esc(s.label)}</span></div>`
+    ).join('');
+    $('heroChips').innerHTML = (SITE.hero.chips||[]).map(c=>`<span class="hchip">${esc(c)}</span>`).join('');
+  }
+
+  /* 筛选 tabs：计数由 PROJECTS 实时计算 */
+  $('tabs').innerHTML = (SITE.filters||[]).map(f=>{
+    const n = f.type==='all' ? STATS.total : (STATS[f.type] || 0);
+    const active = f.type==='all' ? ' active' : '';
+    const icon = f.icon ? f.icon + ' ' : '';
+    return `<button class="tab${active}" type="button" data-type="${f.type}">${icon}${esc(f.label)} <span class="n">${n}</span></button>`;
+  }).join('');
+  $('filterHint').textContent = SITE.filterHint ? SITE.filterHint.initial : '';
+
+  /* 空状态 / 数据错误 */
+  if(SITE.empty){
+    $('empty').innerHTML =
+      `<div class="big">${esc(SITE.empty.icon)}</div>` +
+      `<div style="font-size:16px;font-weight:800;margin-bottom:6px">${esc(SITE.empty.title)}</div>` +
+      `<div>${esc(SITE.empty.desc)}</div>`;
+  }
+  if(SITE.dataError){
+    $('dataError').innerHTML = `<b>${esc(SITE.dataError.title)}</b><br>${SITE.dataError.html}`;
+  }
+
+  /* 技术说明区 */
+  if(SITE.tech){
+    $('techKicker').textContent = SITE.tech.kicker;
+    $('techTitle').textContent = SITE.tech.title;
+    $('techIntro').textContent = SITE.tech.intro;
+    $('featGrid').innerHTML = (SITE.tech.features||[]).map(f=>
+      `<div class="feat"><div class="fi" style="background:${f.bg}">${f.icon}</div><h4>${esc(f.title)}</h4><p>${tpl(f.html, STATS)}</p></div>`
+    ).join('');
+    $('treeBox').innerHTML = tpl(SITE.tech.treeHtml, STATS);
+    $('stepsBox').innerHTML = (SITE.tech.steps||[]).map(s=>`<li>${tpl(s, STATS)}</li>`).join('');
+    const nt = SITE.tech.notice;
+    if(nt){
+      $('noticeBox').innerHTML = `<b>${esc(nt.title)}</b> ` + (nt.items||[]).map(it=>tpl(it, STATS)).join(' ');
+    }
+  }
+
+  /* 页脚 */
+  if(SITE.footer){
+    $('footLogo').textContent = SITE.footer.logo;
+    $('footLine').textContent = tpl(SITE.footer.line, STATS);
+    $('footTags').innerHTML = (SITE.footer.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('');
+    $('footDate').innerHTML = tpl(SITE.footer.dateHtml, STATS);
+  }
+
+  /* 弹窗固定按钮 */
+  if(SITE.modal){
+    $('mBack').textContent = SITE.modal.backText;
+    $('mEnter').textContent = SITE.modal.enterText;
+  }
+}
+
+/* ---------------- 卡片渲染 / 筛选 / 搜索 ---------------- */
+const grid = document.getElementById('grid');
+const empty = document.getElementById('empty');
+const dataError = document.getElementById('dataError');
+const searchInput = document.getElementById('searchInput');
+const tabs = document.getElementById('tabs');
+const filterHint = document.getElementById('filterHint');
+let currentType = 'all';
+let keyword = '';
+let filtered = PROJECTS.slice();
+
 function render(){
   if(!PROJECTS.length){
     grid.innerHTML='';
     empty.classList.remove('show');
     dataError.style.display='block';
-    document.getElementById('navCount').textContent='0 个子项目';
+    document.getElementById('navCount').textContent = tpl(SITE.nav && SITE.nav.countTemplate, {n:0});
     return;
   }
   dataError.style.display='none';
@@ -614,8 +663,10 @@ function render(){
     </article>`;
   }).join('');
   empty.classList.toggle('show', filtered.length===0);
-  document.getElementById('navCount').textContent = filtered.length + ' 个子项目';
-  filterHint.textContent = filtered.length ? `共 ${filtered.length} 个项目 · 点击卡片看完整说明与合规评审` : '没有匹配项目';
+  document.getElementById('navCount').textContent = tpl(SITE.nav && SITE.nav.countTemplate, {n: filtered.length});
+  filterHint.textContent = filtered.length
+    ? tpl(SITE.filterHint.template, {n: filtered.length})
+    : SITE.filterHint.empty;
 }
 
 /* 事件委托：卡片 / 说明 / 进入 */
@@ -670,7 +721,7 @@ searchToggle.addEventListener('click', ()=>{
   }
 });
 
-/* ================= Modal ================= */
+/* ---------------- 详情弹窗 ---------------- */
 const mask = document.getElementById('modalMask');
 const mHead = document.getElementById('mHead');
 const mBody = document.getElementById('mBody');
@@ -690,7 +741,7 @@ function complianceHTML(p){
   const actions = (c.actions||[]).map(a=>`<li>${esc(a)}</li>`).join('');
   return `
   <div class="m-section">
-    <h4>🛡 功能与合规评审（2026-12-16）</h4>
+    <h4>${esc(SITE.modal && SITE.modal.complianceTitle)}</h4>
     <div class="m-compliance">
       <div class="mc-verdict"><span class="mc-risk ${rk.cls}">${esc(rk.short)}风险</span><span>${esc(c.verdict)}</span></div>
       ${rows}
@@ -777,7 +828,10 @@ const toTop = document.getElementById('toTop');
 window.addEventListener('scroll', ()=>{ toTop.classList.toggle('show', window.scrollY>600); }, {passive:true});
 toTop.addEventListener('click', ()=>window.scrollTo({top:0,behavior:'smooth'}));
 
+/* 启动：先渲染站点骨架文案，再渲染卡片 */
+fillSite();
 render();
+})();
 </script>
 </body>
 </html>
