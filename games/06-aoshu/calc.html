@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>计算模块 · 巧算闯关</title>
+<style>
+  :root{
+    --ink:#2c2a25;
+    --ink-soft:#6b6558;
+    --paper:#fffdf6;
+    --line:#e8dfca;
+    --accent:#ef6a45;
+    --accent-soft:#ffe9e0;
+    --mint:#2f9e85;
+    --mint-soft:#e2f5ee;
+    --gold:#e9a825;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, #ffeede 0%, transparent 42%),
+      radial-gradient(circle at 88% 4%, #e6f6f0 0%, transparent 40%),
+      radial-gradient(circle at 50% 100%, #fff6dc 0%, transparent 46%),
+      #fbf7ee;
+    min-height:100vh;
+  }
+  /* ===== 顶栏 ===== */
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:12px 18px;
+    background:rgba(251,247,238,.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(232,223,202,.9);
+  }
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;letter-spacing:.5px}
+  .logo{
+    width:30px;height:30px;border-radius:10px;
+    background:linear-gradient(140deg,var(--accent),#f5a05c);
+    color:#fff;font-size:15px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 10px rgba(239,106,69,.28);
+  }
+  .hud{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--ink-soft);font-weight:600}
+  .hud b{color:var(--accent);font-size:15px;font-weight:800}
+  .hud .clock{font-variant-numeric:tabular-nums}
+
+  .mod-back{
+    display:none;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);
+    background:#fff;color:var(--ink);font-size:15px;line-height:1;cursor:pointer;flex:0 0 auto;
+  }
+  .mod-back.show{display:flex;align-items:center;justify-content:center}
+  main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+  .view{animation:pop .28s ease both}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* ===== 首页 ===== */
+  .hero{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:26px;
+    padding:26px 22px 22px;
+    box-shadow:0 10px 30px rgba(120,100,60,.08);
+    position:relative;overflow:hidden;
+  }
+  .hero::before{
+    content:"×";position:absolute;right:14px;top:-18px;
+    font-size:110px;font-weight:800;color:#f3ecd8;line-height:1;
+  }
+  .kicker{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--accent);margin:0 0 10px}
+  .hero h1{margin:0 0 10px;font-size:27px;line-height:1.32;letter-spacing:.5px;position:relative}
+  .hero h1 em{font-style:normal;background:linear-gradient(transparent 62%, #ffe08a 62%);padding:0 2px}
+  .hero p{margin:0;color:var(--ink-soft);font-size:14px;line-height:1.75;max-width:420px}
+
+  .hero-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .btn{
+    border:none;cursor:pointer;font-family:inherit;
+    border-radius:14px;padding:13px 20px;font-size:15px;font-weight:800;
+    transition:transform .12s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:var(--accent);color:#fff;box-shadow:0 8px 18px rgba(239,106,69,.3)}
+  .btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+
+  .sec-title{display:flex;align-items:center;gap:10px;margin:26px 4px 12px;font-size:15px;font-weight:800}
+  .sec-title span.bar{width:4px;height:15px;border-radius:2px;background:var(--accent)}
+  .sec-title small{font-weight:600;color:var(--ink-soft);font-size:12px}
+
+  .stage-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .stage-card{
+    text-align:left;cursor:pointer;font-family:inherit;color:inherit;
+    background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    padding:14px 14px 12px;position:relative;overflow:hidden;
+    transition:transform .14s ease, box-shadow .18s ease, border-color .18s;
+  }
+  .stage-card:active{transform:scale(.98)}
+  .stage-card:hover{box-shadow:0 8px 20px rgba(120,100,60,.1);border-color:#ddcfae}
+  .stage-card .no{font-size:11px;font-weight:800;color:#c9bda3;letter-spacing:1px}
+  .stage-card .nm{font-size:15.5px;font-weight:800;margin:4px 0 3px}
+  .stage-card .ds{font-size:12px;color:var(--ink-soft)}
+  .stage-card .best{font-size:11px;font-weight:700;color:var(--mint);margin-top:7px}
+  .stage-card .best.none{color:#c9bda3}
+  .stage-card .glyph{
+    position:absolute;right:8px;bottom:-10px;font-size:40px;font-weight:800;
+    color:#f5efdd;line-height:1;
+  }
+
+  /* ===== 答题 ===== */
+  .progress{height:7px;border-radius:5px;background:#efe7d5;overflow:hidden;margin:6px 2px 16px}
+  .progress i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--accent),#f5a05c);transition:width .35s ease}
+
+  .qcard{
+    background:var(--paper);border:1px solid var(--line);border-radius:24px;
+    padding:20px 18px 18px;box-shadow:0 10px 28px rgba(120,100,60,.08);
+  }
+  .qmeta{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink-soft)}
+  .tag{background:var(--accent-soft);color:#c8532f;padding:4px 10px;border-radius:20px;font-size:11.5px}
+  .qnote{text-align:center;font-size:13px;line-height:1.75;color:var(--ink-soft);margin-top:12px;padding:0 4px}
+  .expr{
+    text-align:center;font-size:38px;font-weight:800;letter-spacing:2px;
+    margin:22px 0 26px;font-variant-numeric:tabular-nums;
+    word-break:break-word;line-height:1.25;
+  }
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .opt{
+    font-family:inherit;cursor:pointer;
+    background:#fff;border:2px solid var(--line);border-radius:16px;
+    padding:18px 10px;font-size:22px;font-weight:800;color:var(--ink);
+    font-variant-numeric:tabular-nums;
+    transition:transform .12s, border-color .18s, background .18s, color .18s;
+  }
+  .opt:active{transform:scale(.97)}
+  .opt:hover:not(:disabled){border-color:#d9c9a4}
+  .opt:disabled{cursor:default}
+  .opt.ok{background:var(--mint-soft);border-color:var(--mint);color:#17705c}
+  .opt.bad{background:#fde8e4;border-color:#e0705c;color:#b3402c}
+  .opt.dim{opacity:.45}
+
+  .tip{
+    margin-top:16px;background:#fffaf0;border:1px dashed #e2cfa5;border-radius:16px;
+    padding:14px 15px;font-size:13.5px;line-height:1.8;color:#5d5340;
+    animation:pop .25s ease both;
+  }
+  .tip .th{font-weight:800;color:var(--accent);margin-right:6px;font-size:12.5px;letter-spacing:1px}
+  .verdict{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;margin-bottom:8px}
+  .verdict.ok{color:var(--mint)}
+  .verdict.bad{color:#c9482f}
+
+  .qfoot{display:flex;justify-content:flex-end;margin-top:16px}
+
+  /* ===== 结算 ===== */
+  .result{background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:24px 20px;box-shadow:0 10px 30px rgba(120,100,60,.08);text-align:center}
+  .stars{font-size:34px;letter-spacing:6px;color:#e4d9bf;margin:2px 0 6px}
+  .stars .on{color:var(--gold);text-shadow:0 4px 10px rgba(233,168,37,.3)}
+  .score-big{font-size:52px;font-weight:800;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;margin:6px 0}
+  .score-big small{font-size:15px;color:var(--ink-soft);font-weight:700;margin-left:4px}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:20px 0 4px}
+  .stat{background:#fdf8ec;border-radius:14px;padding:12px 6px}
+  .stat b{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+  .stat span{font-size:11.5px;color:var(--ink-soft);font-weight:700}
+
+  .review{margin-top:22px;text-align:left}
+  .review h3{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .review h3 span{background:var(--mint-soft);color:#17705c;font-size:11.5px;padding:3px 9px;border-radius:20px}
+  .rv{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:9px}
+  .rv-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;font-weight:800}
+  .rv-top .ans{color:var(--mint);font-size:14px}
+  .rv p{margin:7px 0 0;font-size:12.5px;line-height:1.75;color:var(--ink-soft)}
+  .allright{background:var(--mint-soft);border:1px dashed #9ed4c3;color:#1a6b58;border-radius:14px;padding:14px;font-size:13.5px;line-height:1.7;font-weight:600}
+
+  .res-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;justify-content:center}
+
+  /* ===== 技巧卡 ===== */
+  .export-tip{
+    background:#fffaf0;border:1px dashed #e2cfa5;border-radius:16px;
+    padding:13px 15px;font-size:13px;line-height:1.8;color:#6a5c40;margin-bottom:4px;
+  }
+  .tech-list{display:grid;gap:11px}
+  .tech{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+  .tech h3{margin:0 0 5px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .tech h3 i{font-style:normal;width:22px;height:22px;border-radius:7px;background:var(--accent-soft);color:#c8532f;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:800}
+  .tech p{margin:0;font-size:12.5px;color:var(--ink-soft);line-height:1.7}
+  .tech code{
+    display:block;margin-top:8px;background:#fdf6e6;border-radius:9px;padding:8px 10px;
+    font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:12.5px;color:#7a5c1f;
+    overflow-x:auto;white-space:nowrap;
+  }
+  footer{text-align:center;font-size:11.5px;color:#b7ab93;padding:6px 16px 26px;line-height:1.7}
+  @media (max-width:360px){
+    .qnote{text-align:center;font-size:13px;line-height:1.75;color:var(--ink-soft);margin-top:12px;padding:0 4px}
+  .expr{font-size:31px}
+    .opt{font-size:19px;padding:15px 8px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="mod-back" id="hubBtn" aria-label="全部模块">←</button>
+  <div class="brand"><span class="logo">计</span>计算模块</div>
+  <div class="hud" id="hud"></div>
+</header>
+
+<main id="app"></main>
+
+<footer>按小学奥数通用模块分类 · 题目均为原创 ｜ 与任何机构无隶属关系</footer>
+
+<script>
+/* 题库：计算模块 14 关，共 296 题，每轮每关随机抽 5 题 */
+const BANK = [
+  {
+    name:'加减凑整', glyph:'＋', desc:'多退少补，先凑整数',
+    items:[
+      {e:'298+457', a:755, t:'把 298 看成 300，多加的 2 要减回来：300+457−2=755'},
+      {e:'386+499', a:885, t:'499 看成 500，多加 1 再减 1：386+500−1=885'},
+      {e:'723−398', a:325, t:'减 398 等于减 400 再加 2：723−400+2=325'},
+      {e:'1000−587', a:413, t:'先减 600，多减的 13 再加回来：1000−600+13=413'},
+      {e:'1999+999', a:2998, t:'两个数一起凑整：2000+1000−1−1=2998'},
+      {e:'654−297', a:357, t:'减 297 等于减 300 再加 3：654−300+3=357'},
+      {e:'458+502', a:960, t:'502 看成 500：458+500+2=960'},
+      {e:'800−256−144', a:400, t:'连减两个数等于减它们的和：256+144=400，800−400=400'},
+      {e:'356+178+44', a:578, t:'先凑整：356+44=400，400+178=578'},
+      {e:'1287−499', a:788, t:'减 499 等于减 500 再加 1：1287−500+1=788'},
+      {e:'1998+299', a:2297, t:'1998 看成 2000、299 看成 300，多加的 2 和 1 都减回来：2000+300−2−1'},
+      {e:'467+298', a:765, t:'298 看成 300，多加 2 再减：300+467−2=765'},
+      {e:'1200−496', a:704, t:'减 496 等于减 500 再加 4：1200−500+4=704'},
+      {e:'573−299', a:274, t:'减 299 等于减 300 再加 1：573−300+1=274'},
+      {e:'246+357+154', a:757, t:'先凑整：246+154=400，400+357=757'},
+      {e:'999+998+997', a:2994, t:'三个数都看成 1000：3000−1−2−3=2994'},
+      {e:'1000−273−127', a:600, t:'连减等于减两数之和：273+127=400，1000−400=600'},
+      {e:'876−399', a:477, t:'减 399 等于减 400 再加 1：876−400+1=477'},
+      {e:'403+598', a:1001, t:'分别凑整：400+600+3−2=1001'},
+      {e:'1500−786−214', a:500, t:'786+214=1000，1500−1000=500'},
+      {e:'78+79+80+81+82', a:400, t:'5 个连续数，用中间数 80×5=400'},
+      {e:'365+278+135', a:778, t:'365+135=500，500+278=778'},
+      {e:'1002−498', a:504, t:'1002−500+2=504'},
+      {e:'199+198+197', a:594, t:'三个数都看成 200：600−1−2−3=594'}
+    ]
+  },
+  {
+    name:'乘除凑整', glyph:'×', desc:'找“好朋友”25×4、125×8',
+    items:[
+      {e:'25×36', a:900, t:'25×4=100，把 36 拆成 4×9：100×9=900'},
+      {e:'125×24', a:3000, t:'125×8=1000，24=8×3：1000×3=3000'},
+      {e:'25×32×125', a:100000, t:'32=4×8，配成 25×4=100 和 125×8=1000，100×1000=100000'},
+      {e:'125×88', a:11000, t:'88=8×11，125×8=1000，再×11=11000'},
+      {e:'5×24×2', a:240, t:'5×2=10，先算 10×24=240'},
+      {e:'7200÷25÷4', a:72, t:'25×4=100，连续除等于除以 100：7200÷100=72'},
+      {e:'800÷25÷4', a:8, t:'25×4=100，800÷100=8'},
+      {e:'3600÷45', a:80, t:'45=9×5，3600÷9=400，400÷5=80'},
+      {e:'96×125', a:12000, t:'96=8×12，125×8=1000，1000×12=12000'},
+      {e:'25×16×5', a:2000, t:'16=4×4，25×4=100，100×4×5=2000'},
+      {e:'125×16', a:2000, t:'16=8×2，125×8=1000，1000×2=2000'},
+      {e:'25×44', a:1100, t:'44=4×11，25×4=100，100×11=1100'},
+      {e:'25×28', a:700, t:'28=4×7，25×4=100，100×7=700'},
+      {e:'125×32', a:4000, t:'32=8×4，125×8=1000，1000×4=4000'},
+      {e:'8×125×7', a:7000, t:'先算 8×125=1000，再×7=7000'},
+      {e:'4800÷25÷4', a:48, t:'25×4=100，4800÷100=48'},
+      {e:'240÷15', a:16, t:'15=3×5，240÷3=80，80÷5=16'},
+      {e:'600÷25', a:24, t:'先×4再÷100：600×4=2400，2400÷100=24'},
+      {e:'25×12×4', a:1200, t:'25×4=100，100×12=1200'},
+      {e:'250×4×7', a:7000, t:'250×4=1000，1000×7=7000'},
+      {e:'88×25', a:2200, t:'88=4×22，25×4=100，100×22=2200'},
+      {e:'500÷125', a:4, t:'125×4=500，所以 500÷125=4'},
+      {e:'3×25×4×7', a:2100, t:'25×4=100，3×7=21，100×21=2100'},
+      {e:'125×8×9', a:9000, t:'125×8=1000，1000×9=9000'}
+    ]
+  },
+  {
+    name:'分配律', glyph:'（', desc:'拆开算、提取公因数',
+    items:[
+      {e:'99×47', a:4653, t:'99 写成 100−1：100×47−47=4700−47=4653'},
+      {e:'101×56', a:5656, t:'101 写成 100+1：5600+56=5656'},
+      {e:'102×43', a:4386, t:'102 写成 100+2：4300+86=4386'},
+      {e:'36×99+36', a:3600, t:'36×99+36×1=36×(99+1)=36×100=3600'},
+      {e:'47×101−47', a:4700, t:'47×101−47×1=47×100=4700'},
+      {e:'25×104', a:2600, t:'104 写成 100+4：2500+100=2600'},
+      {e:'88×125−8×125', a:10000, t:'提取公因数 125：(88−8)×125=80×125=10000'},
+      {e:'35×99', a:3465, t:'35×(100−1)=3500−35=3465'},
+      {e:'12×25−8×25', a:100, t:'提取 25：(12−8)×25=4×25=100'},
+      {e:'999×9', a:8991, t:'1000×9−9=9000−9=8991'},
+      {e:'101×47', a:4747, t:'101 写成 100+1：4700+47=4747'},
+      {e:'99×68', a:6732, t:'100×68−68=6800−68=6732'},
+      {e:'103×24', a:2472, t:'100×24+3×24=2400+72=2472'},
+      {e:'25×98', a:2450, t:'25×(100−2)=2500−50=2450'},
+      {e:'125×808', a:101000, t:'808=800+8：125×800=100000，125×8=1000，合起来 101000'},
+      {e:'48×101−48', a:4800, t:'48×101−48×1=48×100=4800'},
+      {e:'63×99+63', a:6300, t:'63×99+63×1=63×100=6300'},
+      {e:'42×102', a:4284, t:'42×100+42×2=4200+84=4284'},
+      {e:'37×99', a:3663, t:'37×100−37=3700−37=3663'},
+      {e:'25×36+25×64', a:2500, t:'提取 25：(36+64)×25=100×25=2500'},
+      {e:'45×8+55×8', a:800, t:'提取 8：(45+55)×8=100×8=800'},
+      {e:'999×8', a:7992, t:'1000×8−8=8000−8=7992'},
+      {e:'67×101−67', a:6700, t:'67×101−67×1=67×100=6700'},
+      {e:'102×35', a:3570, t:'100×35+2×35=3500+70=3570'}
+    ]
+  },
+  {
+    name:'头同尾合十', glyph:'◇', desc:'两位数乘法秒出答案',
+    items:[
+      {e:'43×47', a:2021, t:'头同尾合十：4×(4+1)=20 放前面，3×7=21 补两位 → 2021'},
+      {e:'62×68', a:4216, t:'6×(6+1)=42，2×8=16 → 4216'},
+      {e:'85×85', a:7225, t:'8×9=72，5×5=25 → 7225'},
+      {e:'37×33', a:1221, t:'3×4=12，7×3=21 → 1221'},
+      {e:'91×99', a:9009, t:'9×10=90，1×9=09（不足两位补 0）→ 9009'},
+      {e:'12×13', a:156, t:'十几乘十几：12+3=15 → 150，再加 2×3=6 → 156'},
+      {e:'14×16', a:224, t:'14+6=20 → 200，再加 4×6=24 → 224'},
+      {e:'17×18', a:306, t:'17+8=25 → 250，再加 7×8=56 → 306'},
+      {e:'24×26', a:624, t:'2×3=6，4×6=24 → 624'},
+      {e:'52×58', a:3016, t:'5×6=30，2×8=16 → 3016'},
+      {e:'46×44', a:2024, t:'4×5=20，6×4=24 → 2024'},
+      {e:'72×78', a:5616, t:'7×8=56，2×8=16 → 5616'},
+      {e:'93×97', a:9021, t:'9×10=90，3×7=21 → 9021'},
+      {e:'28×22', a:616, t:'2×3=6，8×2=16 → 616'},
+      {e:'61×69', a:4209, t:'6×7=42，1×9=09（补 0）→ 4209'},
+      {e:'56×54', a:3024, t:'5×6=30，6×4=24 → 3024'},
+      {e:'16×19', a:304, t:'16+9=25 → 250，再加 6×9=54 → 304'},
+      {e:'13×17', a:221, t:'13+7=20 → 200，再加 3×7=21 → 221'},
+      {e:'81×89', a:7209, t:'8×9=72，1×9=09（补 0）→ 7209'},
+      {e:'34×36', a:1224, t:'3×4=12，4×6=24 → 1224'}
+    ]
+  },
+  {
+    name:'尾同头合十', glyph:'◇', desc:'个位相同，十位凑 10',
+    items:[
+      {e:'47×67', a:3149, t:'头×头+尾 放前面：4×6+7=31，尾×尾=49 补两位 → 3149'},
+      {e:'38×78', a:2964, t:'3×7+8=29，8×8=64 → 2964'},
+      {e:'26×86', a:2236, t:'2×8+6=22，6×6=36 → 2236'},
+      {e:'54×54', a:2916, t:'5×5+4=29，4×4=16 → 2916'},
+      {e:'63×43', a:2709, t:'6×4+3=27，3×3=09 → 2709'},
+      {e:'72×32', a:2304, t:'7×3+2=23，2×2=04 → 2304'},
+      {e:'85×25', a:2125, t:'8×2+5=21，5×5=25 → 2125'},
+      {e:'96×16', a:1536, t:'9×1+6=15，6×6=36 → 1536'},
+      {e:'49×69', a:3381, t:'4×6+9=33，9×9=81 → 3381'},
+      {e:'57×57', a:3249, t:'5×5+7=32，7×7=49 → 3249'},
+      {e:'34×74', a:2516, t:'3×7+4=25，4×4=16 → 2516'},
+      {e:'62×42', a:2604, t:'6×4+2=26，2×2=04 → 2604'},
+      {e:'81×21', a:1701, t:'8×2+1=17，1×1=01 → 1701'},
+      {e:'95×15', a:1425, t:'9×1+5=14，5×5=25 → 1425'},
+      {e:'76×36', a:2736, t:'7×3+6=27，6×6=36 → 2736'},
+      {e:'28×88', a:2464, t:'2×8+8=24，8×8=64 → 2464'},
+      {e:'53×53', a:2809, t:'5×5+3=28，3×3=09 → 2809'},
+      {e:'64×44', a:2816, t:'6×4+4=28，4×4=16 → 2816'},
+      {e:'79×39', a:3081, t:'7×3+9=30，9×9=81 → 3081'},
+      {e:'87×27', a:2349, t:'8×2+7=23，7×7=49 → 2349'}
+    ]
+  },
+  {
+    name:'补数乘法', glyph:'98', desc:'两数都接近 100',
+    items:[
+      {e:'97×96', a:9312, t:'补数 3 和 4：前面 97−4=93，后面 3×4=12 → 9312'},
+      {e:'98×97', a:9506, t:'补数 2 和 3：98−3=95，2×3=06（补两位）→ 9506'},
+      {e:'99×98', a:9702, t:'补数 1 和 2：99−2=97，1×2=02 → 9702'},
+      {e:'96×95', a:9120, t:'补数 4 和 5：96−5=91，4×5=20 → 9120'},
+      {e:'94×93', a:8742, t:'补数 6 和 7：94−7=87，6×7=42 → 8742'},
+      {e:'92×91', a:8372, t:'补数 8 和 9：92−9=83，8×9=72 → 8372'},
+      {e:'99×99', a:9801, t:'补数都是 1：99−1=98，1×1=01 → 9801'},
+      {e:'95×98', a:9310, t:'补数 5 和 2：95−2=93，5×2=10 → 9310'},
+      {e:'90×95', a:8550, t:'补数 10 和 5：90−5=85，10×5=50 → 8550'},
+      {e:'93×99', a:9207, t:'补数 7 和 1：93−1=92，7×1=07 → 9207'},
+      {e:'98×98', a:9604, t:'补数都是 2：98−2=96，2×2=04 → 9604'},
+      {e:'97×97', a:9409, t:'补数都是 3：97−3=94，3×3=09 → 9409'},
+      {e:'96×98', a:9408, t:'补数 4 和 2：96−2=94，4×2=08 → 9408'},
+      {e:'94×96', a:9024, t:'补数 6 和 4：94−4=90，6×4=24 → 9024'},
+      {e:'99×96', a:9504, t:'补数 1 和 4：99−4=95，1×4=04 → 9504'},
+      {e:'92×98', a:9016, t:'补数 8 和 2：92−2=90，8×2=16 → 9016'},
+      {e:'93×95', a:8835, t:'补数 7 和 5：93−5=88，7×5=35 → 8835'},
+      {e:'94×98', a:9212, t:'补数 6 和 2：94−2=92，6×2=12 → 9212'},
+      {e:'95×95', a:9025, t:'补数都是 5：95−5=90，5×5=25 → 9025'},
+      {e:'97×94', a:9118, t:'补数 3 和 6：97−6=91，3×6=18 → 9118'}
+    ]
+  },
+  {
+    name:'平方差', glyph:'²', desc:'互补数相乘最快',
+    items:[
+      {e:'98×102', a:9996, t:'平方差：(100−2)(100+2)=100²−2²=10000−4=9996'},
+      {e:'97×103', a:9991, t:'100²−3²=10000−9=9991'},
+      {e:'45²−35²', a:800, t:'(45+35)×(45−35)=80×10=800'},
+      {e:'76²−24²', a:5200, t:'(76+24)×(76−24)=100×52=5200'},
+      {e:'99×101', a:9999, t:'100²−1²=10000−1=9999'},
+      {e:'68×72', a:4896, t:'70²−2²=4900−4=4896'},
+      {e:'35×45', a:1575, t:'40²−5²=1600−25=1575'},
+      {e:'26×34', a:884, t:'30²−4²=900−16=884'},
+      {e:'104×96', a:9984, t:'100²−4²=10000−16=9984'},
+      {e:'55²−45²', a:1000, t:'(55+45)×(55−45)=100×10=1000'},
+      {e:'95×105', a:9975, t:'100²−5²=10000−25=9975'},
+      {e:'91×109', a:9919, t:'100²−9²=10000−81=9919'},
+      {e:'998×1002', a:999996, t:'1000²−2²=1000000−4=999996'},
+      {e:'8×12', a:96, t:'10²−2²=100−4=96'},
+      {e:'15×25', a:375, t:'20²−5²=400−25=375'},
+      {e:'21×29', a:609, t:'25²−4²=625−16=609'},
+      {e:'63×57', a:3591, t:'60²−3²=3600−9=3591'},
+      {e:'74×66', a:4884, t:'70²−4²=4900−16=4884'},
+      {e:'47×53', a:2491, t:'50²−3²=2500−9=2491'},
+      {e:'65×75', a:4875, t:'70²−5²=4900−25=4875'},
+      {e:'84²−16²', a:6800, t:'(84+16)×(84−16)=100×68=6800'},
+      {e:'39×41', a:1599, t:'40²−1²=1600−1=1599'}
+    ]
+  },
+  {
+    name:'乘 11 规律', glyph:'11', desc:'两边一拉，中间相加',
+    items:[
+      {e:'23×11', a:253, t:'2 和 3 分两边，2+3=5 放中间 → 253'},
+      {e:'45×11', a:495, t:'4 和 5 分两边，4+5=9 放中间 → 495'},
+      {e:'67×11', a:737, t:'6+7=13 要进位：6 变 7，中间留 3 → 737'},
+      {e:'89×11', a:979, t:'8+9=17 要进位：8 前面加 1 变成 9，中间写 7，末尾 9 → 979'},
+      {e:'12×11', a:132, t:'1+2=3 放中间 → 132'},
+      {e:'34×11', a:374, t:'3+4=7 放中间 → 374'},
+      {e:'52×11', a:572, t:'5+2=7 放中间 → 572'},
+      {e:'78×11', a:858, t:'7+8=15 进位：7 变 8，中间 5 → 858'},
+      {e:'99×11', a:1089, t:'9+9=18 进位：前面多出 1 → 1089'},
+      {e:'63×11', a:693, t:'6+3=9 放中间 → 693'},
+      {e:'41×11', a:451, t:'4+1=5 放中间 → 451'},
+      {e:'86×11', a:946, t:'8+6=14 进位：8 变 9，中间 4 → 946'},
+      {e:'95×11', a:1045, t:'9+5=14 进位：前面变成 10，中间 4 → 1045'},
+      {e:'111×11', a:1221, t:'每位是 1，中间相加得 2：1｜2｜2｜1 → 1221'},
+      {e:'123×11', a:1353, t:'1、1+2=3、2+3=5、3 → 1353'},
+      {e:'234×11', a:2574, t:'2、2+3=5、3+4=7、4 → 2574'},
+      {e:'456×11', a:5016, t:'4、4+5=9、5+6=11 进位、6 → 5016'},
+      {e:'365×11', a:4015, t:'3、3+6=9、6+5=11 进位、5 → 4015'},
+      {e:'275×11', a:3025, t:'2、2+7=9、7+5=12 进位、5 → 3025'},
+      {e:'57×11', a:627, t:'5+7=12 进位：5 变 6，中间 2 → 627'}
+    ]
+  },
+  {
+    name:'尾数 5 平方', glyph:'5²', desc:'头×(头+1)，后面接 25',
+    items:[
+      {e:'15²', a:225, t:'1×2=2，后面接 25 → 225'},
+      {e:'25²', a:625, t:'2×3=6，后面接 25 → 625'},
+      {e:'35²', a:1225, t:'3×4=12，后面接 25 → 1225'},
+      {e:'45²', a:2025, t:'4×5=20，后面接 25 → 2025'},
+      {e:'55²', a:3025, t:'5×6=30，后面接 25 → 3025'},
+      {e:'65²', a:4225, t:'6×7=42，后面接 25 → 4225'},
+      {e:'75²', a:5625, t:'7×8=56，后面接 25 → 5625'},
+      {e:'95²', a:9025, t:'9×10=90，后面接 25 → 9025'},
+      {e:'105²', a:11025, t:'10×11=110，后面接 25 → 11025'},
+      {e:'115²', a:13225, t:'11×12=132，后面接 25 → 13225'},
+      {e:'125²', a:15625, t:'12×13=156，后面接 25 → 15625'},
+      {e:'24×5', a:120, t:'乘 5 等于先÷2 再×10：24÷2=12，12×10=120'},
+      {e:'46×5', a:230, t:'46÷2=23，再×10 → 230'},
+      {e:'68×5', a:340, t:'68÷2=34，再×10 → 340'},
+      {e:'124×5', a:620, t:'124÷2=62，再×10 → 620'},
+      {e:'52×5', a:260, t:'52÷2=26，再×10 → 260'},
+      {e:'76×5', a:380, t:'76÷2=38，再×10 → 380'},
+      {e:'25×5', a:125, t:'乘 5 就是×10 再÷2：25×10=250，250÷2=125'},
+      {e:'86×5', a:430, t:'86÷2=43，再×10 → 430'},
+      {e:'125×5', a:625, t:'125×10=1250，再÷2=625'}
+    ]
+  },
+  {
+    name:'等差数列', glyph:'Σ', desc:'首尾配对，一次求和',
+    items:[
+      {e:'1+2+3+…+20', a:210, t:'(首项+末项)×项数÷2：(1+20)×20÷2=210'},
+      {e:'1+2+3+…+50', a:1275, t:'(1+50)×50÷2=1275'},
+      {e:'2+4+6+…+20', a:110, t:'一共 10 项：(2+20)×10÷2=110'},
+      {e:'1+3+5+…+19', a:100, t:'10 个奇数：(1+19)×10÷2=100'},
+      {e:'5+10+15+…+50', a:275, t:'10 项：(5+50)×10÷2=275'},
+      {e:'3+6+9+…+30', a:165, t:'10 项：(3+30)×10÷2=165'},
+      {e:'1+2+3+…+100', a:5050, t:'(1+100)×100÷2=5050'},
+      {e:'2+4+6+…+40', a:420, t:'20 项：(2+40)×20÷2=420'},
+      {e:'11+12+…+20', a:155, t:'10 项：(11+20)×10÷2=155'},
+      {e:'6+7+8+…+15', a:105, t:'10 项：(6+15)×10÷2=105'},
+      {e:'1+2+3+…+30', a:465, t:'(1+30)×30÷2=465'},
+      {e:'1+2+3+…+99', a:4950, t:'(1+99)×99÷2=4950'},
+      {e:'10+20+…+100', a:550, t:'10 项：(10+100)×10÷2=550'},
+      {e:'2+4+6+…+100', a:2550, t:'50 项：(2+100)×50÷2=2550'},
+      {e:'1+3+5+…+29', a:225, t:'15 个奇数：(1+29)×15÷2=225，也正好是 15²'},
+      {e:'4+8+12+…+40', a:220, t:'10 项：(4+40)×10÷2=220'},
+      {e:'7+14+21+…+70', a:385, t:'10 项：(7+70)×10÷2=385'},
+      {e:'1+2+3+…+40', a:820, t:'(1+40)×40÷2=820'},
+      {e:'5+6+7+…+25', a:315, t:'21 项：(5+25)×21÷2=315'},
+      {e:'100+101+…+110', a:1155, t:'11 项：(100+110)×11÷2=1155'},
+      {e:'12+14+16+…+30', a:210, t:'10 项：(12+30)×10÷2=210'},
+      {e:'9+18+27+…+90', a:495, t:'10 项：(9+90)×10÷2=495'}
+    ]
+  },
+  {
+    name:'基准数与分组', glyph:'≈', desc:'一堆差不多的数，找代表',
+    items:[
+      {e:'98+101+99+102+100', a:500, t:'都以 100 为基准：100×5+(−2+1−1+2+0)=500'},
+      {e:'297+302+298+303', a:1200, t:'以 300 为基准：300×4+(−3+2−2+3)=1200'},
+      {e:'81+79+82+78+80', a:400, t:'以 80 为基准：80×5+(1−1+2−2+0)=400'},
+      {e:'105+103+102+107+108', a:525, t:'以 100 为基准：100×5+(5+3+2+7+8)=525'},
+      {e:'203+197+201+199', a:800, t:'以 200 为基准：200×4+(3−3+1−1)=800'},
+      {e:'1+2+3+…+9+10+9+…+2+1', a:100, t:'金字塔数列，和等于中间数的平方：10²=100'},
+      {e:'1+2+3+4+5+4+3+2+1', a:25, t:'金字塔数列：中间数 5，5²=25'},
+      {e:'1+2+3+…+19+20+19+…+1', a:400, t:'金字塔数列：中间数 20，20²=400'},
+      {e:'100−99+98−97+…+2−1', a:50, t:'两两分组，每组都等于 1，一共 50 组 → 50'},
+      {e:'9+99+999', a:1107, t:'都补成整十整百：10+100+1000−3=1107'},
+      {e:'19+199+1999', a:2217, t:'20+200+2000−3=2217'},
+      {e:'999+998+997+996+995', a:4985, t:'以 1000 为基准：1000×5−(1+2+3+4+5)=4985'},
+      {e:'1000−11−89−12−88−13−87−14−86−15−85', a:500, t:'配对凑百：11+89、12+88…共 5 组，1000−500=500'},
+      {e:'1+2+3+…+7+8+7+…+3+2+1', a:64, t:'金字塔数列：中间数 8，8²=64'},
+      {e:'35+36+37+38+39', a:185, t:'5 个连续数，用中间数 37×5=185'},
+      {e:'8+9+10+11+12+13+14', a:77, t:'7 个连续数，中间数 11×7=77'},
+      {e:'9+99+999+9999', a:11106, t:'10+100+1000+10000−4=11106'},
+      {e:'1000−1−2−3−4−5−6−7−8−9', a:955, t:'先算出要减的总和 45：1000−45=955'},
+      {e:'(2+4+6+…+100)−(1+3+5+…+99)', a:50, t:'两列一一对应，每组差 1，一共 50 组 → 50'},
+      {e:'500−101−99−102−98', a:100, t:'后四个数配对：101+99=200，102+98=200，500−400=100'}
+    ]
+  },
+  {
+    name:'除以 5·25·125', glyph:'÷', desc:'拆成×2、×4、×8',
+    items:[
+      {e:'360÷5', a:72, t:'除以 5 等于×2 再÷10：360×2=720，720÷10=72'},
+      {e:'480÷5', a:96, t:'480×2=960，960÷10=96'},
+      {e:'1250÷5', a:250, t:'1250×2=2500，2500÷10=250'},
+      {e:'900÷25', a:36, t:'除以 25 等于×4 再÷100：900×4=3600，3600÷100=36'},
+      {e:'1200÷25', a:48, t:'1200×4=4800，4800÷100=48'},
+      {e:'700÷25', a:28, t:'700×4=2800，2800÷100=28'},
+      {e:'5000÷125', a:40, t:'除以 125 等于×8 再÷1000：5000×8=40000，40000÷1000=40'},
+      {e:'3000÷125', a:24, t:'3000×8=24000，24000÷1000=24'},
+      {e:'46×50', a:2300, t:'×50 等于×100 再÷2：4600÷2=2300'},
+      {e:'24×50', a:1200, t:'24×100=2400，2400÷2=1200'},
+      {e:'12×25', a:300, t:'×25 等于×100 再÷4：1200÷4=300'},
+      {e:'16×125', a:2000, t:'×125 等于×1000 再÷8：16000÷8=2000'},
+      {e:'0.25×36', a:9, t:'0.25 就是 1/4，直接 36÷4=9'},
+      {e:'1.25×8', a:10, t:'1.25 就是 10÷8，8 个 1.25 正好凑 10'},
+      {e:'0.125×32', a:4, t:'0.125 就是 1/8，32÷8=4'},
+      {e:'2.5×4', a:10, t:'2.5 是 10÷4，4 个 2.5 凑成 10'},
+      {e:'0.5×24', a:12, t:'乘 0.5 就是取一半：24÷2=12'},
+      {e:'1.5×6', a:9, t:'1.5×6=1.5×2×3=3×3=9'},
+      {e:'12.5×8', a:100, t:'12.5 是 100÷8，8 个 12.5 凑成 100'},
+      {e:'0.75×4', a:3, t:'0.75 就是 3/4，4 个 3/4 就是 3'}
+    ]
+  },
+  {
+    name:'估算与取整', glyph:'≈', desc:'先估大估小，再动笔',
+    items:[
+      {e:'398×21', a:8000, q:'下面哪个结果最接近？', o:[8000,800,80000,4000], t:'398≈400、21≈20，400×20=8000'},
+      {e:'297×4', a:1200, q:'下面哪个结果最接近？', o:[1200,120,12000,800], t:'297≈300，300×4=1200'},
+      {e:'612÷6', a:100, q:'下面哪个结果最接近？', o:[100,10,1000,60], t:'612≈600，600÷6=100'},
+      {e:'1987+3056', a:5000, q:'下面哪个结果最接近？', o:[5000,4000,6000,500], t:'1987≈2000、3056≈3000，合起来约 5000'},
+      {e:'49×81', a:4000, q:'下面哪个结果最接近？', o:[4000,400,3200,40000], t:'49≈50、81≈80，50×80=4000'},
+      {e:'605×8', a:4800, q:'下面哪个结果最接近？', o:[4800,480,5600,4000], t:'605≈600，600×8=4800'},
+      {e:'312÷8', a:40, q:'下面哪个结果最接近？', o:[40,4,400,30], t:'312≈320，320÷8=40'},
+      {e:'587+391', a:1000, q:'下面哪个结果最接近？', o:[1000,900,1100,100], t:'587≈600、391≈400，约 1000'},
+      {e:'8×697', a:5600, q:'下面哪个结果最接近？', o:[5600,560,4800,7000], t:'697≈700，700×8=5600'},
+      {e:'1213−798', a:400, q:'下面哪个结果最接近？', o:[400,500,300,4000], t:'1213≈1200、798≈800，约 400'},
+      {e:'25×39', a:1000, q:'下面哪个结果最接近？', o:[1000,800,1200,100], t:'39≈40，25×40=1000'},
+      {e:'39×49', a:2000, q:'下面哪个结果最接近？', o:[2000,1600,2400,200], t:'39≈40、49≈50，40×50=2000'},
+      {e:'1998÷4', a:500, q:'下面哪个结果最接近？', o:[500,50,5000,400], t:'1998≈2000，2000÷4=500'},
+      {e:'61×79', a:4800, q:'下面哪个结果最接近？', o:[4800,4200,5400,480], t:'61≈60、79≈80，60×80=4800'},
+      {e:'987×3', a:3000, q:'下面哪个结果最接近？', o:[3000,2700,3300,300], t:'987≈1000，1000×3=3000'},
+      {e:'4032÷8', a:500, q:'下面哪个结果最接近？', o:[500,50,5000,400], t:'4032≈4000，4000÷8=500'},
+      {e:'699+1204', a:1900, q:'下面哪个结果最接近？', o:[1900,1800,2000,190], t:'699≈700、1204≈1200，约 1900'},
+      {e:'52×19', a:1000, q:'下面哪个结果最接近？', o:[1000,800,1200,100], t:'52≈50、19≈20，50×20=1000'},
+      {e:'296×3', a:900, q:'下面哪个结果最接近？', o:[900,600,1200,90], t:'296≈300，300×3=900'},
+      {e:'798×5', a:4000, q:'下面哪个结果最接近？', o:[4000,3500,4500,400], t:'798≈800，800×5=4000'}
+    ]
+  },
+  {
+    name:'定义新运算', glyph:'※', desc:'看懂规则，代入就行',
+    items:[
+      {e:'3※5', a:18, q:'规定 a※b＝a×b＋a，那么', t:'按新规则代入：3×5＋3＝18'},
+      {e:'4◎6', a:20, q:'规定 a◎b＝(a＋b)×2，那么', t:'(4＋6)×2＝20'},
+      {e:'5△7', a:18, q:'规定 a△b＝a×a－b，那么', t:'5×5－7＝18'},
+      {e:'9☆4', a:12, q:'规定 a☆b＝a＋b－1，那么', t:'9＋4－1＝12'},
+      {e:'6#4', a:14, q:'规定 a#b＝a×b－(a＋b)，那么', t:'6×4－(6＋4)＝24－10＝14'},
+      {e:'12⊙3', a:7, q:'规定 a⊙b＝a÷b＋b，那么', t:'12÷3＋3＝4＋3＝7'},
+      {e:'4*5', a:23, q:'规定 a*b＝2a＋3b，那么', t:'2×4＋3×5＝8＋15＝23'},
+      {e:'7▽6', a:48, q:'规定 a▽b＝(a＋1)×b，那么', t:'(7＋1)×6＝48'},
+      {e:'6◇4', a:20, q:'规定 a◇b＝a²－b²，那么', t:'36－16＝20'},
+      {e:'12⊕5', a:30, q:'规定 a⊕b＝a×b÷2，那么', t:'12×5÷2＝30'},
+      {e:'3@7', a:37, q:'规定 a@b＝a×10＋b，那么', t:'3×10＋7＝37，就是把两个数拼起来'},
+      {e:'9%7', a:32, q:'规定 a%b＝(a－b)×(a＋b)，那么', t:'(9－7)×(9＋7)＝2×16＝32'},
+      {e:'8$3', a:40, q:'规定 a$b＝a×(a－b)，那么', t:'8×(8－3)＝8×5＝40'},
+      {e:'7⊗4', a:13, q:'规定 a⊗b＝3a－2b，那么', t:'3×7－2×4＝21－8＝13'},
+      {e:'10⊞2', a:24, q:'规定 a⊞b＝(a－b)×3，那么', t:'(10－2)×3＝8×3＝24'},
+      {e:'5⊛6', a:41, q:'规定 a⊛b＝a×b＋a＋b，那么', t:'30＋5＋6＝41'},
+      {e:'9⊘5', a:54, q:'规定 a⊘b＝a×(b＋1)，那么', t:'9×(5＋1)＝54'},
+      {e:'6⊝9', a:45, q:'规定 a⊝b＝a²＋b，那么', t:'36＋9＝45'},
+      {e:'7◈8', a:48, q:'规定 a◈b＝a×b－b，那么', t:'56－8＝48'},
+      {e:'3★4', a:49, q:'规定 a★b＝(a＋b)²，那么', t:'(3＋4)²＝7×7＝49'}
+    ]
+  }
+];
+
+const TECH = [
+  {h:'加减凑整', p:'加数接近整十、整百，先按整数算：多加的减回来，多减的加回来；连减两个数，等于减去它们的和。', c:'298+457 = 300+457−2 = 755'},
+  {h:'乘除凑整', p:'记住 25×4=100、125×8=1000、5×2=10，把另一个数拆出这个“好朋友”；连续除可以合并成除以它们的积。', c:'25×36 = 25×4×9 = 900'},
+  {h:'乘法分配律', p:'99 看作 100−1，101 看作 100+1；反过来，相同的因数可以提取出来，凑成整百。', c:'99×47 = 100×47−47 = 4653'},
+  {h:'头同尾合十', p:'十位相同、个位和为 10：头×(头+1) 写前面，尾×尾 补两位。', c:'43×47 → 4×5=20，3×7=21 → 2021'},
+  {h:'尾同头合十', p:'个位相同、十位和为 10：头×头+尾 写前面，尾×尾 补两位。', c:'47×67 → 4×6+7=31，7×7=49 → 3149'},
+  {h:'补数乘法', p:'两个数都接近 100：前部 = 一个数减去另一个数的补数，后部 = 两个补数相乘（不足两位补 0）。', c:'97×96 → 97−4=93，3×4=12 → 9312'},
+  {h:'平方差', p:'(a−b)(a+b)=a²−b²。两数关于同一个整数对称时最好用，差几就减几的平方。', c:'98×102 = 100²−2² = 9996'},
+  {h:'乘 11 规律', p:'两边一拉，中间相加：首位和末位移到两边，相邻两数相加放中间，满十向前进 1。', c:'456×11 → 4｜9｜11｜6 → 5016'},
+  {h:'尾数 5 平方', p:'头×(头+1) 写前面，后面直接接 25；乘 5 就是×10 再÷2。', c:'65² → 6×7=42 → 4225'},
+  {h:'等差数列', p:'(首项+末项)×项数÷2；n 个连续奇数相加正好等于 n²；金字塔数列 1+2+…+n+…+1 = n²。', c:'1+2+…+20 = (1+20)×20÷2 = 210'},
+  {h:'基准数与分组', p:'一堆接近的数，先按「基准数×个数」，再把每个数与基准的差多退少补；能凑整百的，两两分组。', c:'98+101+99+102+100 = 100×5+0 = 500'},
+  {h:'除以 5·25·125', p:'÷5=×2÷10，÷25=×4÷100，÷125=×8÷1000；乘过来同样好用。0.25=1/4、0.125=1/8。', c:'360÷5 = 360×2÷10 = 72'},
+  {h:'估算与取整', p:'把数看成整十、整百再算。一个数估大了、另一个就要估小，误差才不会越滚越大。', c:'398×21 ≈ 400×20 = 8000'},
+  {h:'定义新运算', p:'符号的规则是新规定的：先把规则里的 a、b 换成题目给的数，严格照新规则算，别套用原来的算法。', c:'a※b = a×b+a，3※5 = 3×5+3 = 18'}
+];
+
+
+/* =========================================================
+   工具函数
+   ========================================================= */
+const PER_ROUND = 5;
+const KEY = 'qiaosuan_best_v2';
+
+/* 12 关按技法分成 4 类 */
+const GROUPS = [
+  {name:'凑整与拆数', hint:'把数变成好算的样子', from:0,  to:3},
+  {name:'乘法速算公式', hint:'背下来就能直接用', from:3,  to:9},
+  {name:'求和与分组', hint:'一堆数相加怎么最快', from:9,  to:11},
+  {name:'除法与小数', hint:'除以 5、25、125 的捷径', from:11, to:12},
+  {name:'估算与取整', hint:'先估大估小，再动笔', from:12, to:13},
+  {name:'定义新运算', hint:'看懂规则，代入就行', from:13, to:14}
+];
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    const t=a[i]; a[i]=a[j]; a[j]=t;
+  }
+  return a;
+}
+
+/* 由正确答案生成 3 个“像模像样”的干扰项：改数位、错位、差一个进位 */
+function optionsFor(a){
+  const s=String(a), n=s.length, cand=[];
+  for(let i=0;i<n;i++){
+    const d=+s[i];
+    [d+1,d-1].forEach(dd=>{
+      if(dd>=0&&dd<=9&&dd!==d) cand.push(+(s.slice(0,i)+dd+s.slice(i+1)));
+    });
+  }
+  for(let k=0;k<n;k++){
+    const p=Math.pow(10,k);
+    cand.push(a+p, a-p);
+  }
+  [1,2,9,10,11].forEach(v=>cand.push(a+v, a-v));
+  const rev=+(s.split('').reverse().join(''));
+  cand.push(rev, a*10);
+  if(a%10===0) cand.push(a/10);
+
+  const seen=new Set([a]);
+  const pool=[];
+  cand.forEach(v=>{
+    if(!Number.isInteger(v)||v<=0||seen.has(v)) return;
+    if(String(v).length>n+1||String(v).length<n-1) return;
+    seen.add(v); pool.push(v);
+  });
+
+  // 越接近正确答案越优先当干扰项，同时保留一点随机
+  pool.forEach(v=>{ v.__score = Math.abs(v-a) + Math.random()*Math.max(3, a*0.05); });
+  pool.sort((x,y)=>x.__score-y.__score);
+
+  const near = pool.slice(0, Math.min(pool.length, 7));
+  const pick = shuffle(near).slice(0,3);
+  while(pick.length<3){
+    const v = a + (Math.floor(Math.random()*9)+1) * Math.pow(10, Math.floor(Math.random()*Math.max(1,n-1))) * (Math.random()<.5?-1:1);
+    if(v>0 && v!==a && !pick.includes(v)) pick.push(v);
+  }
+  return shuffle([a, ...pick.slice(0,3)]);
+}
+
+function getBest(){
+  try{ return JSON.parse(localStorage.getItem(KEY)||'{}') }catch(e){ return {} }
+}
+function saveBest(stage, score){
+  const b=getBest();
+  if(!b[stage] || score>b[stage]){ b[stage]=score; try{ localStorage.setItem(KEY, JSON.stringify(b)) }catch(e){} }
+}
+function fmtTime(ms){
+  const s=Math.floor(ms/1000);
+  const m=Math.floor(s/60);
+  return String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+
+/* =========================================================
+   状态与路由
+   ========================================================= */
+const S = {view:'home', stage:0, qs:[], idx:0, picked:null, log:[], score:0, combo:0, t0:0, timer:null};
+
+const app = document.getElementById('app');
+const hud = document.getElementById('hud');
+
+function stopTimer(){ if(S.timer){ clearInterval(S.timer); S.timer=null; } }
+
+function updateHud(){
+  if(S.view==='quiz'){
+    hud.innerHTML = '<span>得分 <b>'+S.score+'</b></span><span class="clock" id="clock">'+fmtTime(Date.now()-S.t0)+'</span>';
+  }else if(S.view==='tech'){
+    hud.innerHTML = '<span>速算技巧卡</span>';
+  }else{
+    hud.innerHTML = '<span>计算模块 · 14 关</span>';
+  }
+}
+
+/* ---------- 首页 ---------- */
+function renderHome(){
+  S.view='home'; stopTimer(); updateHud();
+  const best=getBest();
+
+  const sections = GROUPS.map(g=>{
+    const cards = BANK.slice(g.from,g.to).map((s,k)=>{
+      const i=g.from+k, b=best[i];
+      return `<button class="stage-card" data-stage="${i}">
+        <div class="no">第 ${i+1} 关</div>
+        <div class="nm">${s.name}</div>
+        <div class="ds">${s.desc}</div>
+        <div class="best ${b?'':'none'}">${b?'最佳 '+b+' 分':'还没挑战'}</div>
+        <div class="glyph">${s.glyph}</div>
+      </button>`;
+    }).join('');
+    const n = g.to-g.from;
+    return `<div class="sec-title"><span class="bar"></span>${g.name}<small>${g.hint} · ${n} 关</small></div>
+      <div class="stage-grid">${cards}</div>`;
+  }).join('');
+
+  app.innerHTML = `<section class="view">
+    <div class="hero">
+      <p class="kicker">模块一 · 计算</p>
+      <h1>不算不知道，<br>一算<em>有捷径</em>。</h1>
+      <p>6 类技巧、14 个关卡、296 道题。每轮随机抽 5 道，两三分钟一轮；先学方法，再靠手熟。</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="startAll">从第一关开始</button>
+        <button class="btn btn-ghost" id="toTech">看技巧分类</button>
+      </div>
+    </div>
+    ${sections}
+  </section>`;
+
+  app.querySelectorAll('.stage-card').forEach(el=>{
+    el.addEventListener('click', ()=>startStage(+el.dataset.stage));
+  });
+  document.getElementById('startAll').addEventListener('click', ()=>startStage(0));
+  document.getElementById('toTech').addEventListener('click', renderTech);
+}
+
+/* ---------- 技巧卡（按分类整理） ---------- */
+function renderTech(){
+  S.view='tech'; stopTimer(); updateHud();
+  const groups = GROUPS.map(g=>{
+    const cards = TECH.slice(g.from,g.to).map((t,k)=>{
+      const i=g.from+k;
+      return `<div class="tech">
+        <h3><i>${i+1}</i>${t.h}</h3>
+        <p>${t.p}</p>
+        <code>${t.c}</code>
+      </div>`;
+    }).join('');
+    return `<div class="sec-title"><span class="bar"></span>${g.name}<small>${g.hint}</small></div>
+      <div class="tech-list">${cards}</div>`;
+  }).join('');
+
+  app.innerHTML = `<section class="view">
+    <div class="export-tip">12 个技巧，分四类：先学「凑整与拆数」打底，再背「乘法速算公式」，最后用「求和与分组」「除法与小数」提速。</div>
+    ${groups}
+    <div class="res-actions">
+      <button class="btn btn-primary" id="backHome">回首页闯关</button>
+    </div>
+  </section>`;
+  document.getElementById('backHome').addEventListener('click', renderHome);
+}
+
+/* ---------- 开始一关 ---------- */
+function startStage(i){
+  S.stage=i; S.idx=0; S.picked=null; S.log=[]; S.score=0; S.combo=0;
+  S.t0=Date.now();
+  S.qs = shuffle(BANK[i].items.slice()).slice(0, PER_ROUND).map(q=>({
+    e:q.e, a:q.a, t:q.t, q:q.q||'', opts:q.o?shuffle(q.o.slice()):optionsFor(q.a)
+  }));
+  S.view='quiz';
+  stopTimer();
+  S.timer = setInterval(()=>{
+    const c=document.getElementById('clock');
+    if(c) c.textContent = fmtTime(Date.now()-S.t0);
+  }, 500);
+  renderQuiz();
+}
+
+/* ---------- 答题界面 ---------- */
+function renderQuiz(){
+  updateHud();
+  const q=S.qs[S.idx];
+  const pct = Math.round(S.idx/PER_ROUND*100);
+
+  app.innerHTML = `<section class="view">
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    <div class="qcard">
+      <div class="qmeta">
+        <span>第 ${S.idx+1} / ${PER_ROUND} 题</span>
+        <span class="tag">${BANK[S.stage].name}</span>
+      </div>
+      ${q.q?'<div class="qnote">'+q.q+'</div>':''}
+      <div class="expr">${q.e}</div>
+      <div class="opts" id="opts">
+        ${q.opts.map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join('')}
+      </div>
+      <div id="feedback"></div>
+    </div>
+    <div class="qfoot" id="qfoot"></div>
+  </section>`;
+
+  app.querySelectorAll('.opt').forEach(btn=>{
+    btn.addEventListener('click', ()=>answer(+btn.dataset.v));
+  });
+}
+
+/* ---------- 判题 ---------- */
+function answer(v){
+  if(S.picked!==null) return;
+  S.picked=v;
+  const q=S.qs[S.idx];
+  const right = v===q.a;
+  S.log.push({e:q.e, a:q.a, t:q.t, picked:v, right});
+
+  let gain=0;
+  if(right){
+    S.combo++;
+    gain = 100 + (S.combo-1)*20;
+    S.score += gain;
+  }else{
+    S.combo=0;
+  }
+  updateHud();
+  if(!right) hud.innerHTML = '<span>得分 <b>'+S.score+'</b></span><span class="clock" id="clock">'+fmtTime(Date.now()-S.t0)+'</span>';
+
+  app.querySelectorAll('.opt').forEach(b=>{
+    const val=+b.dataset.v;
+    b.disabled=true;
+    if(val===q.a) b.classList.add('ok');
+    else if(val===v) b.classList.add('bad');
+    else b.classList.add('dim');
+  });
+
+  document.getElementById('feedback').innerHTML = `
+    <div class="tip">
+      <div class="verdict ${right?'ok':'bad'}">
+        ${right?'✓ 答对了'+(gain>100?'　+'+gain+' 分（连对加成）':'　+100 分'):'✗ 差一点，正确答案是 '+q.a}
+      </div>
+      <span class="th">巧算思路</span>${q.t}
+    </div>`;
+
+  const last = S.idx===PER_ROUND-1;
+  document.getElementById('qfoot').innerHTML =
+    `<button class="btn btn-primary" id="nextBtn">${last?'看成绩':'下一题'}</button>`;
+  document.getElementById('nextBtn').addEventListener('click', ()=>{
+    if(last){ finish(); } else {
+      S.idx++; S.picked=null; renderQuiz();
+      document.querySelector('.progress i').style.width = Math.round(S.idx/PER_ROUND*100)+'%';
+    }
+  });
+}
+
+/* ---------- 结算 ---------- */
+function finish(){
+  stopTimer();
+  const used = Date.now()-S.t0;
+  const correct = S.log.filter(x=>x.right).length;
+  const rate = Math.round(correct/PER_ROUND*100);
+  saveBest(S.stage, S.score);
+
+  const stars = rate>=100?3 : rate>=80?2 : rate>=60?1 : 0;
+  const title = stars===3?'巧算小达人！' : stars===2?'很稳，再加把劲' : stars===1?'方法记住了吗？' : '再来一次会更好';
+  const starHtml = [0,1,2].map(i=>`<span class="${i<stars?'on':''}">★</span>`).join('');
+
+  const wrong = S.log.filter(x=>!x.right);
+  const reviewHtml = wrong.length
+    ? `<div class="review">
+         <h3>这 ${wrong.length} 题再看看 <span>错题回顾</span></h3>
+         ${wrong.map(w=>`<div class="rv">
+            <div class="rv-top"><span>${w.e}</span><span class="ans">= ${w.a}</span></div>
+            <p>你选了 ${w.picked}　·　${w.t}</p>
+          </div>`).join('')}
+       </div>`
+    : `<div class="review"><div class="allright">全部答对，5 道题的巧算方法你都用对了 👏</div></div>`;
+
+  const nextStage = S.stage < BANK.length-1 ? S.stage+1 : 0;
+  const nextLabel = S.stage < BANK.length-1 ? '挑战第 '+(nextStage+1)+' 关' : '回到第一关';
+
+  app.innerHTML = `<section class="view">
+    <div class="result">
+      <div class="stars">${starHtml}</div>
+      <div style="font-weight:800;font-size:16px;margin-bottom:2px">${title}</div>
+      <div class="score-big">${S.score}<small>分</small></div>
+      <div class="stats">
+        <div class="stat"><b>${correct}/${PER_ROUND}</b><span>答对题数</span></div>
+        <div class="stat"><b>${rate}%</b><span>正确率</span></div>
+        <div class="stat"><b>${fmtTime(used)}</b><span>用时</span></div>
+      </div>
+      ${reviewHtml}
+      <div class="res-actions">
+        <button class="btn btn-primary" id="againBtn">再来一轮</button>
+        <button class="btn btn-ghost" id="nextStageBtn">${nextLabel}</button>
+        <button class="btn btn-ghost" id="homeBtn">回首页</button>
+      </div>
+    </div>
+  </section>`;
+
+  document.getElementById('againBtn').addEventListener('click', ()=>startStage(S.stage));
+  document.getElementById('nextStageBtn').addEventListener('click', ()=>startStage(nextStage));
+  document.getElementById('homeBtn').addEventListener('click', renderHome);
+  S.view='result';
+  updateHud();
+}
+
+const HUB_URL = 'index.html';  /* 发布后回填模块首页地址 */
+document.getElementById('hubBtn').addEventListener('click',()=>{ if(HUB_URL) location.href=HUB_URL; });
+if(HUB_URL) document.getElementById('hubBtn').classList.add('show');
+
+renderHome();
+</script>
+</body>
+</html>

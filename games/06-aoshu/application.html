@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>应用题模块 · 奥数闯关</title>
+<style>
+  :root{
+    --ink:#242220;
+    --ink-soft:#6d675c;
+    --paper:#ffffff;
+    --bg:#fdf6e9;
+    --violet:#7b5cff;
+    --violet-soft:#ece7ff;
+    --mint:#19b98a;
+    --mint-soft:#dcf7ec;
+    --coral:#ff6b57;
+    --coral-soft:#ffe4de;
+    --yellow:#ffc93c;
+    --yellow-soft:#fff3cf;
+    --sky:#3aa0ff;
+    --sky-soft:#e0efff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    color:var(--ink);background:var(--bg);min-height:100vh;
+    background-image:
+      radial-gradient(circle at 8% 2%, #ffe9c9 0%, transparent 38%),
+      radial-gradient(circle at 92% 6%, #e3ddff 0%, transparent 36%),
+      radial-gradient(circle at 50% 100%, #d9f5ea 0%, transparent 40%);
+  }
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+    padding:10px 14px;background:rgba(253,246,233,.9);backdrop-filter:blur(10px);
+    border-bottom:2px solid rgba(36,34,32,.9);
+  }
+  .mod-back{
+    display:none;width:32px;height:32px;border-radius:11px;border:2px solid var(--ink);
+    background:#fff;color:var(--ink);font-size:15px;cursor:pointer;flex:0 0 auto;
+  }
+  .mod-back.show{display:block}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:17px;flex:1;min-width:0}
+  .logo{
+    width:30px;height:30px;border-radius:10px;background:var(--violet);color:#fff;
+    font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);flex:0 0 auto;
+  }
+  .hud{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:var(--ink-soft)}
+  .hud b{color:var(--coral);font-size:15px}
+  .streak{background:var(--yellow);border:2px solid var(--ink);border-radius:20px;padding:2px 9px;font-size:12px;color:var(--ink);display:none}
+  .streak.show{display:inline-block;animation:pop .3s ease}
+
+  main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+  .view{animation:fade .25s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+  /* ---------- 首页 ---------- */
+  .hero{
+    background:var(--paper);border:3px solid var(--ink);border-radius:24px;
+    padding:22px 20px 18px;box-shadow:6px 6px 0 rgba(36,34,32,.14);position:relative;overflow:hidden;
+  }
+  .hero .blob{
+    position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;
+    background:var(--yellow-soft);border:3px solid var(--ink);opacity:.55;
+  }
+  .hero .emoji{font-size:32px;position:relative}
+  .hero h1{margin:6px 0 8px;font-size:25px;line-height:1.32;position:relative}
+  .hero h1 u{text-decoration:none;background:linear-gradient(transparent 58%, #ffe27a 58%);padding:0 2px}
+  .hero p{margin:0;color:var(--ink-soft);font-size:13.5px;line-height:1.8;max-width:420px;position:relative}
+
+  .btn{
+    font-family:inherit;font-weight:900;font-size:15px;border:3px solid var(--ink);border-radius:15px;
+    padding:12px 18px;cursor:pointer;background:#fff;color:var(--ink);
+    box-shadow:4px 4px 0 rgba(36,34,32,.9);transition:transform .1s, box-shadow .1s;
+  }
+  .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(36,34,32,.9)}
+  .btn-primary{background:var(--coral);color:#fff}
+  .btn-mint{background:var(--mint);color:#fff}
+  .btn-yellow{background:var(--yellow)}
+
+  .sec{display:flex;align-items:center;gap:9px;margin:22px 4px 12px;font-size:15px;font-weight:900}
+  .sec .dot{width:11px;height:11px;border-radius:4px;background:var(--coral);border:2px solid var(--ink)}
+  .sec small{font-weight:700;color:var(--ink-soft);font-size:12px}
+
+  .topic{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-family:inherit;color:inherit;
+    background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:14px 15px;margin-bottom:12px;
+    cursor:pointer;box-shadow:5px 5px 0 rgba(36,34,32,.13);transition:transform .1s, box-shadow .1s;
+  }
+  .topic:active{transform:translate(4px,4px);box-shadow:1px 1px 0 rgba(36,34,32,.13)}
+  .topic .ic{
+    flex:0 0 auto;width:46px;height:46px;border-radius:14px;border:2.5px solid var(--ink);
+    display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--violet-soft);
+  }
+  .topic:nth-child(2) .ic{background:var(--mint-soft)}
+  .topic:nth-child(3) .ic{background:var(--yellow-soft)}
+  .topic:nth-child(4) .ic{background:var(--coral-soft)}
+  .topic .tx{flex:1;min-width:0}
+  .topic .nm{display:block;font-size:16px;font-weight:900;margin-bottom:2px}
+  .topic .ds{display:block;font-size:12px;color:var(--ink-soft);line-height:1.55}
+  .topic .best{flex:0 0 auto;font-size:11.5px;font-weight:900;padding:4px 8px;border-radius:20px;background:#f2eee4;color:#9a917f;white-space:nowrap;border:2px solid transparent}
+  .topic .best.has{background:var(--mint-soft);color:#0d7a5b;border-color:#9edcc8}
+
+  /* ---------- 答题 ---------- */
+  .dots{display:flex;gap:7px;justify-content:center;margin:4px 0 14px}
+  .dots i{
+    width:26px;height:8px;border-radius:5px;background:#e8e0cf;border:2px solid var(--ink);
+    transition:background .2s;
+  }
+  .dots i.on{background:var(--coral)}
+  .dots i.now{background:var(--yellow)}
+
+  .qcard{
+    background:var(--paper);border:3px solid var(--ink);border-radius:24px;
+    padding:18px 16px 16px;box-shadow:6px 6px 0 rgba(36,34,32,.14);
+  }
+  .qtop{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:900}
+  .qtop .tag{background:var(--violet-soft);border:2px solid var(--ink);border-radius:20px;padding:3px 10px;font-size:11.5px}
+  .qtop .idx{color:var(--ink-soft)}
+  .qnote{
+    text-align:left;font-size:13.5px;line-height:1.75;color:var(--ink-soft);
+    margin:14px 2px 0;background:#fdf8ec;border:2px dashed #e0d3b4;border-radius:12px;padding:9px 11px;
+  }
+  .qnote b{color:var(--coral);font-weight:900}
+  .svgbox{display:flex;justify-content:center;margin:12px 0 2px}
+  .svgbox svg{max-width:320px;width:100%;height:auto}
+  .expr{
+    text-align:left;font-size:19px;font-weight:900;letter-spacing:.3px;line-height:1.65;
+    margin:14px 2px 18px;word-break:break-word;white-space:normal;
+  }
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opt{
+    font-family:inherit;font-weight:900;font-size:21px;cursor:pointer;
+    border:3px solid var(--ink);border-radius:16px;padding:16px 8px;color:var(--ink);
+    background:#fff;box-shadow:4px 4px 0 rgba(36,34,32,.9);
+    transition:transform .1s, box-shadow .1s, background .2s;
+  }
+  .opt:nth-child(1){background:var(--sky-soft)}
+  .opt:nth-child(2){background:var(--yellow-soft)}
+  .opt:nth-child(3){background:var(--mint-soft)}
+  .opt:nth-child(4){background:var(--violet-soft)}
+  .opt:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(36,34,32,.9)}
+  .opt:disabled{cursor:default}
+  .opt.ok{background:var(--mint)!important;color:#fff}
+  .opt.bad{background:var(--coral)!important;color:#fff;animation:shake .3s}
+  .opt.dim{opacity:.4}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  .fb{margin-top:14px;border-radius:16px;padding:13px 14px;font-size:13.5px;line-height:1.8;animation:pop .25s ease}
+  .fb.ok{background:var(--mint-soft);border:2px solid #7fd3b8}
+  .fb.bad{background:var(--coral-soft);border:2px solid #ffb4a6}
+  .fb .vd{font-weight:900;font-size:15px;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+  .fb.ok .vd{color:#0d7a5b}
+  .fb.bad .vd{color:#c53a24}
+  .fb .th{font-weight:900;color:var(--violet);margin-right:5px;font-size:12px}
+  .qfoot{display:flex;justify-content:flex-end;margin-top:14px}
+
+  /* ---------- 结算 ---------- */
+  .res{
+    background:var(--paper);border:3px solid var(--ink);border-radius:26px;padding:24px 18px;
+    box-shadow:6px 6px 0 rgba(36,34,32,.14);text-align:center;
+  }
+  .medal{font-size:46px;line-height:1;margin-bottom:6px;animation:pop .4s ease}
+  .res h2{margin:0 0 4px;font-size:20px}
+  .res .sub{color:var(--ink-soft);font-size:13px;margin-bottom:14px}
+  .bigscore{font-size:52px;font-weight:900;line-height:1;color:var(--coral);margin:2px 0 4px}
+  .bigscore small{font-size:15px;color:var(--ink-soft);margin-left:3px}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:16px 0 4px}
+  .stat{background:#fdf8ec;border:2px solid #e5d8bb;border-radius:14px;padding:10px 4px}
+  .stat b{display:block;font-size:18px;font-weight:900}
+  .stat span{font-size:11px;font-weight:800;color:var(--ink-soft)}
+  .review{text-align:left;margin-top:18px}
+  .review h3{font-size:14px;margin:0 0 9px;display:flex;align-items:center;gap:7px}
+  .review h3 em{font-style:normal;background:var(--yellow);border:2px solid var(--ink);border-radius:20px;font-size:11px;padding:2px 8px}
+  .rv{border:2px solid #e5d8bb;border-radius:14px;padding:11px 12px;margin-bottom:8px;background:#fffdf7}
+  .rv .t1{display:flex;justify-content:space-between;gap:10px;font-weight:900;font-size:14.5px}
+  .rv .t1 span.a{color:var(--mint)}
+  .rv p{margin:6px 0 0;font-size:12.5px;line-height:1.75;color:var(--ink-soft)}
+  .perfect{background:var(--mint-soft);border:2px dashed #7fd3b8;border-radius:14px;padding:14px;font-size:13.5px;font-weight:800;color:#0d7a5b;line-height:1.7}
+  .acts{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+
+  /* ---------- 速查卡 ---------- */
+  .card{
+    background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:14px 15px;margin-bottom:11px;
+    box-shadow:4px 4px 0 rgba(36,34,32,.12);
+  }
+  .card h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:7px}
+  .card h3 i{
+    font-style:normal;width:23px;height:23px;border-radius:8px;background:var(--violet);color:#fff;
+    font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);
+  }
+  .card p{margin:0;font-size:12.5px;line-height:1.8;color:var(--ink-soft)}
+  .card code{
+    display:block;margin-top:8px;background:#fdf4dc;border:2px solid #ecdcb4;border-radius:10px;
+    padding:8px 10px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7a5a14;overflow-x:auto;white-space:nowrap;
+  }
+  footer{text-align:center;font-size:11px;color:#b0a690;padding:6px 14px 24px;line-height:1.8}
+  @media (max-width:360px){
+    .expr{font-size:18px}
+    .opt{font-size:18px;padding:13px 6px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="mod-back" id="hubBtn" aria-label="全部模块">←</button>
+  <div class="brand"><span class="logo">用</span>应用题模块</div>
+  <div class="hud">
+    <span class="streak" id="streak">🔥×2</span>
+    <span id="hudText">5 个专题</span>
+  </div>
+</header>
+
+<main id="app"></main>
+<footer>题目均为原创 ｜ 与任何机构无隶属关系</footer>
+
+<script>
+/* =========================================================
+   题库：应用题模块 · 5 个专题，每专题 15 题，每轮抽 5 题
+   （答案由 _verify/应用题_check.py 按参数公式核算后生成）
+   ========================================================= */
+const TOPICS = [{"name":"和差倍","icon":"⚖️","desc":"和差公式、和倍差倍、移多补少","items":[{"e":"甲班有多少人？","q":"甲、乙两班共有 <b>86</b> 人，甲班比乙班多 <b>6</b> 人。","a":46,"t":"和差公式：大数=(和+差)÷2=(86+6)÷2=46。","o":[46,40,43,52],"svg":"<svg viewBox=\"0 0 320 104\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:320px\"><rect x=\"8\" y=\"18\" width=\"210\" height=\"24\" rx=\"7\" fill=\"#e0efff\" stroke=\"#242220\" stroke-width=\"2.5\"/><rect x=\"8\" y=\"62\" width=\"150\" height=\"24\" rx=\"7\" fill=\"#fff3cf\" stroke=\"#242220\" stroke-width=\"2.5\"/><text x=\"226\" y=\"35\" font-size=\"14\" font-weight=\"900\" fill=\"#242220\">甲 86人</text><text x=\"166\" y=\"79\" font-size=\"14\" font-weight=\"900\" fill=\"#242220\">乙 少6人</text></svg>"},{"e":"乙班有多少人？","q":"甲、乙两班共有 <b>86</b> 人，甲班比乙班多 <b>6</b> 人。","a":40,"t":"小数=(和−差)÷2=(86−6)÷2=40。","o":[40,46,43,52]},{"e":"第二筐有多少千克？","q":"两筐苹果共 <b>60</b> 千克，第一筐比第二筐多 <b>8</b> 千克。","a":26,"t":"第二筐是小数：(60−8)÷2=26 千克。","o":[26,34,30,22]},{"e":"儿子今年多少岁？","q":"父子年龄和是 <b>48</b> 岁，父亲比儿子大 <b>28</b> 岁。","a":10,"t":"儿子是小数：(48−28)÷2=10 岁。","o":[10,20,14,12]},{"e":"乙有多少本书？","q":"甲、乙共有图书 <b>48</b> 本，甲的本数是乙的 <b>3</b> 倍。","a":12,"t":"和倍：乙=和÷(倍数+1)=48÷4=12 本。","o":[12,16,36,14]},{"e":"甲有多少本书？","q":"甲的图书是乙的 <b>4</b> 倍，两人共有 <b>60</b> 本。","a":48,"t":"乙=60÷(4+1)=12，甲=12×4=48 本。","o":[48,15,45,50]},{"e":"乙有多少本书？","q":"甲比乙多 <b>24</b> 本，甲的本数是乙的 <b>3</b> 倍。","a":12,"t":"差倍：乙=差÷(倍数−1)=24÷2=12 本。","o":[12,8,16,24]},{"e":"甲有多少本书？","q":"甲的本数是乙的 <b>5</b> 倍，甲比乙多 <b>36</b> 本。","a":45,"t":"乙=36÷(5−1)=9，甲=9×5=45 本。","o":[45,9,36,40]},{"e":"乙数是多少？","q":"甲、乙、丙三数之和是 <b>120</b>，甲是乙的 <b>2</b> 倍，丙是乙的 <b>3</b> 倍。","a":20,"t":"把乙看作1份，共1+2+3=6份：120÷6=20。","o":[20,30,40,15]},{"e":"甲数是多少？","q":"甲、乙、丙三数之和是 <b>90</b>，甲是乙的 <b>2</b> 倍，丙是乙的 <b>3</b> 倍。","a":30,"t":"乙=90÷6=15，甲=15×2=30。","o":[30,15,45,25]},{"e":"从甲筐拿多少个到乙筐，两筐苹果同样多？","q":"甲筐有 <b>36</b> 个苹果，乙筐有 <b>20</b> 个苹果。","a":8,"t":"相差16个，移动相差数的一半：16÷2=8 个。","o":[8,16,6,10]},{"e":"哥哥给弟弟多少元，两人的钱同样多？","q":"哥哥有 <b>50</b> 元，弟弟有 <b>26</b> 元。","a":12,"t":"相差24元，给一半：24÷2=12 元。","o":[12,24,8,16]},{"e":"乙书架原来有多少本书？","q":"甲书架有 <b>120</b> 本，从甲书架拿 <b>15</b> 本放到乙书架后，两个书架同样多。","a":90,"t":"甲比乙原来多 15×2=30 本，乙原有 120−30=90 本。","o":[90,105,75,95]},{"e":"第二堆原来有多少吨煤？","q":"第一堆煤有 <b>80</b> 吨，运 <b>12</b> 吨到第二堆后两堆同样多。","a":56,"t":"原来相差 12×2=24 吨，第二堆原有 80−24=56 吨。","o":[56,68,44,60]},{"e":"乙桶原来有多少千克油？","q":"甲桶油是乙桶的 <b>3</b> 倍，从甲桶倒出 <b>12</b> 千克给乙桶后，两桶油同样多。","a":12,"t":"倒12后相等说明原来相差24千克；乙=24÷(3−1)=12 千克。","o":[12,24,8,16]}]},{"name":"年龄问题","icon":"🎂","desc":"年龄差不变、倍数逐年变","items":[{"e":"几年后爸爸的年龄是儿子的 3 倍？","q":"爸爸今年 <b>35</b> 岁，儿子今年 <b>7</b> 岁。","a":7,"t":"年龄差28岁不变；3倍时儿子=28÷(3−1)=14岁，14−7=7 年后。","o":[7,14,21,5]},{"e":"几年前爸爸的年龄是儿子的 5 倍？","q":"爸爸今年 <b>40</b> 岁，儿子今年 <b>12</b> 岁。","a":5,"t":"差28岁；5倍时儿子=28÷(5−1)=7岁，12−7=5 年前。","o":[5,7,10,3]},{"e":"儿子今年多少岁？","q":"今年父子年龄和是 <b>45</b> 岁，父亲年龄正好是儿子的 <b>4</b> 倍。","a":9,"t":"和倍：儿子=45÷(4+1)=9 岁。","o":[9,11,15,10]},{"e":"母亲今年多少岁？","q":"今年母子年龄和是 <b>42</b> 岁，母亲年龄是女儿的 <b>6</b> 倍。","a":36,"t":"女儿=42÷7=6岁，母亲=6×6=36 岁。","o":[36,6,7,30]},{"e":"几年后两人的年龄和是 30 岁？","q":"哥哥今年 <b>12</b> 岁，弟弟今年 <b>4</b> 岁。","a":7,"t":"今年和16岁，每过1年和增加2岁：(30−16)÷2=7 年。","o":[7,14,5,10]},{"e":"几年前姐姐的年龄是妹妹的 2 倍？","q":"姐姐今年 <b>15</b> 岁，妹妹今年 <b>9</b> 岁。","a":3,"t":"差6岁；2倍时妹妹=6÷(2−1)=6岁，9−6=3 年前。","o":[3,6,2,4]},{"e":"丙今年多少岁？","q":"甲、乙、丙三人今年年龄和是 <b>60</b> 岁，甲比乙大 <b>3</b> 岁，乙比丙大 <b>3</b> 岁。","a":17,"t":"丙最小：(60−3−3×2)÷3=17 岁。","o":[17,16,18,20]},{"e":"儿子今年多少岁？","q":"父子三人今年年龄和是 <b>72</b> 岁，父亲比母亲大 <b>2</b> 岁，母亲比儿子大 <b>26</b> 岁。","a":6,"t":"儿子最小：(72−2−26×2)÷3=6 岁。","o":[6,8,10,4]},{"e":"甲现在多少岁？","q":"当甲是乙现在的年龄时，乙 <b>4</b> 岁；当乙是甲现在的年龄时，甲 <b>22</b> 岁。","a":16,"t":"两人年龄差=(22−4)÷3=6岁；甲现在=4+6×2=16 岁。","o":[16,10,14,18]},{"e":"乙现在多少岁？","q":"当甲是乙现在的年龄时，乙 <b>4</b> 岁；当乙是甲现在的年龄时，甲 <b>22</b> 岁。","a":10,"t":"年龄差6岁，乙现在=4+6=10 岁。","o":[10,16,8,12]},{"e":"几年后爷爷的年龄是孙子的 5 倍？","q":"爷爷今年 <b>72</b> 岁，孙子今年 <b>12</b> 岁。","a":3,"t":"差60岁；5倍时孙子=60÷4=15岁，15−12=3 年后。","o":[3,15,6,5]},{"e":"几年后爸爸的年龄是儿子的 2 倍？","q":"爸爸今年 <b>38</b> 岁，儿子今年 <b>10</b> 岁。","a":18,"t":"差28岁；2倍时儿子28岁，28−10=18 年后。","o":[18,14,28,8]},{"e":"女儿今年多少岁？","q":"今年母女年龄和是 <b>50</b> 岁，<b>5</b> 年后母亲的年龄正好是女儿的 <b>3</b> 倍。","a":10,"t":"5年后和为60岁，女儿=60÷4=15岁，今年15−5=10 岁。","o":[10,15,12,8]},{"e":"弟弟今年多少岁？","q":"哥哥 <b>5</b> 年前的年龄等于弟弟 <b>3</b> 年后的年龄，哥哥今年 <b>14</b> 岁。","a":6,"t":"哥哥5年前9岁，弟弟3年后9岁，弟弟今年9−3=6 岁。","o":[6,8,11,5]},{"e":"几年后爸爸的年龄是小明的 3 倍？","q":"小明今年 <b>8</b> 岁，爸爸今年 <b>34</b> 岁。","a":5,"t":"差26岁；3倍时小明=26÷2=13岁，13−8=5 年后。","o":[5,13,8,6]}]},{"name":"鸡兔同笼","icon":"🐔","desc":"假设法、得失分、轮子与买票","items":[{"e":"鸡有多少只？","q":"鸡兔同笼，共有头 <b>20</b> 个、脚 <b>56</b> 只。","a":12,"t":"假设全是鸡：多出的脚 56−40=16，兔=16÷(4−2)=8 只，鸡=20−8=12 只。","o":[12,8,10,14],"svg":"<svg viewBox=\"0 0 320 104\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:320px\"><rect x=\"8\" y=\"18\" width=\"120\" height=\"24\" rx=\"7\" fill=\"#dcf7ec\" stroke=\"#242220\" stroke-width=\"2.5\"/><rect x=\"8\" y=\"62\" width=\"180\" height=\"24\" rx=\"7\" fill=\"#ece7ff\" stroke=\"#242220\" stroke-width=\"2.5\"/><text x=\"136\" y=\"35\" font-size=\"14\" font-weight=\"900\" fill=\"#242220\">鸡 2只脚</text><text x=\"196\" y=\"79\" font-size=\"14\" font-weight=\"900\" fill=\"#242220\">兔 4只脚</text></svg>"},{"e":"兔有多少只？","q":"鸡兔同笼，共有头 <b>35</b> 个、脚 <b>94</b> 只。","a":12,"t":"假设全是鸡：兔=(94−35×2)÷2=12 只。","o":[12,23,17,10]},{"e":"鸡有多少只？","q":"鸡兔同笼，共有头 <b>16</b> 个、脚 <b>44</b> 只。","a":10,"t":"兔=(44−32)÷2=6 只，鸡=16−6=10 只。","o":[10,6,12,8]},{"e":"他答对了多少道题？","q":"竞赛共 <b>20</b> 道题，答对一题得 <b>5</b> 分，答错一题倒扣 <b>3</b> 分，小明得了 <b>60</b> 分。","a":15,"t":"假设全对得100分，每错一题少得5+3=8分；错(100−60)÷8=5题，对15题。","o":[15,10,12,16]},{"e":"他答对了多少道题？","q":"测验共 <b>10</b> 题，答对一题得 <b>10</b> 分，答错一题扣 <b>4</b> 分，小红得 <b>72</b> 分。","a":8,"t":"全对100分，错一题少14分；错(100−72)÷14=2题，对8题。","o":[8,6,9,7]},{"e":"他答对了多少道题？","q":"抢答赛共 <b>15</b> 题，答对得 <b>8</b> 分，答错扣 <b>4</b> 分，小刚得 <b>72</b> 分。","a":11,"t":"全对120分，错一题少12分；错(120−72)÷12=4题，对11题。","o":[11,9,10,12]},{"e":"三轮车有多少辆？","q":"停车场有三轮车和小汽车共 <b>12</b> 辆，一共有 <b>41</b> 个轮子。","a":7,"t":"假设全是汽车有48个轮子，每辆三轮车少1个：(48−41)÷1=7 辆。","o":[7,5,6,8]},{"e":"自行车有多少辆？","q":"车棚里有自行车和三轮车共 <b>10</b> 辆，共有 <b>26</b> 个轮子。","a":4,"t":"假设全是三轮车有30个轮子，每辆自行车少1个：(30−26)÷1=4 辆。","o":[4,6,5,3]},{"e":"成人票买了多少张？","q":"成人票每张 <b>50</b> 元，儿童票每张 <b>30</b> 元，共买 <b>12</b> 张票，花了 <b>460</b> 元。","a":5,"t":"假设全是儿童票360元，每张成人票多20元：(460−360)÷20=5 张。","o":[5,7,6,4]},{"e":"儿童票买了多少张？","q":"成人票每张 <b>80</b> 元，儿童票每张 <b>40</b> 元，共买 <b>15</b> 张票，花了 <b>880</b> 元。","a":8,"t":"假设全是成人票1200元，每张儿童票少40元：(1200−880)÷40=8 张。","o":[8,7,9,10]},{"e":"2 分硬币有多少枚？","q":"储蓄罐里有 2 分和 5 分硬币共 <b>10</b> 枚，一共是 <b>32</b> 分。","a":6,"t":"假设全是5分共50分，每枚2分少3分：(50−32)÷3=6 枚。","o":[6,4,5,7]},{"e":"他答对了多少道题？","q":"竞赛共 <b>20</b> 题，答对一题得 <b>5</b> 分，答错一题扣 <b>2</b> 分，小华得 <b>72</b> 分。","a":16,"t":"全对100分，错一题少7分；错(100−72)÷7=4题，对16题。","o":[16,14,15,18]},{"e":"鸡有多少只？","q":"鸡兔同笼，共有头 <b>40</b> 个、脚 <b>112</b> 只。","a":24,"t":"兔=(112−80)÷2=16只，鸡=40−16=24 只。","o":[24,16,20,28]},{"e":"大船租了多少条？","q":"<b>42</b> 名同学租了大船和小船共 <b>10</b> 条，大船每条坐 <b>6</b> 人，小船每条坐 <b>4</b> 人。","a":1,"t":"假设全是小船坐40人，每条大船多坐2人：(42−40)÷2=1 条。","o":[1,2,3,4]},{"e":"晴天有多少天？","q":"松鼠采松子，晴天每天采 <b>20</b> 个，雨天每天采 <b>12</b> 个，<b>8</b> 天共采了 <b>112</b> 个。","a":2,"t":"假设全是雨天采96个，每个晴天多采8个：(112−96)÷8=2 天。","o":[2,3,4,6]}]},{"name":"盈亏问题","icon":"📦","desc":"一盈一亏、双盈双亏、绳量树","items":[{"e":"一共有多少个小朋友？","q":"把一些苹果分给小朋友，每人分 <b>3</b> 个则多 <b>7</b> 个，每人分 <b>4</b> 个则少 <b>5</b> 个。","a":12,"t":"一盈一亏：人数=(盈+亏)÷两次分配差=(7+5)÷(4−3)=12 人。","o":[12,10,14,11]},{"e":"一共有多少个同学？","q":"把一批练习本分给同学，每人分 <b>5</b> 本多 <b>12</b> 本，每人分 <b>7</b> 本少 <b>4</b> 本。","a":8,"t":"人数=(12+4)÷(7−5)=8 人。","o":[8,6,10,9]},{"e":"一共有多少个小朋友？","q":"把一些糖分给小朋友，每人分 <b>4</b> 块多 <b>9</b> 块，每人分 <b>6</b> 块少 <b>7</b> 块。","a":8,"t":"人数=(9+7)÷(6−4)=8 人。","o":[8,7,9,10]},{"e":"一共有多少个小朋友？","q":"把一些苹果分给小朋友，每人分 <b>5</b> 个多 <b>14</b> 个，每人分 <b>7</b> 个还多 <b>2</b> 个。","a":6,"t":"双盈：人数=(大盈−小盈)÷分配差=(14−2)÷(7−5)=6 人。","o":[6,8,7,5]},{"e":"一共有多少个同学？","q":"把一批书分给同学，每人分 <b>6</b> 本多 <b>20</b> 本，每人分 <b>8</b> 本还多 <b>4</b> 本。","a":8,"t":"双盈：人数=(20−4)÷(8−6)=8 人。","o":[8,10,6,9]},{"e":"一共有多少个小朋友？","q":"把一些苹果分给小朋友，每人分 <b>4</b> 个少 <b>10</b> 个，每人分 <b>6</b> 个少 <b>20</b> 个。","a":5,"t":"双亏：人数=(大亏−小亏)÷分配差=(20−10)÷(6−4)=5 人。","o":[5,7,6,4]},{"e":"一共有多少个同学？","q":"把一些铅笔分给同学，每人分 <b>3</b> 支少 <b>8</b> 支，每人分 <b>5</b> 支少 <b>18</b> 支。","a":5,"t":"双亏：人数=(18−8)÷(5−3)=5 人。","o":[5,6,4,7]},{"e":"树干的周长是多少米？","q":"用一根绳子绕树干，绕 <b>3</b> 圈还多 <b>3</b> 米，绕 <b>4</b> 圈则少 <b>4</b> 米。","a":7,"t":"多绕1圈需要 3+4=7 米，所以树干周长是 7 米。","o":[7,3,4,6]},{"e":"井深多少米？","q":"用一根绳子量井深，把绳子对折后垂到水面，井外还余 <b>3</b> 米；把绳子三折后垂到水面，井外还余 <b>1</b> 米。","a":3,"t":"设井深x米：2(x+3)=3(x+1)，解得 x=3 米。","o":[3,4,5,2]},{"e":"一共有多少个小朋友？","q":"把一些苹果分给小朋友，每人分 <b>2</b> 个多 <b>20</b> 个，每人分 <b>3</b> 个少 <b>5</b> 个。","a":25,"t":"人数=(20+5)÷(3−2)=25 人。","o":[25,20,22,24]},{"e":"一共有多少间宿舍？","q":"新生安排宿舍，每间住 <b>6</b> 人则有 <b>10</b> 人没床位，每间住 <b>8</b> 人则空出 <b>2</b> 个床位。","a":6,"t":"房间数=(10+2)÷(8−6)=6 间。","o":[6,5,7,8]},{"e":"一共有多少个同学？","q":"同学们植树，每人栽 <b>5</b> 棵还剩 <b>14</b> 棵，每人栽 <b>7</b> 棵则缺 <b>4</b> 棵。","a":9,"t":"人数=(14+4)÷(7−5)=9 人。","o":[9,7,8,10]},{"e":"每千克苹果多少元？","q":"小明买苹果，买 <b>3</b> 千克还多 <b>2</b> 元，买 <b>4</b> 千克则少 <b>3</b> 元。","a":5,"t":"多买1千克要花 2+3=5 元，每千克 5 元。","o":[5,4,6,3]},{"e":"一共有多少个小朋友？","q":"把一些糖果分给小朋友，每人分 <b>8</b> 颗多 <b>16</b> 颗，每人分 <b>10</b> 颗还多 <b>4</b> 颗。","a":6,"t":"双盈：人数=(16−4)÷(10−8)=6 人。","o":[6,8,7,5]},{"e":"一共有多少个同学？","q":"把一批练习本分给同学，每人分 <b>5</b> 本少 <b>12</b> 本，每人分 <b>7</b> 本少 <b>24</b> 本。","a":6,"t":"双亏：人数=(24−12)÷(7−5)=6 人。","o":[6,5,7,8]}]},{"name":"工程问题","icon":"🔨","desc":"总量设1、合作轮流、进出水管","items":[{"e":"两队合作多少天可以完成？","q":"一项工程，甲队单独做 <b>10</b> 天完成，乙队单独做 <b>15</b> 天完成。","a":6,"t":"总量设1，效率和=1/10+1/15=1/6，合作 1÷1/6=6 天。","o":[6,5,8,7],"svg":"<svg viewBox=\"0 0 320 104\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-width:320px\"><rect x=\"8\" y=\"18\" width=\"200\" height=\"24\" rx=\"7\" fill=\"#ffe4de\" stroke=\"#242220\" stroke-width=\"2.5\"/><rect x=\"8\" y=\"62\" width=\"134\" height=\"24\" rx=\"7\" fill=\"#e0efff\" stroke=\"#242220\" stroke-width=\"2.5\"/><text x=\"216\" y=\"35\" font-size=\"14\" font-weight=\"900\" fill=\"#242220\">甲 10天</text><text x=\"150\" y=\"79\" font-size=\"14\" font-weight=\"900\" fill=\"#242220\">乙 15天</text></svg>"},{"e":"两队合作多少天可以完成？","q":"一项工程，甲单独做 <b>12</b> 天完成，乙单独做 <b>6</b> 天完成。","a":4,"t":"效率和=1/12+1/6=1/4，合作 4 天完成。","o":[4,6,3,5]},{"e":"两队合作多少天可以完成？","q":"一项工程，甲单独做 <b>20</b> 天完成，乙单独做 <b>30</b> 天完成。","a":12,"t":"效率和=1/20+1/30=1/12，合作 12 天完成。","o":[12,10,15,8]},{"e":"两队合作多少天可以完成？","q":"一项工程，甲单独做 <b>12</b> 天完成，乙单独做 <b>24</b> 天完成。","a":8,"t":"效率和=1/12+1/24=1/8，合作 8 天完成。","o":[8,6,10,12]},{"e":"乙队单独做多少天完成？","q":"一项工程两队合作 <b>6</b> 天完成，甲队单独做 <b>10</b> 天完成。","a":15,"t":"乙效率=1/6−1/10=1/15，乙单独做 15 天。","o":[15,12,18,10]},{"e":"乙队单独做多少天完成？","q":"一项工程两队合作 <b>8</b> 天完成，甲队单独做 <b>12</b> 天完成。","a":24,"t":"乙效率=1/8−1/12=1/24，乙单独做 24 天。","o":[24,16,20,18]},{"e":"剩下的两队合作还要多少天？","q":"一项工程，甲单独做 <b>20</b> 天完成，乙单独做 <b>30</b> 天完成，甲先单独做 <b>5</b> 天。","a":9,"t":"甲5天完成1/4，剩3/4；效率和1/12，还要 (3/4)÷(1/12)=9 天。","o":[9,8,10,12]},{"e":"剩下的两队合作还要多少天？","q":"一项工程，甲单独做 <b>12</b> 天完成，乙单独做 <b>24</b> 天完成，甲先单独做 <b>3</b> 天。","a":6,"t":"甲3天完成1/4，剩3/4；效率和1/8，还要 (3/4)÷(1/8)=6 天。","o":[6,8,4,10]},{"e":"两管齐开多少小时注满？","q":"一个水池，甲进水管单独开 <b>6</b> 小时注满，乙进水管单独开 <b>12</b> 小时注满。","a":4,"t":"效率和=1/6+1/12=1/4，齐开 4 小时注满。","o":[4,3,6,5]},{"e":"两管同时开多少小时注满？","q":"一个水池，进水管单独开 <b>10</b> 小时注满，排水管单独开 <b>15</b> 小时排空。","a":30,"t":"净效率=1/10−1/15=1/30，同时开 30 小时注满。","o":[30,15,20,25]},{"e":"两管同时开多少小时注满？","q":"一个水池，进水管单独开 <b>8</b> 小时注满，排水管单独开 <b>12</b> 小时排空。","a":24,"t":"净效率=1/8−1/12=1/24，同时开 24 小时注满。","o":[24,12,16,20]},{"e":"乙队单独做多少天完成？","q":"一项工程两队合作 <b>12</b> 天完成，甲队单独做 <b>20</b> 天完成。","a":30,"t":"乙效率=1/12−1/20=1/30，乙单独做 30 天。","o":[30,24,15,18]},{"e":"甲队还要单独做多少天？","q":"一项工程，甲单独做 <b>12</b> 天完成，乙单独做 <b>24</b> 天完成，两队先合作 <b>4</b> 天，之后乙离开。","a":6,"t":"合作4天完成4×1/8=1/2，剩1/2由甲做：(1/2)÷(1/12)=6 天。","o":[6,8,4,10]},{"e":"甲队中途做了多少天？","q":"一项工程，甲单独做 <b>20</b> 天完成，乙单独做 <b>30</b> 天完成。两队合作，中途甲离开，结果 <b>15</b> 天完成。","a":10,"t":"乙15天完成1/2，剩下1/2由甲做：(1/2)÷(1/20)=10 天。","o":[10,12,15,8]},{"e":"三队合作多少天完成？","q":"一项工程，甲、乙合作 <b>6</b> 天完成，乙、丙合作 <b>10</b> 天完成，甲、丙合作 <b>15</b> 天完成。","a":6,"t":"三队效率和的2倍=1/6+1/10+1/15=1/3，三队效率和=1/6，合作 6 天。","o":[6,5,8,10]}]}];
+
+/* 速查卡 */
+const CARDS = [{"h":"和差公式","p":"已知两数之和与差：大数=(和+差)÷2，小数=(和−差)÷2。移多补少问题中，移动量=相差数÷2。","c":"和86、差6 → 大数46，小数40"},{"h":"和倍与差倍","p":"和倍：和÷(倍数+1)=1份量；差倍：差÷(倍数−1)=1份量。先求1份量，再乘倍数。","c":"和48、3倍 → 48÷4=12；差24、3倍 → 24÷2=12"},{"h":"年龄问题","p":"两人年龄差永远不变，倍数关系随年份变化。先按差求出“几倍时”的年龄，再算几年前/后。","c":"差28岁，3倍时小的14岁 → 14−7=7年后"},{"h":"鸡兔同笼假设法","p":"假设全是鸡：兔=(总脚−头数×2)÷(4−2)；假设全是兔：鸡=(头数×4−总脚)÷(4−2)。得失分题每错一题少得“得分+扣分”。","c":"20头56脚 → 兔=(56−40)÷2=8，鸡12"},{"h":"盈亏问题","p":"一盈一亏：(盈+亏)÷两次分配差=份数；双盈：(大盈−小盈)÷差；双亏：(大亏−小亏)÷差。","c":"盈7亏5、每份差1 → (7+5)÷1=12人"},{"h":"工程问题","p":"把工作总量设为1，效率=1÷单独完成天数；合作效率相加，合作时间=1÷效率和。中途离开时，先算一直在做的一方完成的量。","c":"10天与15天 → 1÷(1/10+1/15)=6天"},{"h":"进水与排水","p":"两管同开时净效率=进水效率−排水效率；注满时间=1÷净效率。进水管相加、排水管相减。","c":"进10小时、排15小时 → 1÷(1/10−1/15)=30小时"}];
+
+/* =========================================================
+   逻辑
+   ========================================================= */
+const ROUND = 5;
+const KEY = 'yy_best_v1';
+
+const $ = id => document.getElementById(id);
+const app = $('app');
+const hudText = $('hudText');
+const streakEl = $('streak');
+
+let S = {view:'home', topic:0, qs:[], idx:0, picked:null, log:[], score:0, combo:0, t0:0};
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+function optionsFor(a){
+  const s=String(a), n=s.length, cand=[];
+  for(let i=0;i<n;i++){
+    const d=+s[i];
+    [d+1,d-1].forEach(dd=>{ if(dd>=0&&dd<=9&&dd!==d) cand.push(+(s.slice(0,i)+dd+s.slice(i+1))); });
+  }
+  for(let k=0;k<n;k++){ const p=Math.pow(10,k); cand.push(a+p, a-p); }
+  [1,2,9,10,11].forEach(v=>cand.push(a+v, a-v));
+  cand.push(+(s.split('').reverse().join('')), a*10);
+  const seen=new Set([a]), pool=[];
+  cand.forEach(v=>{
+    if(!Number.isInteger(v)||v<=0||seen.has(v)) return;
+    if(String(v).length>n+1||String(v).length<n-1) return;
+    seen.add(v); pool.push(v);
+  });
+  pool.forEach(v=>{ v.__s = Math.abs(v-a) + Math.random()*Math.max(3,a*0.05); });
+  pool.sort((x,y)=>x.__s-y.__s);
+  const pick = shuffle(pool.slice(0,Math.min(pool.length,7))).slice(0,3);
+  while(pick.length<3){
+    const v = a + (Math.floor(Math.random()*9)+1)*Math.pow(10,Math.floor(Math.random()*Math.max(1,n-1)))*(Math.random()<.5?-1:1);
+    if(v>0 && v!==a && !pick.includes(v)) pick.push(v);
+  }
+  return shuffle([a,...pick.slice(0,3)]);
+}
+function getBest(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ return {}; } }
+function setBest(i,sc){
+  const b=getBest();
+  if(!b[i]||sc>b[i]){ b[i]=sc; try{ localStorage.setItem(KEY,JSON.stringify(b)); }catch(e){} }
+}
+function fmt(ms){
+  const s=Math.floor(ms/1000);
+  return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+const PRAISE=['太棒了！','漂亮！','就是这个思路！','稳！','快又准！'];
+
+/* ---------- 首页 ---------- */
+function renderHome(){
+  S.view='home';
+  hudText.textContent='5 个专题';
+  streakEl.classList.remove('show');
+  const best=getBest();
+  app.innerHTML = `<section class="view">
+    <div class="hero">
+      <div class="blob"></div>
+      <div class="emoji">🧮</div>
+      <h1>先找关系，<u>再列算式</u></h1>
+      <p>应用题不用怕：先把已知条件摆出来，再找和差倍、年龄、鸡兔、盈亏、工程里的数量关系。五个专题，每题一个关键思路，答对还会连击加分。</p>
+    </div>
+    <div class="sec"><span class="dot"></span>选一个专题<small>每轮 5 题</small></div>
+    ${TOPICS.map((t,i)=>`
+      <button class="topic" data-i="${i}">
+        <span class="ic">${t.icon}</span>
+        <span class="tx">
+          <span class="nm">${t.name}</span>
+          <span class="ds">${t.desc}</span>
+        </span>
+        <span class="best ${best[i]?'has':''}">${best[i]?'最佳 '+best[i]:'还没玩'}</span>
+      </button>`).join('')}
+    <div style="display:flex;justify-content:center;margin-top:16px">
+      <button class="btn btn-yellow" id="toCards">📌 先看速查卡</button>
+    </div>
+  </section>`;
+  app.querySelectorAll('.topic').forEach(el=>{
+    el.addEventListener('click',()=>startTopic(+el.dataset.i));
+  });
+  $('toCards').addEventListener('click', renderCards);
+}
+
+/* ---------- 速查卡 ---------- */
+function renderCards(){
+  S.view='cards';
+  hudText.textContent='速查卡';
+  app.innerHTML = `<section class="view">
+    <div class="sec" style="margin-top:4px"><span class="dot"></span>应用题速查卡<small>7 条核心模型</small></div>
+    ${CARDS.map((c,i)=>`<div class="card">
+      <h3><i>${i+1}</i>${c.h}</h3>
+      <p>${c.p}</p>
+      <code>${c.c}</code>
+    </div>`).join('')}
+    <div style="display:flex;justify-content:center;margin-top:16px">
+      <button class="btn btn-primary" id="back">回去闯关</button>
+    </div>
+  </section>`;
+  $('back').addEventListener('click', renderHome);
+}
+
+/* ---------- 开始 ---------- */
+function startTopic(i){
+  S.topic=i; S.idx=0; S.picked=null; S.log=[]; S.score=0; S.combo=0; S.t0=Date.now();
+  S.qs = shuffle(TOPICS[i].items.slice()).slice(0,ROUND).map(q=>({
+    e:q.e, q:q.q||'', a:q.a, t:q.t, svg:q.svg||'', opts:q.o?shuffle(q.o.slice()):optionsFor(q.a)
+  }));
+  S.view='quiz';
+  renderQuiz();
+}
+
+/* ---------- 答题 ---------- */
+function renderQuiz(){
+  const q=S.qs[S.idx];
+  hudText.innerHTML='得分 <b>'+S.score+'</b>';
+  streakEl.textContent='🔥×'+S.combo;
+  streakEl.classList.toggle('show', S.combo>=2);
+
+  const dots = Array.from({length:ROUND},(_,i)=>{
+    const cls = i<S.idx?'on':(i===S.idx?'now':'');
+    return '<i class="'+cls+'"></i>';
+  }).join('');
+
+  app.innerHTML = `<section class="view">
+    <div class="dots">${dots}</div>
+    <div class="qcard">
+      <div class="qtop">
+        <span class="idx">第 ${S.idx+1} / ${ROUND} 题</span>
+        <span class="tag">${TOPICS[S.topic].icon} ${TOPICS[S.topic].name}</span>
+      </div>
+      ${q.q?'<div class="qnote">'+q.q+'</div>':''}
+      ${q.svg?'<div class="svgbox">'+q.svg+'</div>':''}
+      <div class="expr">${q.e}</div>
+      <div class="opts">
+        ${q.opts.map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join('')}
+      </div>
+      <div id="fb"></div>
+    </div>
+    <div class="qfoot" id="foot"></div>
+  </section>`;
+
+  app.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.v)));
+}
+
+function answer(v){
+  if(S.picked!==null) return;
+  S.picked=v;
+  const q=S.qs[S.idx];
+  const right = v===q.a;
+  S.log.push({e:q.e,a:q.a,t:q.t,picked:v,right});
+
+  let gain=0;
+  if(right){ S.combo++; gain=100+(S.combo-1)*20; S.score+=gain; }
+  else { S.combo=0; }
+
+  hudText.innerHTML='得分 <b>'+S.score+'</b>';
+  streakEl.textContent='🔥×'+S.combo;
+  streakEl.classList.toggle('show',S.combo>=2);
+
+  app.querySelectorAll('.opt').forEach(b=>{
+    const val=+b.dataset.v; b.disabled=true;
+    if(val===q.a) b.classList.add('ok');
+    else if(val===v) b.classList.add('bad');
+    else b.classList.add('dim');
+  });
+
+  const praise = PRAISE[Math.floor(Math.random()*PRAISE.length)];
+  $('fb').innerHTML = `<div class="fb ${right?'ok':'bad'}">
+    <div class="vd">${right?'🎉 '+praise+(gain>100?'  连击 +'+gain:'  +100'):'😯 差一点，答案是 '+q.a}</div>
+    <span class="th">思路</span>${q.t}
+  </div>`;
+
+  const last = S.idx===ROUND-1;
+  $('foot').innerHTML = `<button class="btn ${last?'btn-mint':'btn-primary'}" id="next">${last?'看成绩 →':'下一题 →'}</button>`;
+  $('next').addEventListener('click',()=>{ last?finish():(S.idx++,S.picked=null,renderQuiz()); });
+}
+
+/* ---------- 结算 ---------- */
+function finish(){
+  const used=Date.now()-S.t0;
+  const correct=S.log.filter(x=>x.right).length;
+  const rate=Math.round(correct/ROUND*100);
+  setBest(S.topic,S.score);
+  const stars = rate>=100?3:rate>=80?2:rate>=60?1:0;
+  const medal = stars===3?'🏅':stars===2?'🥈':stars===1?'🥉':'💪';
+  const title = stars===3?'应用题小达人！':stars===2?'差一道就满分':stars===1?'关系还没理清楚':'再来一轮试试';
+  const sub = stars===3?'5 道全对，数量关系你已经理顺了':'错的题下面都有思路，看完再打一轮';
+
+  const wrong=S.log.filter(x=>!x.right);
+  hudText.textContent='完成';
+  streakEl.classList.remove('show');
+
+  app.innerHTML = `<section class="view">
+    <div class="res">
+      <div class="medal">${medal}</div>
+      <h2>${title}</h2>
+      <div class="sub">${sub}</div>
+      <div class="bigscore">${S.score}<small>分</small></div>
+      <div class="stats">
+        <div class="stat"><b>${correct}/5</b><span>答对</span></div>
+        <div class="stat"><b>${rate}%</b><span>正确率</span></div>
+        <div class="stat"><b>${fmt(used)}</b><span>用时</span></div>
+      </div>
+      <div class="review">
+        ${wrong.length
+          ? `<h3>错的这几题再看一眼<em>只 ${wrong.length} 题</em></h3>` + wrong.map(w=>`
+              <div class="rv">
+                <div class="t1"><span>${w.e}</span><span class="a">= ${w.a}</span></div>
+                <p>你选了 ${w.picked} ｜ ${w.t}</p>
+              </div>`).join('')
+          : `<div class="perfect">全对！这 5 道题的数量关系你都用对了 👏</div>`}
+      </div>
+      <div class="acts">
+        <button class="btn btn-primary" id="again">再来一轮</button>
+        <button class="btn btn-mint" id="nextTopic">换个专题</button>
+        <button class="btn" id="home">回专题页</button>
+      </div>
+    </div>
+  </section>`;
+
+  $('again').addEventListener('click',()=>startTopic(S.topic));
+  $('nextTopic').addEventListener('click',()=>startTopic((S.topic+1)%TOPICS.length));
+  $('home').addEventListener('click',renderHome);
+}
+
+/* ---------- 返回模块首页 ---------- */
+const HUB_URL = 'index.html';
+$('hubBtn').addEventListener('click',()=>{ if(HUB_URL) location.href=HUB_URL; });
+if(HUB_URL) $('hubBtn').classList.add('show');
+
+renderHome();
+</script>
+</body>
+</html>

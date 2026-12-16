@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>数论模块 · 奥数闯关</title>
+<style>
+  :root{
+    --ink:#242220;
+    --ink-soft:#6d675c;
+    --paper:#ffffff;
+    --bg:#fdf6e9;
+    --violet:#7b5cff;
+    --violet-soft:#ece7ff;
+    --mint:#19b98a;
+    --mint-soft:#dcf7ec;
+    --coral:#ff6b57;
+    --coral-soft:#ffe4de;
+    --yellow:#ffc93c;
+    --yellow-soft:#fff3cf;
+    --sky:#3aa0ff;
+    --sky-soft:#e0efff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    color:var(--ink);background:var(--bg);min-height:100vh;
+    background-image:
+      radial-gradient(circle at 8% 2%, #ffe9c9 0%, transparent 38%),
+      radial-gradient(circle at 92% 6%, #e3ddff 0%, transparent 36%),
+      radial-gradient(circle at 50% 100%, #d9f5ea 0%, transparent 40%);
+  }
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+    padding:10px 14px;background:rgba(253,246,233,.9);backdrop-filter:blur(10px);
+    border-bottom:2px solid rgba(36,34,32,.9);
+  }
+  .mod-back{
+    display:none;width:32px;height:32px;border-radius:11px;border:2px solid var(--ink);
+    background:#fff;color:var(--ink);font-size:15px;cursor:pointer;flex:0 0 auto;
+  }
+  .mod-back.show{display:block}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:17px;flex:1;min-width:0}
+  .logo{
+    width:30px;height:30px;border-radius:10px;background:var(--violet);color:#fff;
+    font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--ink);flex:0 0 auto;
+  }
+  .hud{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:var(--ink-soft)}
+  .hud b{color:var(--coral);font-size:15px}
+  .streak{background:var(--yellow);border:2px solid var(--ink);border-radius:20px;padding:2px 9px;font-size:12px;color:var(--ink);display:none}
+  .streak.show{display:inline-block;animation:pop .3s ease}
+
+  main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+  .view{animation:fade .25s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+  /* ---------- 首页 ---------- */
+  .hero{
+    background:var(--paper);border:3px solid var(--ink);border-radius:24px;
+    padding:22px 20px 18px;box-shadow:6px 6px 0 rgba(36,34,32,.14);position:relative;overflow:hidden;
+  }
+  .hero .blob{
+    position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;
+    background:var(--yellow-soft);border:3px solid var(--ink);opacity:.55;
+  }
+  .hero .emoji{font-size:32px;position:relative}
+  .hero h1{margin:6px 0 8px;font-size:25px;line-height:1.32;position:relative}
+  .hero h1 u{text-decoration:none;background:linear-gradient(transparent 58%, #ffe27a 58%);padding:0 2px}
+  .hero p{margin:0;color:var(--ink-soft);font-size:13.5px;line-height:1.8;max-width:400px;position:relative}
+
+  .btn{
+    font-family:inherit;font-weight:900;font-size:15px;border:3px solid var(--ink);border-radius:15px;
+    padding:12px 18px;cursor:pointer;background:#fff;color:var(--ink);
+    box-shadow:4px 4px 0 rgba(36,34,32,.9);transition:transform .1s, box-shadow .1s;
+  }
+  .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(36,34,32,.9)}
+  .btn-primary{background:var(--coral);color:#fff}
+  .btn-mint{background:var(--mint);color:#fff}
+  .btn-yellow{background:var(--yellow)}
+
+  .sec{display:flex;align-items:center;gap:9px;margin:22px 4px 12px;font-size:15px;font-weight:900}
+  .sec .dot{width:11px;height:11px;border-radius:4px;background:var(--coral);border:2px solid var(--ink)}
+  .sec small{font-weight:700;color:var(--ink-soft);font-size:12px}
+
+  .topic{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-family:inherit;color:inherit;
+    background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:14px 15px;margin-bottom:12px;
+    cursor:pointer;box-shadow:5px 5px 0 rgba(36,34,32,.13);transition:transform .1s, box-shadow .1s;
+  }
+  .topic:active{transform:translate(4px,4px);box-shadow:1px 1px 0 rgba(36,34,32,.13)}
+  .topic .ic{
+    flex:0 0 auto;width:46px;height:46px;border-radius:14px;border:2.5px solid var(--ink);
+    display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--violet-soft);
+  }
+  .topic:nth-child(2) .ic{background:var(--mint-soft)}
+  .topic:nth-child(3) .ic{background:var(--yellow-soft)}
+  .topic:nth-child(4) .ic{background:var(--coral-soft)}
+  .topic .tx{flex:1;min-width:0}
+  .topic .nm{display:block;font-size:16px;font-weight:900;margin-bottom:2px}
+  .topic .ds{display:block;font-size:12px;color:var(--ink-soft);line-height:1.55}
+  .topic .best{flex:0 0 auto;font-size:11.5px;font-weight:900;padding:4px 8px;border-radius:20px;background:#f2eee4;color:#9a917f;white-space:nowrap;border:2px solid transparent}
+  .topic .best.has{background:var(--mint-soft);color:#0d7a5b;border-color:#9edcc8}
+
+  /* ---------- 答题 ---------- */
+  .dots{display:flex;gap:7px;justify-content:center;margin:4px 0 14px}
+  .dots i{
+    width:26px;height:8px;border-radius:5px;background:#e8e0cf;border:2px solid var(--ink);
+    transition:background .2s;
+  }
+  .dots i.on{background:var(--coral)}
+  .dots i.now{background:var(--yellow)}
+
+  .qcard{
+    background:var(--paper);border:3px solid var(--ink);border-radius:24px;
+    padding:18px 16px 16px;box-shadow:6px 6px 0 rgba(36,34,32,.14);
+  }
+  .qtop{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:900}
+  .qtop .tag{background:var(--violet-soft);border:2px solid var(--ink);border-radius:20px;padding:3px 10px;font-size:11.5px}
+  .qtop .idx{color:var(--ink-soft)}
+  .qnote{
+    text-align:center;font-size:13px;line-height:1.75;color:var(--ink-soft);
+    margin:14px 4px 0;background:#fdf8ec;border:2px dashed #e0d3b4;border-radius:12px;padding:8px 10px;
+  }
+  .expr{
+    text-align:center;font-size:34px;font-weight:900;letter-spacing:1px;line-height:1.3;
+    margin:18px 0 22px;word-break:break-word;
+  }
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opt{
+    font-family:inherit;font-weight:900;font-size:21px;cursor:pointer;
+    border:3px solid var(--ink);border-radius:16px;padding:16px 8px;color:var(--ink);
+    background:#fff;box-shadow:4px 4px 0 rgba(36,34,32,.9);
+    transition:transform .1s, box-shadow .1s, background .2s;
+  }
+  .opt:nth-child(1){background:var(--sky-soft)}
+  .opt:nth-child(2){background:var(--yellow-soft)}
+  .opt:nth-child(3){background:var(--mint-soft)}
+  .opt:nth-child(4){background:var(--violet-soft)}
+  .opt:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(36,34,32,.9)}
+  .opt:disabled{cursor:default}
+  .opt.ok{background:var(--mint)!important;color:#fff}
+  .opt.bad{background:var(--coral)!important;color:#fff;animation:shake .3s}
+  .opt.dim{opacity:.4}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  .fb{margin-top:14px;border-radius:16px;padding:13px 14px;font-size:13.5px;line-height:1.8;animation:pop .25s ease}
+  .fb.ok{background:var(--mint-soft);border:2px solid #7fd3b8}
+  .fb.bad{background:var(--coral-soft);border:2px solid #ffb4a6}
+  .fb .vd{font-weight:900;font-size:15px;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+  .fb.ok .vd{color:#0d7a5b}
+  .fb.bad .vd{color:#c53a24}
+  .fb .th{font-weight:900;color:var(--violet);margin-right:5px;font-size:12px}
+  .qfoot{display:flex;justify-content:flex-end;margin-top:14px}
+
+  /* ---------- 结算 ---------- */
+  .res{
+    background:var(--paper);border:3px solid var(--ink);border-radius:26px;padding:24px 18px;
+    box-shadow:6px 6px 0 rgba(36,34,32,.14);text-align:center;
+  }
+  .medal{font-size:46px;line-height:1;margin-bottom:6px;animation:pop .4s ease}
+  .res h2{margin:0 0 4px;font-size:20px}
+  .res .sub{color:var(--ink-soft);font-size:13px;margin-bottom:14px}
+  .bigscore{font-size:52px;font-weight:900;line-height:1;color:var(--coral);margin:2px 0 4px}
+  .bigscore small{font-size:15px;color:var(--ink-soft);margin-left:3px}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:16px 0 4px}
+  .stat{background:#fdf8ec;border:2px solid #e5d8bb;border-radius:14px;padding:10px 4px}
+  .stat b{display:block;font-size:18px;font-weight:900}
+  .stat span{font-size:11px;font-weight:800;color:var(--ink-soft)}
+  .review{text-align:left;margin-top:18px}
+  .review h3{font-size:14px;margin:0 0 9px;display:flex;align-items:center;gap:7px}
+  .review h3 em{font-style:normal;background:var(--yellow);border:2px solid var(--ink);border-radius:20px;font-size:11px;padding:2px 8px}
+  .rv{border:2px solid #e5d8bb;border-radius:14px;padding:11px 12px;margin-bottom:8px;background:#fffdf7}
+  .rv .t1{display:flex;justify-content:space-between;gap:10px;font-weight:900;font-size:14.5px}
+  .rv .t1 span.a{color:var(--mint)}
+  .rv p{margin:6px 0 0;font-size:12.5px;line-height:1.75;color:var(--ink-soft)}
+  .perfect{background:var(--mint-soft);border:2px dashed #7fd3b8;border-radius:14px;padding:14px;font-size:13.5px;font-weight:800;color:#0d7a5b;line-height:1.7}
+  .acts{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+
+  /* ---------- 速查卡 ---------- */
+  .card{
+    background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:14px 15px;margin-bottom:11px;
+    box-shadow:4px 4px 0 rgba(36,34,32,.12);
+  }
+  .card h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:7px}
+  .card h3 i{
+    font-style:normal;width:23px;height:23px;border-radius:8px;background:var(--violet);color:#fff;
+    font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);
+  }
+  .card p{margin:0;font-size:12.5px;line-height:1.8;color:var(--ink-soft)}
+  .card code{
+    display:block;margin-top:8px;background:#fdf4dc;border:2px solid #ecdcb4;border-radius:10px;
+    padding:8px 10px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#7a5a14;overflow-x:auto;white-space:nowrap;
+  }
+  footer{text-align:center;font-size:11px;color:#b0a690;padding:6px 14px 24px;line-height:1.8}
+  @media (max-width:360px){
+    .expr{font-size:28px}
+    .opt{font-size:18px;padding:13px 6px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="mod-back" id="hubBtn" aria-label="全部模块">←</button>
+  <div class="brand"><span class="logo">素</span>数论模块</div>
+  <div class="hud">
+    <span class="streak" id="streak">🔥×2</span>
+    <span id="hudText">4 个专题</span>
+  </div>
+</header>
+
+<main id="app"></main>
+<footer>按小学奥数通用模块整理 · 题目均为原创 ｜ 与任何机构无隶属关系</footer>
+
+<script>
+/* =========================================================
+   题库：数论模块 · 4 个专题，每专题 15 题，每轮抽 5 题
+   ========================================================= */
+const TOPICS = [
+  {
+    name:'整除特征', icon:'🔍', desc:'3、9、4、11 的快速判定',
+    items:[
+      {e:'863÷3 的余数', q:'用数字和快速判断', a:2, t:'8+6+3=17，17÷3 余 2，所以余数是 2'},
+      {e:'731÷9 的余数', q:'用数字和快速判断', a:2, t:'7+3+1=11，11÷9 余 2'},
+      {e:'1122÷9 的余数', q:'用数字和快速判断', a:6, t:'1+1+2+2=6，比 9 小，余数就是 6'},
+      {e:'542÷11 的余数', q:'奇数位数字和 − 偶数位数字和', a:3, t:'(5+2)−4=3，差是 3，余数就是 3'},
+      {e:'5□2 能被 3 整除，□最小填几', a:2, o:[0,1,2,3], t:'5+□+2 要是 3 的倍数：7+2=9，□=2'},
+      {e:'三位数 7□6 能被 3 整除，□最大填几', a:8, o:[7,8,9,6], t:'7+□+6=13+□，最大能到 21（□=8）'},
+      {e:'四位数 12□0 能被 9 整除，□填几', a:6, t:'1+2+□+0 是 9 的倍数 → □=6'},
+      {e:'1~100 中能被 9 整除的数有几个', a:11, t:'9×11=99，正好 11 个'},
+      {e:'1~100 中能被 11 整除的数有几个', a:9, t:'11×9=99，一共 9 个'},
+      {e:'1~50 中 4 的倍数有几个', a:12, t:'4×12=48，4×13=52 超了，所以 12 个'},
+      {e:'1~200 中 5 的倍数有几个', a:40, t:'200÷5=40，正好 40 个'},
+      {e:'用 2、5、8 组成能被 3 整除的最大三位数', a:852, t:'2+5+8=15，怎么排都能被 3 整除，取最大 852'},
+      {e:'用 1、2、3 组成能被 2 整除的最小三位数', a:132, t:'末位必须是偶数，132 是最小的'},
+      {e:'同时是 2、3、5 的倍数的最小两位数', a:30, t:'末位是 0，数字和还要是 3 的倍数，最小是 30'},
+      {e:'987654321 的数字和', a:45, t:'1+2+…+9=45，所以它能被 9 整除'},
+      {e:'2024 的数字和', a:8, t:'2+0+2+4=8'},
+      {e:'能被 2 和 5 同时整除的数，个位是几', a:0, o:[0,2,5,4], t:'既是 2 的倍数又是 5 的倍数，个位只能是 0'}
+    ]
+  },
+  {
+    name:'因数与倍数', icon:'🔢', desc:'因数个数、公因数、公倍数',
+    items:[
+      {e:'36 的因数有几个', a:9, t:'1、2、3、4、6、9、12、18、36，共 9 个'},
+      {e:'48 的因数有几个', a:10, t:'1、2、3、4、6、8、12、16、24、48，共 10 个'},
+      {e:'100 的因数有几个', a:9, t:'1、2、4、5、10、20、25、50、100，共 9 个（完全平方数的因数个数是奇数）'},
+      {e:'144 的因数有几个', a:15, t:'1、2、3、4、6、8、9、12、16、18、24、36、48、72、144，共 15 个'},
+      {e:'12 和 18 的最大公因数', a:6, t:'12=2×2×3，18=2×3×3，公共的只有 2×3=6'},
+      {e:'24 和 36 的最大公因数', a:12, t:'24=2³×3，36=2²×3²，取公共部分 2²×3=12'},
+      {e:'8 和 12 的最小公倍数', a:24, t:'8 的倍数：8、16、24…；12 的倍数：12、24…，最小是 24'},
+      {e:'6 和 9 的最小公倍数', a:18, t:'6×9÷3=18，也可以列举找到 18'},
+      {e:'30 和 45 的最大公因数', a:15, t:'30=2×3×5，45=3×3×5，公共部分 3×5=15'},
+      {e:'60 的所有质因数之和', a:10, t:'60=2×2×3×5，不同的质因数是 2+3+5=10'},
+      {e:'20 以内的质数有几个', a:8, t:'2、3、5、7、11、13、17、19，共 8 个'},
+      {e:'100 以内 7 的最大倍数', a:98, t:'7×14=98，7×15=105 超了'},
+      {e:'50 以内 6 的倍数有几个', a:8, t:'6、12、…、48，共 8 个'},
+      {e:'既是 6 的倍数又是 8 的倍数，最小是几', a:24, t:'就是 6 和 8 的最小公倍数，6×8÷2=24'},
+      {e:'最大公因数是 4、最小公倍数是 24，一个数是 8，另一个是', a:12, t:'8×另一个=4×24，所以另一个是 12'},
+      {e:'1~30 中既是 2 的倍数又是 3 的倍数的数有几个', a:5, t:'就是 6 的倍数：6、12、18、24、30，共 5 个'},
+      {e:'一个质数有几个因数', a:2, o:[1,2,3,4], t:'质数只有 1 和它自己，共 2 个'}
+    ]
+  },
+  {
+    name:'余数与周期', icon:'🔁', desc:'带余除法、循环规律、星期',
+    items:[
+      {e:'100÷7 的余数', a:2, t:'7×14=98，100−98=2'},
+      {e:'2024÷5 的余数', a:4, t:'末位是 4，除以 5 就余 4'},
+      {e:'61÷7 的余数', a:5, t:'7×8=56，61−56=5'},
+      {e:'一个数除以 7 商 8 余 5，这个数是', a:61, t:'7×8+5=61'},
+      {e:'除数是 8，余数最大是几', a:7, t:'余数一定比除数小，最大是 8−1=7'},
+      {e:'今天是星期一，30 天后是星期几（周一记 1）', a:3, t:'30÷7 余 2，往后数 2 天，是星期三（3）'},
+      {e:'今天是星期六，100 天后是星期几（周一记 1）', a:1, t:'100÷7 余 2，周六往后两天是周一'},
+      {e:'2 的 2024 次方的个位数字', a:6, t:'个位按 2、4、8、6 循环，2024÷4 整除，落在 6'},
+      {e:'3 的 100 次方的个位数字', a:1, t:'个位按 3、9、7、1 循环，100÷4 整除，落在 1'},
+      {e:'5 的 2024 次方的个位数字', a:5, t:'5 的任何次方个位都是 5'},
+      {e:'数列 1、4、7、10…第 20 项', a:58, t:'每次加 3：1+3×19=58'},
+      {e:'数列 3、6、9、12…第 15 项', a:45, t:'就是 3×15=45'},
+      {e:'数列 1、2、4、8…第 10 项', a:512, t:'第 10 项是 2 的 9 次方，等于 512'},
+      {e:'数列 1、1、2、3、5、8…第 10 项', a:55, t:'前两项相加：…21、34、55'},
+      {e:'珠子按红黄蓝绿循环，第 25 颗是第几种颜色', a:1, t:'25÷4 余 1，落回第 1 种（红）'},
+      {e:'1~100 中除以 7 余 3 的数有几个', a:14, t:'3、10、17…94，共 (94−3)÷7+1=14 个'},
+      {e:'2023 的个位数字', a:3, t:'直接看末位 3'}
+    ]
+  },
+  {
+    name:'数字谜', icon:'🧩', desc:'位值、数字和、组数',
+    items:[
+      {e:'两位数，十位比个位大 3，且能被 9 整除，这个数', a:63, t:'6−3=3，6+3=9 能被 9 整除，所以是 63'},
+      {e:'两位数，数字和 9，交换后比原来大 27，原数', a:36, t:'36 交换得 63，63−36=27'},
+      {e:'三位数，百位是 2，各位数字和 9，最小是', a:207, t:'2+0+7=9，百位固定取最小 207'},
+      {e:'用 1、2、3、4 组成能被 4 整除的最大四位数', a:4312, t:'看末两位，12 能被 4 整除，前面取最大 43 → 4312'},
+      {e:'三位数，数字和 6，能被 5 整除的最大数', a:600, t:'末位 0 或 5，要最大取 600'},
+      {e:'两位数，个位是十位的 2 倍，能被 3 整除，最小', a:12, t:'2=1×2，1+2=3 能被 3 整除，最小 12'},
+      {e:'三位数，数字和 27 的最大数', a:999, t:'每位都取 9，就是 999'},
+      {e:'□3 能被 7 整除，□ 是几', a:6, t:'7×9=63，所以 □=6'},
+      {e:'两位数 ab，a+b=7，且能被 4 整除，最大是', a:52, t:'70、61、52…其中 52÷4=13，能整除且最大'},
+      {e:'三位数，十位是 5，百位与个位相同，能被 9 整除，最小', a:252, t:'2+5+2=9 能被 9 整除，最小 252'},
+      {e:'最大的三位数减最小的三位数', a:899, t:'999−100=899'},
+      {e:'3a5b 能被 9 整除且 a=b，a 是', a:5, t:'3+a+5+a=8+2a，a=5 时 18 能被 9 整除'},
+      {e:'用 0、1、2 组成的最小三位数', a:102, t:'百位不能是 0，最小 102'},
+      {e:'两位数，数字和 12，又是 7 的倍数', a:84, t:'8+4=12，84÷7=12，正好'},
+      {e:'三位数，百位是个位的 2 倍，能被 2 整除，最小', a:412, t:'个位偶数，个位 2 → 百位 4，最小 412'},
+      {e:'两位数，十位是个位的 3 倍，能被 3 整除', a:93, t:'9=3×3，9+3=12 能被 3 整除'}
+    ]
+  }
+];
+
+/* 速查卡 */
+const CARDS = [
+  {h:'3 和 9 的整除', p:'把各位数字相加：和能被 3 整除，这个数就能被 3 整除；能被 9 整除同理。求除以 9 的余数，直接看数字和除以 9 的余数。', c:'863 → 8+6+3=17 → 17÷3 余 2'},
+  {h:'4、5、11 的整除', p:'看末两位能否被 4 整除；末位是 0 或 5 就能被 5 整除；11 看“奇数位数字和 − 偶数位数字和”。', c:'4312 → 末两位 12 → 能被 4 整除'},
+  {h:'因数个数', p:'分解质因数成 aᵐ×bⁿ，因数个数 =（m+1）×（n+1）。完全平方数的因数个数一定是奇数。', c:'144 = 2⁴×3² → (4+1)×(2+1)=15 个'},
+  {h:'最大公因数与最小公倍数', p:'分解后取公共质因数的最小次幂 → 最大公因数；取各质因数的最大次幂 → 最小公倍数。', c:'24 和 36 → 最大公因数 12，最小公倍数 72'},
+  {h:'余数', p:'余数一定比除数小。被除数 = 除数 × 商 + 余数；求大数除法的余数，先拆成整百整千再算。', c:'61 = 7×8+5 → 除以 7 余 5'},
+  {h:'周期问题', p:'找出循环长度 T，用总数 ÷ T 看余数：余几就是第几个，整除就是最后一个。', c:'2 的次方个位 2、4、8、6 循环，2024÷4 整除 → 6'},
+  {h:'位值原理', p:'两位数 ab = 10a+b。交换后差 9(a−b)；数字和不变，所以能被 9 整除的性质不变。', c:'36 与 63：差 27 = 9×3'},
+  {h:'组数技巧', p:'要最大：高位先放最大的数；要能被 4 整除，先定末两位；要能被 2、5 整除，先定末一位。', c:'1、2、3、4 → 最大能被 4 整除：4312'}
+];
+
+/* =========================================================
+   逻辑
+   ========================================================= */
+const ROUND = 5;
+const KEY = 'shulun_best_v1';
+
+const $ = id => document.getElementById(id);
+const app = $('app');
+const hudText = $('hudText');
+const streakEl = $('streak');
+
+let S = {view:'home', topic:0, qs:[], idx:0, picked:null, log:[], score:0, combo:0, t0:0};
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+function optionsFor(a){
+  const s=String(a), n=s.length, cand=[];
+  for(let i=0;i<n;i++){
+    const d=+s[i];
+    [d+1,d-1].forEach(dd=>{ if(dd>=0&&dd<=9&&dd!==d) cand.push(+(s.slice(0,i)+dd+s.slice(i+1))); });
+  }
+  for(let k=0;k<n;k++){ const p=Math.pow(10,k); cand.push(a+p, a-p); }
+  [1,2,9,10,11].forEach(v=>cand.push(a+v, a-v));
+  cand.push(+(s.split('').reverse().join('')), a*10);
+  const seen=new Set([a]), pool=[];
+  cand.forEach(v=>{
+    if(!Number.isInteger(v)||v<=0||seen.has(v)) return;
+    if(String(v).length>n+1||String(v).length<n-1) return;
+    seen.add(v); pool.push(v);
+  });
+  pool.forEach(v=>{ v.__s = Math.abs(v-a) + Math.random()*Math.max(3,a*0.05); });
+  pool.sort((x,y)=>x.__s-y.__s);
+  const pick = shuffle(pool.slice(0,Math.min(pool.length,7))).slice(0,3);
+  while(pick.length<3){
+    const v = a + (Math.floor(Math.random()*9)+1)*Math.pow(10,Math.floor(Math.random()*Math.max(1,n-1)))*(Math.random()<.5?-1:1);
+    if(v>0 && v!==a && !pick.includes(v)) pick.push(v);
+  }
+  return shuffle([a,...pick.slice(0,3)]);
+}
+function getBest(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ return {}; } }
+function setBest(i,sc){
+  const b=getBest();
+  if(!b[i]||sc>b[i]){ b[i]=sc; try{ localStorage.setItem(KEY,JSON.stringify(b)); }catch(e){} }
+}
+function fmt(ms){
+  const s=Math.floor(ms/1000);
+  return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+const PRAISE=['太棒了！','漂亮！','就是这个思路！','稳！','快又准！'];
+
+/* ---------- 首页 ---------- */
+function renderHome(){
+  S.view='home';
+  hudText.textContent='4 个专题';
+  streakEl.classList.remove('show');
+  const best=getBest();
+  app.innerHTML = `<section class="view">
+    <div class="hero">
+      <div class="blob"></div>
+      <div class="emoji">🔢</div>
+      <h1>数字里藏着<u>小机关</u></h1>
+      <p>不用硬算，先看“能不能整除”“余数是几”。四个专题，每题一个思路，答对还会连击加分。</p>
+    </div>
+    <div class="sec"><span class="dot"></span>选一个专题<small>每轮 5 题</small></div>
+    ${TOPICS.map((t,i)=>`
+      <button class="topic" data-i="${i}">
+        <span class="ic">${t.icon}</span>
+        <span class="tx">
+          <span class="nm">${t.name}</span>
+          <span class="ds">${t.desc}</span>
+        </span>
+        <span class="best ${best[i]?'has':''}">${best[i]?'最佳 '+best[i]:'还没玩'}</span>
+      </button>`).join('')}
+    <div style="display:flex;justify-content:center;margin-top:16px">
+      <button class="btn btn-yellow" id="toCards">📌 先看速查卡</button>
+    </div>
+  </section>`;
+  app.querySelectorAll('.topic').forEach(el=>{
+    el.addEventListener('click',()=>startTopic(+el.dataset.i));
+  });
+  $('toCards').addEventListener('click', renderCards);
+}
+
+/* ---------- 速查卡 ---------- */
+function renderCards(){
+  S.view='cards';
+  hudText.textContent='速查卡';
+  app.innerHTML = `<section class="view">
+    <div class="sec" style="margin-top:4px"><span class="dot"></span>数论速查卡<small>8 条判定规则</small></div>
+    ${CARDS.map((c,i)=>`<div class="card">
+      <h3><i>${i+1}</i>${c.h}</h3>
+      <p>${c.p}</p>
+      <code>${c.c}</code>
+    </div>`).join('')}
+    <div style="display:flex;justify-content:center;margin-top:16px">
+      <button class="btn btn-primary" id="back">回去闯关</button>
+    </div>
+  </section>`;
+  $('back').addEventListener('click', renderHome);
+}
+
+/* ---------- 开始 ---------- */
+function startTopic(i){
+  S.topic=i; S.idx=0; S.picked=null; S.log=[]; S.score=0; S.combo=0; S.t0=Date.now();
+  S.qs = shuffle(TOPICS[i].items.slice()).slice(0,ROUND).map(q=>({
+    e:q.e, q:q.q||'', a:q.a, t:q.t, opts:q.o?shuffle(q.o.slice()):optionsFor(q.a)
+  }));
+  S.view='quiz';
+  renderQuiz();
+}
+
+/* ---------- 答题 ---------- */
+function renderQuiz(){
+  const q=S.qs[S.idx];
+  hudText.innerHTML='得分 <b>'+S.score+'</b>';
+  streakEl.textContent='🔥×'+S.combo;
+  streakEl.classList.toggle('show', S.combo>=2);
+
+  const dots = Array.from({length:ROUND},(_,i)=>{
+    const cls = i<S.idx?'on':(i===S.idx?'now':'');
+    return '<i class="'+cls+'"></i>';
+  }).join('');
+
+  app.innerHTML = `<section class="view">
+    <div class="dots">${dots}</div>
+    <div class="qcard">
+      <div class="qtop">
+        <span class="idx">第 ${S.idx+1} / ${ROUND} 题</span>
+        <span class="tag">${TOPICS[S.topic].icon} ${TOPICS[S.topic].name}</span>
+      </div>
+      ${q.q?'<div class="qnote">'+q.q+'</div>':''}
+      <div class="expr">${q.e}</div>
+      <div class="opts">
+        ${q.opts.map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join('')}
+      </div>
+      <div id="fb"></div>
+    </div>
+    <div class="qfoot" id="foot"></div>
+  </section>`;
+
+  app.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.v)));
+}
+
+function answer(v){
+  if(S.picked!==null) return;
+  S.picked=v;
+  const q=S.qs[S.idx];
+  const right = v===q.a;
+  S.log.push({e:q.e,a:q.a,t:q.t,picked:v,right});
+
+  let gain=0;
+  if(right){ S.combo++; gain=100+(S.combo-1)*20; S.score+=gain; }
+  else { S.combo=0; }
+
+  hudText.innerHTML='得分 <b>'+S.score+'</b>';
+  streakEl.textContent='🔥×'+S.combo;
+  streakEl.classList.toggle('show',S.combo>=2);
+
+  app.querySelectorAll('.opt').forEach(b=>{
+    const val=+b.dataset.v; b.disabled=true;
+    if(val===q.a) b.classList.add('ok');
+    else if(val===v) b.classList.add('bad');
+    else b.classList.add('dim');
+  });
+
+  const praise = PRAISE[Math.floor(Math.random()*PRAISE.length)];
+  $('fb').innerHTML = `<div class="fb ${right?'ok':'bad'}">
+    <div class="vd">${right?'🎉 '+praise+(gain>100?'  连击 +'+gain:'  +100'):'😯 差一点，答案是 '+q.a}</div>
+    <span class="th">思路</span>${q.t}
+  </div>`;
+
+  const last = S.idx===ROUND-1;
+  $('foot').innerHTML = `<button class="btn ${last?'btn-mint':'btn-primary'}" id="next">${last?'看成绩 →':'下一题 →'}</button>`;
+  $('next').addEventListener('click',()=>{ last?finish():(S.idx++,S.picked=null,renderQuiz()); });
+}
+
+/* ---------- 结算 ---------- */
+function finish(){
+  const used=Date.now()-S.t0;
+  const correct=S.log.filter(x=>x.right).length;
+  const rate=Math.round(correct/ROUND*100);
+  setBest(S.topic,S.score);
+  const stars = rate>=100?3:rate>=80?2:rate>=60?1:0;
+  const medal = stars===3?'🏅':stars===2?'🥈':stars===1?'🥉':'💪';
+  const title = stars===3?'数论小侦探！':stars===2?'差一道就满分':stars===1?'思路还没熟':'再来一轮试试';
+  const sub = stars===3?'5 道全对，判定规则你已经拿稳了':'错的题下面都有思路，看完再打一轮';
+
+  const wrong=S.log.filter(x=>!x.right);
+  hudText.textContent='完成';
+  streakEl.classList.remove('show');
+
+  app.innerHTML = `<section class="view">
+    <div class="res">
+      <div class="medal">${medal}</div>
+      <h2>${title}</h2>
+      <div class="sub">${sub}</div>
+      <div class="bigscore">${S.score}<small>分</small></div>
+      <div class="stats">
+        <div class="stat"><b>${correct}/5</b><span>答对</span></div>
+        <div class="stat"><b>${rate}%</b><span>正确率</span></div>
+        <div class="stat"><b>${fmt(used)}</b><span>用时</span></div>
+      </div>
+      <div class="review">
+        ${wrong.length
+          ? `<h3>错的这几题再看一眼<em>只 ${wrong.length} 题</em></h3>` + wrong.map(w=>`
+              <div class="rv">
+                <div class="t1"><span>${w.e}</span><span class="a">= ${w.a}</span></div>
+                <p>你选了 ${w.picked} ｜ ${w.t}</p>
+              </div>`).join('')
+          : `<div class="perfect">全对！这 5 道题的规则你都用对了 👏</div>`}
+      </div>
+      <div class="acts">
+        <button class="btn btn-primary" id="again">再来一轮</button>
+        <button class="btn btn-mint" id="nextTopic">换个专题</button>
+        <button class="btn" id="home">回专题页</button>
+      </div>
+    </div>
+  </section>`;
+
+  $('again').addEventListener('click',()=>startTopic(S.topic));
+  $('nextTopic').addEventListener('click',()=>startTopic((S.topic+1)%TOPICS.length));
+  $('home').addEventListener('click',renderHome);
+}
+
+/* ---------- 返回模块首页 ---------- */
+const HUB_URL = 'index.html';
+$('hubBtn').addEventListener('click',()=>{ if(HUB_URL) location.href=HUB_URL; });
+if(HUB_URL) $('hubBtn').classList.add('show');
+
+renderHome();
+</script>
+</body>
+</html>

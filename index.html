@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>点点的游戏和学习 · 集合总入口</title>
+<meta name="description" content="「点点的游戏和学习」集合类项目总入口：8 个独立的纯前端游戏/学习/测评子项目，各自独立目录（含 README 与 docs），数据驱动、增量更新、打开即用。">
+<style>
+:root{
+  --bg:#fff8f0; --bg2:#fff1e2; --paper:#ffffff; --ink:#33291f; --ink-soft:#7a6d5c; --ink-faint:#a99c88;
+  --line:#f1e4d0; --line-strong:#e7d3b4;
+  --orange:#f08a3e; --orange-deep:#e86f2c; --coral:#ff6b6b; --honey:#ffc93c;
+  --mint:#22b07d; --blue:#4a90d9; --violet:#8b7cf6; --teal:#12b5a5;
+  --shadow-sm:0 4px 14px rgba(160,110,50,.08);
+  --shadow:0 14px 38px rgba(160,100,40,.14);
+  --shadow-lg:0 26px 70px rgba(140,80,30,.22);
+  --radius:22px;
+  --maxw:1180px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  background:
+    radial-gradient(900px 480px at 8% -8%, #ffe6c7 0%, rgba(255,230,199,0) 60%),
+    radial-gradient(820px 460px at 96% -4%, #d9f3ea 0%, rgba(217,243,234,0) 55%),
+    radial-gradient(760px 520px at 50% 118%, #fff0c9 0%, rgba(255,240,201,0) 60%),
+    var(--bg);
+  background-attachment:fixed;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+
+/* ============ 顶部导航 ============ */
+.nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,250,244,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(231,211,180,.7);
+}
+.nav-inner{max-width:var(--maxw);margin:0 auto;padding:11px 22px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:11px;flex:0 0 auto}
+.brand-logo{
+  width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:22px;
+  background:linear-gradient(140deg,#ffb347,#ff7a59);box-shadow:0 8px 18px rgba(240,120,60,.35);
+}
+.brand-txt{line-height:1.2}
+.brand-txt b{font-size:16.5px;letter-spacing:.3px;display:block}
+.brand-txt small{font-size:11.5px;color:var(--ink-soft);font-weight:600;letter-spacing:1px}
+.nav-search{margin-left:auto;position:relative;flex:0 1 260px;min-width:150px}
+.nav-search input{
+  width:100%;padding:10px 14px 10px 38px;border-radius:999px;border:1.5px solid var(--line-strong);
+  background:#fffdf9;font-size:13.5px;color:var(--ink);outline:none;transition:.18s;
+}
+.nav-search input:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(240,138,62,.14)}
+.nav-search .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.55}
+.nav-count{font-size:12px;color:var(--ink-soft);font-weight:700;white-space:nowrap}
+
+/* ============ Hero ============ */
+.hero{position:relative;padding:64px 0 30px;overflow:hidden}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;
+  background:#fff;border:1px solid var(--line-strong);box-shadow:var(--shadow-sm);
+  font-size:12.5px;font-weight:700;color:var(--orange-deep);letter-spacing:.5px;margin-bottom:20px;
+}
+.hero-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(34,176,125,.16)}
+.hero h1{
+  margin:0 0 16px;font-size:clamp(30px,5vw,52px);line-height:1.18;letter-spacing:1px;font-weight:900;
+}
+.hero h1 .hl{
+  background:linear-gradient(120deg,#f08a3e,#ff5e62 55%,#b06ab3);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p.lead{margin:0 0 26px;max-width:720px;font-size:clamp(15px,1.6vw,18px);color:var(--ink-soft);line-height:1.85}
+.hero-stats{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:26px}
+.hstat{
+  background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:16px;padding:13px 18px;
+  box-shadow:var(--shadow-sm);min-width:128px;
+}
+.hstat b{display:block;font-size:24px;font-weight:900;line-height:1.15}
+.hstat span{font-size:12px;color:var(--ink-soft);font-weight:600}
+.hstat:nth-child(1) b{color:var(--orange-deep)} .hstat:nth-child(2) b{color:var(--coral)}
+.hstat:nth-child(3) b{color:var(--blue)} .hstat:nth-child(4) b{color:var(--mint)}
+.hero-chips{display:flex;flex-wrap:wrap;gap:9px}
+.hchip{
+  font-size:12.5px;font-weight:700;color:#8a5a2b;background:#fff4e3;border:1px solid #f6ddb8;
+  padding:6px 13px;border-radius:999px;
+}
+.hero-emoji{position:absolute;right:2%;top:46px;font-size:clamp(70px,11vw,150px);opacity:.9;filter:drop-shadow(0 18px 26px rgba(200,120,50,.25));pointer-events:none;animation:floaty 5.5s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-16px) rotate(4deg)}}
+@media(max-width:860px){.hero-emoji{display:none}}
+
+/* ============ 筛选条 ============ */
+.filterbar{position:sticky;top:64px;z-index:40;padding:14px 0 10px;background:linear-gradient(var(--bg) 70%,rgba(255,248,240,0));}
+.filter-inner{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{
+  padding:9px 18px;border-radius:999px;font-size:13.5px;font-weight:800;color:var(--ink-soft);
+  background:#fff;border:1.5px solid var(--line-strong);transition:.16s;display:inline-flex;align-items:center;gap:7px;
+}
+.tab .n{font-size:11px;background:#f4ead9;color:var(--ink-soft);border-radius:999px;padding:1px 7px;font-weight:800}
+.tab:hover{border-color:var(--orange);color:var(--orange-deep);transform:translateY(-1px)}
+.tab.active{background:linear-gradient(135deg,#ffb347,#ff7a59);color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(240,120,60,.32)}
+.tab.active .n{background:rgba(255,255,255,.25);color:#fff}
+.filter-hint{margin-left:auto;font-size:12.5px;color:var(--ink-faint);font-weight:600}
+
+/* ============ 卡片网格 ============ */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(288px,1fr));gap:20px;padding:18px 0 40px}
+.card{
+  position:relative;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;
+  transition:transform .2s cubic-bezier(.2,.7,.3,1),box-shadow .2s,border-color .2s;cursor:pointer;
+  animation:cardIn .5s both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.card:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:var(--line-strong)}
+.card-top{height:118px;position:relative;display:flex;align-items:center;justify-content:space-between;padding:18px 20px;overflow:hidden}
+.card-top::after{content:"";position:absolute;right:-30px;bottom:-46px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.16)}
+.card-icon{
+  width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.92);display:grid;place-items:center;
+  font-size:34px;box-shadow:0 10px 22px rgba(120,60,20,.22);position:relative;z-index:1;
+}
+.card-no{position:relative;z-index:1;font-size:40px;font-weight:900;color:rgba(255,255,255,.55);letter-spacing:1px}
+.type-badge{
+  position:absolute;left:18px;top:14px;z-index:2;font-size:11px;font-weight:800;color:#fff;
+  background:rgba(0,0,0,.18);padding:4px 11px;border-radius:999px;backdrop-filter:blur(4px);
+}
+.card-body{padding:18px 20px 16px;display:flex;flex-direction:column;flex:1}
+.card-body h3{margin:0 0 7px;font-size:18.5px;font-weight:900;letter-spacing:.3px}
+.card-tagline{margin:0 0 13px;font-size:13.5px;color:var(--ink-soft);line-height:1.65;min-height:44px}
+.card-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ctag{font-size:11.5px;font-weight:700;color:#9a6a35;background:#fdf3e4;border:1px solid #f4e2c4;padding:3px 9px;border-radius:8px}
+.card-compliance{display:flex;align-items:center;gap:7px;margin:0 0 13px;padding:7px 11px;border-radius:10px;background:#f3faf6;border:1px solid #d8efe4;font-size:11.5px;font-weight:700;color:#2a7d5c}
+.card-compliance .cc-dot{width:7px;height:7px;border-radius:50%;background:var(--mint);flex:0 0 auto;box-shadow:0 0 0 3px rgba(34,176,125,.15)}
+.card-compliance .cc-risk{margin-left:auto;font-size:10.5px;padding:2px 8px;border-radius:999px;font-weight:900;white-space:nowrap}
+.risk-low{background:#e3f6ec;color:#1c8a5b}
+.risk-mid{background:#fdf0d9;color:#b06d12}
+.risk-high{background:#fde4e4;color:#c0392b}
+.card-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:13px;border-top:1px dashed var(--line)}
+.card-meta{font-size:11.5px;color:var(--ink-faint);font-weight:600;line-height:1.5}
+.card-actions{display:flex;gap:8px;flex:0 0 auto}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;
+  font-size:13px;font-weight:800;padding:9px 15px;transition:.16s;white-space:nowrap;
+}
+.btn-ghost{background:#faf3e8;color:#8a6a3c;border:1.5px solid var(--line-strong)}
+.btn-ghost:hover{background:#f4e8d4}
+.btn-primary{background:linear-gradient(135deg,#ffb347,#ff7a59);color:#fff;box-shadow:0 8px 18px rgba(240,120,60,.3)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 12px 24px rgba(240,120,60,.4)}
+.btn-block{width:100%;padding:13px;font-size:15px;border-radius:14px}
+
+.empty{display:none;text-align:center;padding:70px 20px;color:var(--ink-soft)}
+.empty .big{font-size:54px;margin-bottom:12px}
+.empty.show{display:block}
+.data-error{max-width:680px;margin:26px auto;padding:22px 24px;background:#fff4f4;border:1.5px solid #f3c2c2;border-radius:18px;color:#a03a3a;font-size:14px;line-height:1.8;text-align:left}
+.data-error code{background:#fde4e4;padding:1px 7px;border-radius:6px}
+
+/* ============ 详情 Modal ============ */
+.modal-mask{
+  position:fixed;inset:0;z-index:100;background:rgba(60,40,20,.45);backdrop-filter:blur(6px);
+  display:none;align-items:flex-end;justify-content:center;padding:0;
+}
+.modal-mask.show{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--bg);width:100%;max-width:820px;max-height:92vh;overflow-y:auto;border-radius:28px 28px 0 0;
+  box-shadow:var(--shadow-lg);animation:slideUp .32s cubic-bezier(.2,.8,.3,1);position:relative;
+}
+@keyframes slideUp{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+@media(min-width:760px){.modal-mask{align-items:center;padding:30px}.modal{border-radius:28px;max-height:88vh}}
+.modal-head{position:relative;padding:30px 30px 24px;color:#fff;overflow:hidden}
+.modal-head::after{content:"";position:absolute;right:-40px;top:-50px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.14)}
+.modal-head .m-icon{width:72px;height:72px;border-radius:22px;background:rgba(255,255,255,.95);display:grid;place-items:center;font-size:40px;box-shadow:0 14px 30px rgba(0,0,0,.2);margin-bottom:16px;position:relative;z-index:1}
+.modal-head .m-type{display:inline-block;font-size:12px;font-weight:800;background:rgba(255,255,255,.22);padding:4px 12px;border-radius:999px;margin-bottom:10px;position:relative;z-index:1}
+.modal-head h2{margin:0 0 8px;font-size:26px;font-weight:900;position:relative;z-index:1}
+.modal-head .m-short{margin:0;font-size:14.5px;opacity:.95;position:relative;z-index:1;max-width:560px}
+.modal-close{position:absolute;top:18px;right:18px;z-index:3;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:18px;display:grid;place-items:center;transition:.15s}
+.modal-close:hover{background:rgba(255,255,255,.4);transform:rotate(90deg)}
+.modal-nav{position:absolute;top:18px;right:64px;z-index:3;display:flex;gap:8px}
+.modal-nav button{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:18px;line-height:1;display:grid;place-items:center;transition:.15s}
+.modal-nav button:hover{background:rgba(255,255,255,.4)}
+.modal-body{padding:26px 30px 30px}
+.m-section{margin-bottom:24px}
+.m-section h4{margin:0 0 12px;font-size:15px;font-weight:900;display:flex;align-items:center;gap:9px}
+.m-section h4::before{content:"";width:5px;height:17px;border-radius:3px;background:linear-gradient(var(--orange),#ff7a59)}
+.m-desc{margin:0;font-size:14.5px;color:#5c4f3e;line-height:1.9}
+.m-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.m-stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px 14px;text-align:center}
+.m-stat b{display:block;font-size:20px;font-weight:900;color:var(--orange-deep)}
+.m-stat span{font-size:11.5px;color:var(--ink-soft);font-weight:600}
+.m-steps{list-style:none;margin:0;padding:0;counter-reset:step}
+.m-steps li{position:relative;padding:10px 0 10px 44px;font-size:14px;color:#5c4f3e;line-height:1.7;border-bottom:1px dashed var(--line)}
+.m-steps li:last-child{border-bottom:none}
+.m-steps li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:9px;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#ffb347,#ff7a59);color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center;box-shadow:0 5px 12px rgba(240,120,60,.3)}
+.m-feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px}
+.m-feat{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px 13px;font-size:13.5px;color:#5c4f3e}
+.m-feat .ck{color:var(--mint);font-weight:900;flex:0 0 auto}
+.m-compliance{background:linear-gradient(180deg,#f2faf6,#ffffff);border:1px solid #cfeadd;border-radius:16px;padding:16px 18px}
+.mc-verdict{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:#2c5e49;font-weight:800;line-height:1.7;margin-bottom:12px}
+.mc-risk{flex:0 0 auto;font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;margin-top:2px;white-space:nowrap}
+.mc-row{font-size:13px;color:#5c4f3e;line-height:1.8;margin:9px 0}
+.mc-row b{color:#2f6b52}
+.mc-actions{margin:8px 0 0;padding-left:18px;font-size:13px;color:#5c4f3e;line-height:1.8}
+.mc-actions li{margin:3px 0}
+.mc-docs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.mc-docs a{font-size:12px;font-weight:800;color:#1f7a5c;background:#e7f6ef;border:1px solid #cdeadd;padding:6px 12px;border-radius:999px;transition:.15s}
+.mc-docs a:hover{background:#d8f0e5}
+.m-tech{background:#fffaf2;border:1px solid #f3e2c4;border-radius:15px;padding:15px 17px;font-size:13px;color:#6b5838;line-height:2}
+.m-tech b{color:#8a5a2b}
+.m-files{background:#2f2a23;border-radius:15px;padding:15px 18px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;color:#e8dcc6;overflow-x:auto;line-height:2}
+.m-files .f-path{color:#ffcf8a}
+.m-files .f-size{color:#9fb8a8;float:right}
+.m-source{font-size:12.5px;color:var(--ink-faint);font-weight:600}
+.modal-foot{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 30px 24px;display:flex;gap:12px}
+.modal-foot .btn{flex:1}
+.modal-foot .btn-secondary{background:#fff;border:1.5px solid var(--line-strong);color:var(--ink-soft)}
+
+/* ============ 技术说明区 ============ */
+.section{padding:46px 0 10px}
+.sec-head{text-align:center;margin-bottom:30px}
+.sec-head .kicker{font-size:12.5px;font-weight:900;letter-spacing:3px;color:var(--orange-deep);margin-bottom:9px}
+.sec-head h2{margin:0 0 10px;font-size:clamp(24px,3.4vw,34px);font-weight:900}
+.sec-head p{margin:0;color:var(--ink-soft);font-size:14.5px}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.feat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 20px;box-shadow:var(--shadow-sm);transition:.18s}
+.feat:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.feat .fi{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:24px;margin-bottom:13px}
+.feat h4{margin:0 0 7px;font-size:16px;font-weight:900}
+.feat p{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.75}
+.two-col{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+@media(max-width:880px){.two-col{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow-sm)}
+.panel h3{margin:0 0 15px;font-size:17px;font-weight:900;display:flex;align-items:center;gap:9px}
+.tree{background:#2f2a23;color:#e8dcc6;border-radius:15px;padding:18px 20px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.95;overflow-x:auto;white-space:pre}
+.tree .dir{color:#ffcf8a;font-weight:700}.tree .cmt{color:#9a8d76}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{position:relative;padding:0 0 16px 40px;font-size:13.5px;color:#5c4f3e;line-height:1.75}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:1px;width:27px;height:27px;border-radius:50%;background:#fff0dc;border:2px solid var(--orange);color:var(--orange-deep);font-weight:900;font-size:13px;display:grid;place-items:center}
+.steps li b{color:var(--ink)}
+.code-inline{background:#f6ecdc;border:1px solid #ecd9b8;border-radius:7px;padding:1px 7px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#a05a1c}
+.notice{margin-top:18px;background:#fff8ec;border:1px solid #f2ddb4;border-radius:15px;padding:16px 19px;font-size:12.5px;color:#8a6a3c;line-height:1.9}
+.notice b{color:#7a4f16}
+.notice a{color:#c25a1e;text-decoration:underline;word-break:break-all}
+
+/* ============ 页脚 ============ */
+footer{margin-top:50px;border-top:1px solid var(--line);background:rgba(255,255,255,.6)}
+.foot-inner{max-width:var(--maxw);margin:0 auto;padding:34px 22px 40px;text-align:center}
+.foot-logo{font-size:20px;font-weight:900;margin-bottom:8px}
+.foot-inner p{margin:4px 0;font-size:12.5px;color:var(--ink-soft);line-height:1.9}
+.foot-tags{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px 0 6px}
+.foot-tags span{font-size:11.5px;font-weight:700;color:#9a6a35;background:#fdf3e4;border:1px solid #f4e2c4;padding:4px 11px;border-radius:999px}
+
+/* 回到顶部 */
+.totop{position:fixed;right:22px;bottom:22px;z-index:60;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#ffb347,#ff7a59);color:#fff;font-size:20px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transform:translateY(14px);transition:.22s}
+.totop.show{opacity:1;pointer-events:auto;transform:none}
+.totop:hover{transform:translateY(-3px)}
+
+@media(max-width:640px){
+  .nav-inner{flex-wrap:wrap;gap:9px}
+  .nav-search{order:3;flex:1 1 100%;margin-left:0}
+  .nav-count{display:none}
+  .filterbar{position:static;padding:16px 0 6px;background:none}
+  .filter-hint{display:none}
+  .hero{padding:42px 0 18px}
+  .modal-body{padding:22px 18px 24px}
+  .modal-head{padding:26px 20px 20px}
+  .modal-foot{padding:16px 18px 22px;flex-wrap:wrap}
+  .modal-foot .btn{flex:1 1 100%}
+  .grid{grid-template-columns:1fr}
+  .card-tagline{min-height:0}
+  .tree{font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<!-- 导航 -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-logo">🎮</span>
+      <span class="brand-txt"><b>点点的游戏和学习</b><small>COLLECTION · 集合总入口</small></span>
+    </a>
+    <div class="nav-search">
+      <span class="ico">🔍</span>
+      <input id="searchInput" type="search" placeholder="搜索项目、学科、玩法…" aria-label="搜索子项目">
+    </div>
+    <span class="nav-count" id="navCount">8 个子项目</span>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="hero-badge"><span class="dot"></span>协同项目「点点的游戏和学习」· 集合类项目（总入口 + 独立子目录）</span>
+    <h1>把学习做成<span class="hl">能玩的网页</span><br>8 个独立子项目，一个总入口</h1>
+    <p class="lead">这里是为孩子做的 8 个纯前端小项目：数学口算与奥数、语文拼音与古诗词、英语单词、观察力游戏，还有自我认知测评。每个子项目都是独立目录（含 <b>index.html、README.md、docs/</b>），可单独运行、单独维护；本页是集合总入口，只负责导航与汇总。更新某个子项目只需改动它自己的目录，新增子项目时运行一次构建即可自动出现在这里。</p>
+    <div class="hero-stats">
+      <div class="hstat"><b>8</b><span>个独立子项目</span></div>
+      <div class="hstat"><b>2</b><span>款游戏</span></div>
+      <div class="hstat"><b>4</b><span>个学习工具</span></div>
+      <div class="hstat"><b>2</b><span>套测验测评</span></div>
+    </div>
+    <div class="hero-chips">
+      <span class="hchip">⚡ 打开即玩 · 无需安装</span>
+      <span class="hchip">🧩 独立子目录 · 增量更新</span>
+      <span class="hchip">💾 进度存本机 · 不上传</span>
+      <span class="hchip">🔒 已通过功能与合规评审</span>
+    </div>
+  </div>
+  <div class="hero-emoji">🧸</div>
+</header>
+
+<!-- 筛选 -->
+<div class="filterbar">
+  <div class="wrap filter-inner">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-type="all">全部 <span class="n" id="nAll">8</span></button>
+      <button class="tab" data-type="game">🎮 游戏 <span class="n" id="nGame">2</span></button>
+      <button class="tab" data-type="study">📚 学习 <span class="n" id="nStudy">4</span></button>
+      <button class="tab" data-type="quiz">🪞 测评 <span class="n" id="nQuiz">2</span></button>
+    </div>
+    <span class="filter-hint" id="filterHint">点击卡片查看完整说明与合规评审</span>
+  </div>
+</div>
+
+<!-- 卡片网格 -->
+<main class="wrap">
+  <section class="grid" id="grid"></section>
+  <div class="empty" id="empty">
+    <div class="big">🔍</div>
+    <div style="font-size:16px;font-weight:800;margin-bottom:6px">没有找到匹配的子项目</div>
+    <div>换个关键词，或清空筛选条件试试。</div>
+  </div>
+  <div class="data-error" id="dataError" style="display:none">
+    <b>⚠️ 项目数据未加载。</b><br>
+    本门户的数据来自同目录的 <code>projects.data.js</code>（由 <code>build.py</code> 从各子项目的 <code>project.json</code> 自动生成）。
+    请确认该文件与 <code>index.html</code> 在同一目录；若缺失，请在集合根目录运行 <code>python3 build.py</code> 重新生成。
+  </div>
+</main>
+
+<!-- 架构与使用说明 -->
+<section class="section" id="tech">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">HOW IT WORKS</div>
+      <h2>集合架构 · 增量更新 · 部署</h2>
+      <p>没有后端、没有数据库；根目录是稳定的总入口，每个子项目是自包含、可独立成仓的静态站点。</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat"><div class="fi" style="background:#fff0dc">⚡</div><h4>纯前端 · 打开即玩</h4><p>每个项目都是 HTML/CSS/JS，双击子目录 index.html 即可运行，无需安装 Node、无需构建、无需服务器。</p></div>
+      <div class="feat"><div class="fi" style="background:#e6f6f0">💾</div><h4>数据只存本机</h4><p>成绩、错题、打卡、设置都保存在浏览器 localStorage，不上传任何服务器；清除浏览器数据会重置。</p></div>
+      <div class="feat"><div class="fi" style="background:#eaf1fe">📱</div><h4>多端自适应</h4><p>移动端优先布局，卡片、字号、触控区域都按手机与平板优化，也兼容桌面浏览器。</p></div>
+      <div class="feat"><div class="fi" style="background:#f3edff">🧩</div><h4>独立子项目 + 总入口</h4><p>games/ 下每个目录都是标准 git 项目：index.html、project.json、README.md、docs/（项目说明、合规说明、CHANGELOG）。</p></div>
+      <div class="feat"><div class="fi" style="background:#ffeef0">🔄</div><h4>增量更新 · 自动汇总</h4><p>改已有子项目只动它自己的目录；新增子项目放好目录后运行 python3 build.py，门户自动出现，无需手改 index.html。</p></div>
+      <div class="feat"><div class="fi" style="background:#fff7d6">🔒</div><h4>功能与合规已评审</h4><p>8 个项目均经 Chromium 实测零报错，并核查外部依赖、数据外发、版权与儿童保护；报告见 docs/ 目录。</p></div>
+    </div>
+
+    <div class="two-col" style="margin-top:26px">
+      <div class="panel">
+        <h3>📁 目录结构</h3>
+        <div class="tree"><span class="dir">diandian-games/</span>                 <span class="cmt"># 集合项目（总入口）</span>
+├── <span class="dir">index.html</span>                <span class="cmt"># 汇总门户（纯模板，不写死数据）</span>
+├── <span class="dir">projects.data.js</span>           <span class="cmt"># 【自动生成】子项目清单，随仓库提交</span>
+├── <span class="dir">build.py</span>                    <span class="cmt"># 扫描 games/*/project.json 汇总+校验</span>
+├── README.md                     <span class="cmt"># 集合项目说明</span>
+├── .gitignore
+├── <span class="dir">docs/</span>                           <span class="cmt"># 集合级文档</span>
+│   ├── 架构与更新规范.md
+│   ├── 子项目功能与合规评审报告.md
+│   └── CHANGELOG.md
+└── <span class="dir">games/</span>                           <span class="cmt"># 8 个独立子项目</span>
+    └── <span class="dir">01-math-mixed/</span>              <span class="cmt"># 每个子项目结构相同 ↓</span>
+        ├── index.html            <span class="cmt"># 网站入口（+ 资源文件）</span>
+        ├── project.json          <span class="cmt"># 元数据契约（门户读取）</span>
+        ├── README.md             <span class="cmt"># git 项目说明</span>
+        └── <span class="dir">docs/</span>
+            ├── 项目说明.md
+            ├── 合规与隐私说明.md
+            └── CHANGELOG.md</div>
+      </div>
+      <div class="panel">
+        <h3>🚀 更新 / 新增 / 部署</h3>
+        <ol class="steps">
+          <li><b>本地使用：</b>解压后双击根目录 <span class="code-inline">index.html</span>（数据来自同目录 <span class="code-inline">projects.data.js</span>，无需服务器）；也可在根目录运行 <span class="code-inline">python3 -m http.server 8080</span> 后访问。</li>
+          <li><b>更新已有子项目：</b>只改 <span class="code-inline">games/对应目录/</span> 里的 HTML / 资源 / 文档，门户与其他子项目不受影响；若改动了 <span class="code-inline">project.json</span> 的名称、简介、标签等元信息，回到根目录运行 <span class="code-inline">python3 build.py</span> 刷新清单。</li>
+          <li><b>新增子项目：</b>新建 <span class="code-inline">games/序号-英文名/</span>，放入 <span class="code-inline">index.html</span>、<span class="code-inline">project.json</span>（可复制现有项目改）、<span class="code-inline">README.md</span> 与 <span class="code-inline">docs/</span>，再运行 <span class="code-inline">python3 build.py</span>，门户自动生成卡片，<b>无需修改 index.html</b>。</li>
+          <li><b>独立成仓：</b>每个 <span class="code-inline">games/xx/</span> 自包含，可单独 <span class="code-inline">git init</span>、建远程仓库并部署到 Pages / Vercel / Netlify。</li>
+          <li><b>集合部署：</b>把整个目录（含已生成的 <span class="code-inline">projects.data.js</span>）推到 GitHub Pages 等静态托管即可；也可用 GitHub Actions 在 push 时自动跑 <span class="code-inline">build.py</span>。</li>
+        </ol>
+        <div class="notice">
+          <b>评审与合规提示（2026-12-16）：</b>
+          ① 8 个子项目均通过 Chromium 实测（零报错）与静态合规扫描，完整结论见
+          <a href="docs/子项目功能与合规评审报告.md">docs/子项目功能与合规评审报告.md</a>；
+          ② 眼力挑战 12 张题目图已无损本地化到 <span class="code-inline">assets/</span>，完全离线，图片版权归原作者、仅限家庭学习非商用；
+          ③ 古诗词 / 自画像使用在线中文字体（离线自动回退系统字体），单词发音优先有道 TTS（有系统语音兜底），平翘舌笔顺用公共 CDN（多源兜底）；
+          ④ 奥数导航保留 2 个豆包线上版可选链接，本地 6 模块已闭环；
+          ⑤ 自画像测评结果不构成心理诊断，建议家长陪同使用。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-inner">
+    <div class="foot-logo">🧸 点点的游戏和学习</div>
+    <p>集合类项目 · 总入口 + 8 个独立子目录 · 纯前端 · 本地存档 · 增量维护</p>
+    <div class="foot-tags">
+      <span>数学口算</span><span>小学奥数</span><span>语文拼音</span><span>古诗词</span>
+      <span>英语单词</span><span>观察力</span><span>自我认知</span>
+    </div>
+    <p style="margin-top:14px">每个子项目目录均含 README.md 与 docs/（项目说明 · 合规与隐私说明 · CHANGELOG）<br>子项目创建于 2026-12-12 至 2026-12-13 · 集合架构重构与评审于 2026-12-16</p>
+  </div>
+</footer>
+
+<button class="totop" id="toTop" aria-label="回到顶部">↑</button>
+
+<!-- 详情弹窗 -->
+<div class="modal-mask" id="modalMask" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal" id="modal">
+    <div class="modal-head" id="mHead">
+      <button class="modal-close" id="mClose" aria-label="关闭">✕</button>
+      <div class="modal-nav">
+        <button id="mPrev" aria-label="上一个">‹</button>
+        <button id="mNext" aria-label="下一个">›</button>
+      </div>
+      <div class="m-icon" id="mIcon">🎮</div>
+      <span class="m-type" id="mType"></span>
+      <h2 id="mTitle"></h2>
+      <p class="m-short" id="mShort"></p>
+    </div>
+    <div class="modal-body" id="mBody"></div>
+    <div class="modal-foot">
+      <a class="btn btn-secondary" id="mBack" href="#tech">查看架构说明</a>
+      <a class="btn btn-primary" id="mEnter" href="#" target="_blank" rel="noopener">进入项目 →</a>
+    </div>
+  </div>
+</div>
+
+<!-- 子项目数据：由 build.py 从 games/*/project.json 生成；普通 script 标签加载，file:// 双击也可用 -->
+<script src="projects.data.js"></script>
+<script>
+/* ============================================================
+ * 门户模板：数据全部来自 window.PROJECTS（projects.data.js）
+ * 新增/修改子项目后运行 python3 build.py 重新生成数据文件。
+ * ============================================================ */
+const TYPE_META = {
+  game : {label:'游戏',     color:'#ff6b6b'},
+  study: {label:'学习工具', color:'#f08a3e'},
+  quiz : {label:'测验测评', color:'#8b7cf6'}
+};
+
+const PROJECTS = Array.isArray(window.PROJECTS) ? window.PROJECTS : [];
+
+const grid = document.getElementById('grid');
+const empty = document.getElementById('empty');
+const dataError = document.getElementById('dataError');
+const searchInput = document.getElementById('searchInput');
+const tabs = document.getElementById('tabs');
+const filterHint = document.getElementById('filterHint');
+let currentType = 'all';
+let keyword = '';
+let filtered = PROJECTS.slice();
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function riskShort(p){
+  const r = (p.compliance && p.compliance.risk) || '';
+  const short = r.split('（')[0].split('(')[0].trim();
+  let cls = 'risk-low';
+  if(/高/.test(short)) cls='risk-high';
+  else if(/中/.test(short)) cls='risk-mid';
+  return {short: short || '已评审', cls};
+}
+function docHref(p, rel){ return encodeURI(`games/${p.dir}/${rel}`); }
+
+function render(){
+  if(!PROJECTS.length){
+    grid.innerHTML='';
+    empty.classList.remove('show');
+    dataError.style.display='block';
+    document.getElementById('navCount').textContent='0 个子项目';
+    return;
+  }
+  dataError.style.display='none';
+  const kw = keyword.trim().toLowerCase();
+  filtered = PROJECTS.filter(p=>{
+    const typeOk = currentType==='all' || p.type===currentType;
+    if(!typeOk) return false;
+    if(!kw) return true;
+    const hay = [p.name,p.short,p.desc,p.typeLabel||TYPE_META[p.type].label,...(p.tags||[]),...(p.features||[]),...(p.compliance?[p.compliance.verdict,p.compliance.risk]:[])].join(' ').toLowerCase();
+    return hay.includes(kw);
+  });
+  grid.innerHTML = filtered.map((p,i)=>{
+    const rk = riskShort(p);
+    return `
+    <article class="card" data-id="${p.id}" style="animation-delay:${Math.min(i*60,360)}ms" tabindex="0" role="button" aria-label="查看 ${esc(p.name)} 说明">
+      <div class="card-top" style="background:${p.gradient}">
+        <span class="type-badge">${TYPE_META[p.type].label}</span>
+        <span class="card-icon">${p.icon}</span>
+        <span class="card-no">${p.no}</span>
+      </div>
+      <div class="card-body">
+        <h3>${esc(p.name)}</h3>
+        <p class="card-tagline">${esc(p.short)}</p>
+        <div class="card-tags">${p.tags.slice(0,4).map(t=>`<span class="ctag">${esc(t)}</span>`).join('')}</div>
+        <div class="card-compliance">
+          <span class="cc-dot"></span><span>功能与合规已评审</span>
+          <span class="cc-risk ${rk.cls}">${esc(rk.short)}风险</span>
+        </div>
+        <div class="card-foot">
+          <span class="card-meta">${esc(p.source.split('·')[1]?.trim()||'')}<br>${esc(p.tech.form.split('（')[0])}</span>
+          <span class="card-actions">
+            <button class="btn btn-ghost" data-detail="${p.id}">说明</button>
+            <a class="btn btn-primary" href="${esc(p.url)}" target="_blank" rel="noopener" data-enter="${p.id}">进入 ↗</a>
+          </span>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+  empty.classList.toggle('show', filtered.length===0);
+  document.getElementById('navCount').textContent = filtered.length + ' 个子项目';
+  filterHint.textContent = filtered.length ? `共 ${filtered.length} 个项目 · 点击卡片看完整说明与合规评审` : '没有匹配项目';
+}
+
+/* 事件委托：卡片 / 说明 / 进入 */
+grid.addEventListener('click', e=>{
+  const enter = e.target.closest('[data-enter]');
+  if(enter){ return; }
+  const detail = e.target.closest('[data-detail]');
+  const card = e.target.closest('.card');
+  if(detail || card){
+    const id = (detail||card).getAttribute('data-detail') || card.getAttribute('data-id');
+    openModal(id);
+  }
+});
+grid.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && e.target.classList.contains('card')){ openModal(e.target.dataset.id); }
+});
+
+/* 筛选 */
+tabs.addEventListener('click', e=>{
+  const btn = e.target.closest('.tab'); if(!btn) return;
+  tabs.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  currentType = btn.dataset.type;
+  render();
+});
+searchInput.addEventListener('input', e=>{
+  keyword = e.target.value;
+  if(keyword.trim() && currentType!=='all'){
+    currentType = 'all';
+    tabs.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.type==='all'));
+  }
+  render();
+});
+
+/* ================= Modal ================= */
+const mask = document.getElementById('modalMask');
+const mHead = document.getElementById('mHead');
+const mBody = document.getElementById('mBody');
+const mEnter = document.getElementById('mEnter');
+let currentId = null;
+
+function complianceHTML(p){
+  const c = p.compliance;
+  if(!c) return '';
+  const rk = riskShort(p);
+  const rows = [
+    ['网络与外部依赖', c.network],
+    ['数据与隐私', c.data],
+    ['版权与内容来源', c.copyright],
+    ['儿童保护与合规', c.minor]
+  ].filter(x=>x[1]).map(([k,v])=>`<div class="mc-row"><b>${k}：</b>${esc(v)}</div>`).join('');
+  const actions = (c.actions||[]).map(a=>`<li>${esc(a)}</li>`).join('');
+  return `
+  <div class="m-section">
+    <h4>🛡 功能与合规评审（2026-12-16）</h4>
+    <div class="m-compliance">
+      <div class="mc-verdict"><span class="mc-risk ${rk.cls}">${esc(rk.short)}风险</span><span>${esc(c.verdict)}</span></div>
+      ${rows}
+      ${actions?`<ul class="mc-actions">${actions}</ul>`:''}
+      <div class="mc-docs">
+        <a href="${docHref(p,'docs/合规与隐私说明.md')}" target="_blank" rel="noopener">📄 合规与隐私说明</a>
+        <a href="${docHref(p,'docs/项目说明.md')}" target="_blank" rel="noopener">📖 项目说明文档</a>
+        <a href="${docHref(p,'docs/CHANGELOG.md')}" target="_blank" rel="noopener">📝 更新记录</a>
+        <a href="${docHref(p,'README.md')}" target="_blank" rel="noopener">📦 子项目 README</a>
+      </div>
+    </div>
+  </div>`;
+}
+
+function openModal(id){
+  const p = PROJECTS.find(x=>x.id===id); if(!p) return;
+  currentId = id;
+  mHead.style.background = p.gradient;
+  document.getElementById('mIcon').textContent = p.icon;
+  document.getElementById('mType').textContent = TYPE_META[p.type].label + ' · ' + p.no;
+  document.getElementById('mTitle').textContent = p.name;
+  document.getElementById('mShort').textContent = p.short;
+  mEnter.href = p.url;
+
+  mBody.innerHTML = `
+    <div class="m-section">
+      <h4>项目介绍</h4>
+      <p class="m-desc">${esc(p.desc)}</p>
+    </div>
+    <div class="m-section">
+      <h4>核心数据</h4>
+      <div class="m-stats">${p.stats.map(s=>`<div class="m-stat"><b>${esc(s.v)}</b><span>${esc(s.l)}</span></div>`).join('')}</div>
+    </div>
+    <div class="m-section">
+      <h4>怎么玩 / 怎么用</h4>
+      <ol class="m-steps">${p.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ol>
+    </div>
+    <div class="m-section">
+      <h4>功能亮点</h4>
+      <div class="m-feats">${p.features.map(f=>`<div class="m-feat"><span class="ck">✓</span><span>${esc(f)}</span></div>`).join('')}</div>
+    </div>
+    ${complianceHTML(p)}
+    <div class="m-section">
+      <h4>技术形态</h4>
+      <div class="m-tech">
+        <div>📦 <b>文件形态：</b>${esc(p.tech.form)}</div>
+        <div>🔗 <b>外部依赖：</b>${esc(p.tech.deps)}</div>
+        <div>📴 <b>离线情况：</b>${esc(p.tech.offline)}</div>
+        <div>💾 <b>数据存储：</b>${esc(p.tech.store)}</div>
+      </div>
+    </div>
+    <div class="m-section">
+      <h4>文件清单</h4>
+      <div class="m-files">${p.files.map(f=>`<div><span class="f-path">${esc(f.p)}</span><span class="f-size">${esc(f.s)}</span><br><span style="color:#9a8d76">　${esc(f.n)}</span></div>`).join('')}</div>
+    </div>
+    ${p.online?`<div class="m-section"><h4>线上版本</h4><div class="m-tech">🌐 <a href="${esc(p.online)}" target="_blank" rel="noopener" style="color:#c25a1e;word-break:break-all">${esc(p.online)}</a></div></div>`:''}
+    <div class="m-source">来源：${esc(p.source)}</div>`;
+
+  mask.classList.add('show');
+  document.body.style.overflow='hidden';
+  document.getElementById('modal').scrollTop = 0;
+}
+function closeModal(){ mask.classList.remove('show'); document.body.style.overflow=''; currentId=null; }
+document.getElementById('mClose').addEventListener('click', closeModal);
+mask.addEventListener('click', e=>{ if(e.target===mask) closeModal(); });
+document.addEventListener('keydown', e=>{
+  if(!mask.classList.contains('show')) return;
+  if(e.key==='Escape') closeModal();
+  if(e.key==='ArrowLeft') stepModal(-1);
+  if(e.key==='ArrowRight') stepModal(1);
+});
+function stepModal(dir){
+  if(!currentId) return;
+  const list = filtered.length ? filtered : PROJECTS;
+  const idx = list.findIndex(p=>p.id===currentId);
+  const next = list[(idx+dir+list.length)%list.length];
+  if(next) openModal(next.id);
+}
+document.getElementById('mPrev').addEventListener('click', ()=>stepModal(-1));
+document.getElementById('mNext').addEventListener('click', ()=>stepModal(1));
+
+/* 回到顶部 */
+const toTop = document.getElementById('toTop');
+window.addEventListener('scroll', ()=>{ toTop.classList.toggle('show', window.scrollY>600); }, {passive:true});
+toTop.addEventListener('click', ()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+render();
+</script>
+</body>
+</html>

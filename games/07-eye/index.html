@@ -1,0 +1,1267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👀</text></svg>">
+<title>眼力挑战 · 点点自制版（双图库）</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;900&display=swap">
+<style>
+  :root{
+    --ink:#14110f;
+    --paper:#fbf6ec;
+    --red:#ff2e4d;
+    --green:#22a06b;
+    --blue:#2f6bff;
+    --yellow:#ffd23f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 6%, rgba(255,210,63,.34), transparent 30%),
+      radial-gradient(circle at 88% 2%, rgba(47,107,255,.15), transparent 28%),
+      radial-gradient(circle at 80% 96%, rgba(255,46,77,.16), transparent 32%),
+      var(--paper);
+    background-attachment:fixed;
+    min-height:100vh;
+    padding-bottom:80px;
+  }
+  h1,h2,h3{margin:0;font-family:"Noto Serif SC","Noto Sans SC",serif;font-weight:900;letter-spacing:.5px}
+  .shell{max-width:820px;margin:0 auto;padding:0 16px 40px}
+
+  /* ===== 底部导航 ===== */
+  .tabbar{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:70;width:100%;max-width:820px;
+    display:flex;gap:6px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));
+    background:rgba(251,246,236,.97);backdrop-filter:blur(12px);
+    border-top:3px solid var(--ink);
+  }
+  .tb{
+    flex:1;font:inherit;cursor:pointer;background:none;border:2.5px solid transparent;border-radius:13px;
+    padding:5px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;
+    color:#7d7168;font-size:11px;font-weight:800;line-height:1.2;
+  }
+  .tb i{font-style:normal;font-size:18px;line-height:1;filter:grayscale(.35);opacity:.85}
+  .tb b{font-weight:800}
+  .tb[data-on="1"]{background:var(--yellow);border-color:var(--ink);color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+  .tb[data-on="1"] i{filter:none;opacity:1}
+  .tb:active{transform:translateY(1px)}
+
+  /* ===== 吸顶栏 ===== */
+  .topbar{position:sticky;top:0;z-index:60;background:rgba(251,246,236,.94);backdrop-filter:blur(10px);border-bottom:3px solid var(--ink)}
+  .topbar-in{max-width:820px;margin:0 auto;padding:9px 16px;display:flex;align-items:center;gap:12px}
+  .brand{font-family:"Noto Serif SC",serif;font-weight:900;font-size:16px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+  .brand em{font-style:normal;background:var(--red);color:#fff;padding:1px 7px;border:2px solid var(--ink);border-radius:7px;font-size:12.5px}
+  .pbar{position:relative;height:14px;flex:1;background:#fff;border:2px solid var(--ink);border-radius:99px;overflow:hidden;min-width:60px}
+  .pbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--yellow),var(--red));display:block;transition:width .3s ease}
+  .pnum{font-size:12.5px;font-weight:900;white-space:nowrap}
+  .clock{font-size:12.5px;font-weight:900;background:var(--ink);color:#fff;border-radius:99px;padding:3px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  /* ===== 开始页 ===== */
+  .screen[hidden]{display:none}
+  .start{padding:46px 0 20px;text-align:center}
+  .start h1{font-size:clamp(30px,7.4vw,54px);line-height:1.14}
+  .start h1 b{color:var(--red)}
+  .start p{margin:16px auto 0;max-width:520px;font-size:14.5px;line-height:1.9;color:#4a423c}
+  .picks{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin:28px auto 0}
+  @media(min-width:560px){.picks{grid-template-columns:repeat(4,1fr)}}
+  .pick{
+    font:inherit;cursor:pointer;background:#fff;border:3px solid var(--ink);border-radius:16px;
+    padding:14px 8px 12px;box-shadow:4px 4px 0 var(--ink);transition:transform .1s,box-shadow .1s;
+  }
+  .pick:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+  .pick b{display:block;font-size:15px;font-weight:900}
+  .pick span{display:block;margin-top:5px;font-size:12px;color:#6a5f57;font-weight:700}
+  .pick.hot{background:var(--yellow)}
+  .rules{max-width:520px;margin:30px auto 0;text-align:left;background:#fff;border:2px dashed rgba(20,17,15,.45);border-radius:16px;padding:14px 18px;font-size:13px;line-height:1.95;color:#4a423c}
+  .rules b{color:var(--red)}
+
+  /* ===== 答题页 ===== */
+  .qwrap{padding:18px 0 0}
+  .qhead{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .qno{
+    flex:0 0 auto;min-width:52px;height:52px;padding:0 6px;border:3px solid var(--ink);border-radius:14px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--yellow);
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .qno b{font-size:19px;line-height:1}
+  .qno i{font-style:normal;font-size:10px;font-weight:800;opacity:.7;margin-top:1px}
+  .qt{flex:1;min-width:180px}
+  .qt h2{font-size:19px;line-height:1.35}
+  .tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+  .tag{font-size:11px;font-weight:800;letter-spacing:.3px;padding:2px 8px;border-radius:99px;border:2px solid var(--ink);background:#fff}
+  .tag.t-find{background:#dbe9ff}
+  .tag.t-hide{background:#ffe6ea}
+  .tag.t-text{background:#e6f8ea}
+  .tag.t-goal{background:var(--ink);color:var(--yellow)}
+  .task{margin:0 0 12px;font-size:14px;line-height:1.7;color:#413a34;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 14px}
+  .task b{color:var(--red)}
+
+  .board{position:relative;background:#f2ede3;border:3px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:6px 6px 0 var(--ink)}
+  .board .pic{position:relative;touch-action:pan-y;cursor:crosshair;user-select:none;line-height:0;will-change:transform}
+  .board img{display:block;width:100%;height:auto;pointer-events:none}
+  .board .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 12px 7px;font-size:11.5px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.66));line-height:1.4}
+  .mk{
+    position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;
+    border:3px solid #fff;background:rgba(255,46,77,.95);color:#fff;font-size:13px;font-weight:900;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 0 2px rgba(20,17,15,.6),0 2px 10px rgba(0,0,0,.4);
+    cursor:pointer;animation:pop .22s cubic-bezier(.2,1.6,.5,1);z-index:5;
+  }
+  .mk::after{content:"";position:absolute;inset:-8px;border-radius:50%}
+  .mk[data-new="1"]{animation:pop .22s cubic-bezier(.2,1.6,.5,1), halo .9s ease-out}
+  @keyframes halo{0%{box-shadow:0 0 0 2px rgba(20,17,15,.6),0 0 0 0 rgba(255,46,77,.55)}100%{box-shadow:0 0 0 2px rgba(20,17,15,.6),0 0 0 16px rgba(255,46,77,0)}}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .timerbadge{
+    position:absolute;top:10px;right:10px;background:var(--ink);color:#fff;border-radius:99px;
+    padding:4px 12px;font-size:12.5px;font-weight:900;letter-spacing:.5px;display:none;font-variant-numeric:tabular-nums;
+  }
+  .timerbadge[data-on="1"]{display:block}
+  .timerbadge[data-low="1"]{background:var(--red);animation:beat .8s infinite}
+  @keyframes beat{50%{transform:scale(1.09)}}
+
+  .hintbox{display:none;margin-top:12px;padding:11px 14px;font-size:13px;line-height:1.8;background:#fff8dd;border:2px dashed var(--ink);border-radius:14px}
+  .hintbox[data-on="1"]{display:block}
+  .hintbox b{color:var(--red)}
+
+  .toolrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+  .btn{
+    font:inherit;font-size:13px;font-weight:800;cursor:pointer;background:#fff;border:2.5px solid var(--ink);
+    border-radius:11px;padding:8px 13px;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s;
+  }
+  .btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+  .btn.prim{background:var(--yellow)}
+  .btn.ok{background:var(--green);color:#fff}
+  .btn.wide{flex:1;min-width:130px}
+  .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:3px 3px 0 rgba(20,17,15,.25)}
+  .counter{margin-left:auto;font-size:12.5px;font-weight:800;color:#5d534b}
+  .counter b{color:var(--red);font-size:15px}
+
+  .navrow{display:flex;gap:10px;margin-top:16px}
+  .navrow .btn{flex:1;padding:11px 8px;font-size:14px}
+  .dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+  .swipetip{margin-top:12px;text-align:center;font-size:12px;font-weight:700;color:#8a7d73}
+  .swipetip b{color:var(--red)}
+  .timerchip{
+    font-size:13px;font-weight:900;background:var(--ink);color:#fff;border-radius:99px;
+    padding:7px 12px;font-variant-numeric:tabular-nums;
+  }
+  .timerchip[data-low="1"]{background:var(--red)}
+  /* 文字矩阵 */
+  .textgrid{
+    display:grid;grid-template-columns:repeat(var(--cols,12),1fr);gap:1px;
+    padding:12px 8px;background:#fffdf5;border:3px solid var(--ink);border-radius:18px;
+    box-shadow:6px 6px 0 var(--ink);
+  }
+  .cell{
+    font:inherit;font-weight:700;font-size:clamp(12px,3.4vw,20px);line-height:1.25;
+    background:none;border:0;padding:1px 0;color:var(--ink);cursor:pointer;border-radius:6px;
+    -webkit-user-select:none;user-select:none;
+  }
+  .cell:active{background:#ffe6ea}
+  .cell.hit{background:var(--green);color:#fff;border-radius:50%;animation:pop .25s ease-out}
+  .cell.miss{background:#ffd9df}
+  .toast{
+    position:fixed;left:50%;bottom:96px;transform:translate(-50%,10px);z-index:90;
+    background:var(--ink);color:#fff;font-size:13px;font-weight:800;padding:8px 16px;border-radius:99px;
+    opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;white-space:nowrap;
+  }
+  .toast[data-on="1"]{opacity:1;transform:translate(-50%,0)}
+  .dot{
+    width:26px;height:26px;border:2px solid var(--ink);border-radius:8px;background:#fff;font:inherit;
+    font-size:11.5px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#8a7d73;
+  }
+  .dot[data-done="1"]{background:var(--green);color:#fff;border-color:var(--ink)}
+  .dot[data-cur="1"]{background:var(--yellow);color:var(--ink);transform:scale(1.1)}
+
+  /* ===== 结束页 ===== */
+  .end{padding:40px 0 10px;text-align:center}
+  .end .big{font-size:54px;line-height:1}
+  .end h1{font-size:30px;margin-top:8px}
+  .end .rank{font-size:15px;font-weight:900;color:var(--red);margin-top:8px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:440px;margin:22px auto 0}
+  .stat{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px 6px;box-shadow:3px 3px 0 var(--ink)}
+  .stat b{display:block;font-size:20px}
+  .stat span{display:block;font-size:11.5px;color:#6a5f57;font-weight:800;margin-top:3px}
+  .recap{max-width:520px;margin:26px auto 0;text-align:left;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:6px 0;max-height:320px;overflow:auto}
+  .recap .it{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px dashed rgba(20,17,15,.18);font-size:13px;cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;font:inherit;text-align:left}
+  .recap .it:last-child{border-bottom:0}
+  .recap .it em{font-style:normal;font-weight:900;color:#8a7d73;min-width:22px}
+  .recap .it span{flex:1;font-weight:700}
+  .recap .it i{font-style:normal;font-size:11.5px;font-weight:900;color:var(--green)}
+  .recap .it[data-done="0"] i{color:#b9ada2}
+  .endbtns{display:flex;gap:10px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+  .note{font-size:12px;color:#8a7d73;line-height:1.8;margin-top:26px}
+
+  /* ===== 首页 ===== */
+  .home{padding:6px 0 24px}
+  .hhd{text-align:center;margin:6px 0 20px}
+  .hdate{
+    display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;
+    background:var(--ink);color:#fff;border-radius:99px;padding:5px 12px;
+  }
+  .hhd h1{
+    font-size:34px;line-height:1.1;margin:12px 0 8px;font-weight:900;letter-spacing:.02em;
+  }
+  .hhd h1::after{
+    content:"";display:block;width:56px;height:6px;border-radius:99px;margin:10px auto 0;
+    background:linear-gradient(90deg,var(--red),var(--yellow));
+  }
+  .hsub{font-size:13.5px;line-height:1.75;color:#5a5148;margin:0}
+  .hsub b{color:var(--red)}
+  .hstats{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 16px;
+  }
+  .hst{
+    background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px 8px;text-align:center;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .hst b{display:block;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+  .hst b em{font-size:13px;font-style:normal;color:#8b8175;font-weight:700}
+  .hst span{font-size:11.5px;color:#7b7065;font-weight:700}
+  .hstart{display:block;width:100%;font-size:16px;padding:15px 18px;margin-top:2px}
+  .hlist{margin:14px 0 0;display:flex;flex-direction:column;gap:10px}
+  .hitem{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
+    background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px 14px;
+    font-family:inherit;color:inherit;box-shadow:3px 3px 0 rgba(20,17,15,.85);
+  }
+  .hitem:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(20,17,15,.85)}
+  .hitem em{
+    width:28px;height:28px;flex:0 0 28px;border-radius:9px;background:var(--ink);color:#fff;
+    font-style:normal;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;
+  }
+  .hitem.done em{background:var(--green)}
+  .hitem .t{flex:1;min-width:0}
+  .hitem .t b{display:block;font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hitem .t span{font-size:11.5px;color:#7b7065;font-weight:700}
+  .hitem .s{font-size:12px;font-weight:800;color:#9a9083;white-space:nowrap}
+  .hitem.done .s{color:var(--green)}
+  .htip{text-align:center;font-size:11.5px;color:#948a7d;margin:18px 0 0}
+
+  /* ===== 双图库切换 ===== */
+  .libswitch{
+    display:flex;gap:6px;background:#fff;border:3px solid var(--ink);border-radius:16px;
+    padding:6px;box-shadow:4px 4px 0 var(--ink);max-width:520px;margin:20px auto 0;
+  }
+  .libswitch button{
+    flex:1;font:inherit;cursor:pointer;border:2.5px solid transparent;border-radius:11px;
+    padding:10px 8px;background:transparent;color:#7d7168;font-weight:900;font-size:13.5px;line-height:1.3;
+    display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .12s;
+  }
+  .libswitch button small{font-size:10.5px;font-weight:800;opacity:.72}
+  .libswitch button[data-on="1"]{background:var(--yellow);border-color:var(--ink);color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+  .libswitch button[data-on="1"] small{opacity:.85}
+  .libnote{
+    max-width:520px;margin:12px auto 0;border-radius:14px;padding:11px 15px;font-size:12.5px;line-height:1.8;
+    border:2.5px solid var(--ink);text-align:left;
+  }
+  .libnote.diy{background:#e7f8ef;color:#15603f}
+  .libnote.orig{background:#fff0e8;color:#9a3b12}
+  .libnote b{font-weight:900}
+  .libnote .ln-tag{display:inline-block;font-size:10.5px;font-weight:900;border:2px solid currentColor;border-radius:99px;padding:0 8px;margin-right:6px;vertical-align:1px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><em>EYE</em><span>眼力挑战</span></div>
+    <div class="pbar"><i id="pFill"></i></div>
+    <div class="pnum" id="pNum">0 / 18</div>
+    <div class="clock" id="clock">00:00</div>
+  </div>
+</header>
+
+<div class="shell">
+
+
+  <!-- ===== 视图：首页（每日一测） ===== -->
+  <section class="screen" id="screenHome" hidden>
+    <div class="home">
+      <div class="hhd">
+        <span class="hdate" id="homeDate">—</span>
+        <h1>每日一测</h1>
+        <p class="hsub" id="homeSub">每天换 <b>3 道</b>题，找不同 + 找隐藏 + 文字陷阱各一。<br>明天再来，题目自动换新。</p>
+      </div>
+
+      <div class="libswitch" role="tablist" aria-label="选择图库">
+        <button type="button" data-lib="diy" data-on="1">🎨 点点自制<small>12 张原创配图 · 默认</small></button>
+        <button type="button" data-lib="orig" data-on="0">🖼 原版图库<small>12 张网络素材 · 独立保留</small></button>
+      </div>
+      <div class="libnote diy" id="libNote"></div>
+
+      <div class="hstats">
+        <div class="hst"><b id="homeStreak">0</b><span>连续打卡</span></div>
+        <div class="hst"><b id="homeDone">0<em>/3</em></b><span>今日已完成</span></div>
+        <div class="hst"><b id="homePlayed">0</b><span>累计天数</span></div>
+      </div>
+
+      <button class="btn ok wide hstart" id="btnDaily">开始今天的三题 →</button>
+
+      <div class="hlist" id="dailyList"></div>
+
+      <p class="htip">今日题组按日期轮换 · 明天进来就是新的三题</p>
+    </div>
+  </section>
+
+  <!-- ===== 视图：答题 ===== -->
+  <section class="screen" id="screenQuiz" hidden>
+    <div class="qwrap">
+      <div class="qhead">
+        <div class="qno"><b id="qIdx">1</b><i>题</i></div>
+        <div class="qt">
+          <h2 id="qTitle">—</h2>
+          <div class="tags" id="qTags"></div>
+        </div>
+      </div>
+      <p class="task" id="qTask"></p>
+
+      <div class="board" id="boardWrap">
+        <div class="pic" id="board">
+          <img id="qImg" alt="">
+          <div class="timerbadge" id="timerBadge" data-on="0" data-low="0">01:00</div>
+          <div class="cap" id="qCap"></div>
+        </div>
+      </div>
+      <div class="textgrid" id="textPad" hidden></div>
+
+      <div class="hintbox" id="hintBox"><b>提示：</b><span id="hintText"></span></div>
+
+      <div class="toolrow">
+        <button class="btn prim" id="btnTimer">60 秒计时</button>
+        <span class="timerchip" id="gridTimer" hidden>01:00</span>
+        <button class="btn" id="btnHint">提示</button>
+        <button class="btn" id="btnUndo">撤销</button>
+        <button class="btn" id="btnClear">清空</button>
+        <span class="counter">已标记 <b id="markCount">0</b><span id="markGoal"></span></span>
+      </div>
+
+      <div class="navrow">
+        <button class="btn" id="btnPrev">← 上一张</button>
+        <button class="btn ok wide" id="btnNext">完成这张，下一张 →</button>
+      </div>
+
+      <div class="dots" id="dots"></div>
+      <p class="swipetip">点图片打标记 · <b>长按标记</b>删除 · 左右滑动翻页 · v4 双图库</p>
+    </div>
+  </section>
+
+  <!-- ===== 视图：结束 ===== -->
+  <section class="screen" id="screenEnd" hidden>
+    <div class="end">
+      <div class="big" id="endEmoji">🏁</div>
+      <h1>全部做完啦</h1>
+      <div class="rank" id="endRank">—</div>
+      <div class="stats">
+        <div class="stat"><b id="endDone">0</b><span>完成题数</span></div>
+        <div class="stat"><b id="endMarks">0</b><span>标记总数</span></div>
+        <div class="stat"><b id="endTime">00:00</b><span>总用时</span></div>
+      </div>
+      <div class="recap" id="recap"></div>
+      <div class="endbtns">
+        <button class="btn prim" id="btnAgain">再玩一次</button>
+        <button class="btn" id="btnBack">回到第一张</button>
+      </div>
+      <p class="note" id="endNote"></p>
+    </div>
+  </section>
+
+</div>
+
+<nav class="tabbar" id="tabbar">
+  <button class="tb" data-cat="daily" data-on="1"><i>🏠</i><b>首页</b></button>
+  <button class="tb" data-cat="find"><i>🔍</i><b>找不同</b></button>
+  <button class="tb" data-cat="hide"><i>🕵</i><b>找隐藏</b></button>
+  <button class="tb" data-cat="text"><i>🔤</i><b>文字陷阱</b></button>
+  <button class="tb" data-cat="result"><i>🏆</i><b>战绩</b></button>
+</nav>
+
+<div class="toast" id="toast" data-on="0"></div>
+
+<script>
+/* ===== 数据：题库（双图库）=====
+   DATA_ORIG：原版网络素材图库，12 张图片已隔离到 assets/original/，仅家庭内部保留；
+   DATA_DIY ：点点自制图库，12 张配图由 tools/make_eye_art.py 代码原创绘制（assets/diy/），
+              另含 6 道代码生成的文字矩阵题（无图片版权）。默认使用 DATA_DIY。 */
+const DATA_ORIG = [
+  {
+    id:1, type:'find', lv:3, title:'沙滩上度假的小熊',
+    task:'上下两图同一场景，<b>找出所有不同处</b>，球、铲子、饮料、贝壳、星星都值得看。',
+    target:null,
+    img:'assets/original/bear.jpg',
+    cap:'上下对比 · 细节党才找得全',
+    hint:'先盯沙滩上的道具：皮球花纹、塑料铲子、饮料杯、碗里的水果、贝壳和海星；再看棕榈树影子和云。'
+  },
+  {
+    id:2, type:'find', lv:2, title:'草地野餐的五处不同',
+    task:'上下两图，<b>一共 5 处不同</b>，树、水壶、皮球、天空、远处背景各藏一处。',
+    target:5,
+    img:'assets/original/picnic_pair.jpg',
+    cap:'原创插画 · 目标 5 处',
+    hint:'树上结的东西、水壶的颜色、皮球的花纹、天上云的数量、远处那道白栏杆。',
+    answer:'① 树上的红苹果没了 ② 水壶由绿变红 ③ 皮球由红变蓝白条纹 ④ 白云从三朵变两朵 ⑤ 远处白色栅栏消失'
+  },
+  {
+    id:3, type:'find', lv:4, title:'蛋壳里的小鸡',
+    task:'左右并排两图，<b>找出 12 处不同</b>，这是最费眼的一张。',
+    target:12,
+    img:'assets/original/chick.jpg',
+    cap:'找不同 · 目标 12 处',
+    hint:'分四块看：蛋壳碎片形状、小鸡翅膀和喙、左侧蛋壳裂纹、背景叶片的空隙，还有右下角多出来的小虫。'
+  },
+  {
+    id:4, type:'find', lv:2, title:'晴天的小白房',
+    task:'左右对比，<b>找出 5 处不同</b>，屋顶、窗户、门口、栅栏、天空各藏一处。',
+    target:5,
+    img:'assets/original/house.jpg',
+    cap:'找不同 · 目标 5 处',
+    hint:'山墙上有无小圆窗、窗户是四格还是单块玻璃、门口地面、栅栏造型、太阳光芒的数量。'
+  },
+  {
+    id:5, type:'hide', lv:4, title:'树皮里的猫头鹰',
+    task:'一只猫头鹰和枯树皮同色，<b>把它找出来</b>，点它一下。',
+    target:1,
+    img:'assets/original/owl.jpg',
+    cap:'找隐藏 · 伪装大师',
+    hint:'画面正中偏左有一块“太对称”的树皮，顶端两个圆点是耳羽，往下能看到收起的翅膀。'
+  },
+  {
+    id:6, type:'hide', lv:3, title:'松鼠群里的一只老鼠',
+    task:'一堆橘色小家伙里混进了一只老鼠，<b>找到它</b>。',
+    target:1,
+    img:'assets/original/mice.jpg',
+    cap:'找隐藏 · 难度中上',
+    hint:'老鼠耳朵更圆、脸更尖、尾巴细长而不蓬松。注意画面中部和下方那一片。'
+  },
+  {
+    id:7, type:'hide', lv:3, title:'麋鹿中的知更鸟',
+    task:'满屏圣诞麋鹿，其中藏着<b>一只知更鸟</b>，10 秒内找到算你狠。',
+    target:1,
+    img:'assets/original/deer.jpg',
+    cap:'找隐藏 · 10 秒挑战',
+    hint:'知更鸟没有鹿角，身体是一个浅圆，比背景棕色偏灰白。看左上区域。'
+  },
+  {
+    id:8, type:'hide', lv:4, title:'侧脸剪影里的 8 个人',
+    task:'一张侧脸剪影里藏着<b>8 个人</b>，找到几个就标几个。',
+    target:8,
+    img:'assets/original/silhouette.jpg',
+    cap:'找隐藏 · 目标 8 个人',
+    hint:'最大的侧脸算一个；再看树上的小人、树根轮廓、水面倒影、天空和下巴线条。'
+  },
+  {
+    id:9, type:'hide', lv:5, title:'玉兰花枝上的 7 张脸',
+    task:'这幅画里一共<b>藏了 7 张人脸</b>，花瓣、枝干、空白处都可能是脸。',
+    target:7,
+    img:'assets/original/flower.jpg',
+    cap:'找隐藏 · 目标 7 张脸',
+    hint:'一张在中间偏右的花枝间，一张在左侧花瓣后面；剩下的藏在花蕾、枝干转折和右侧树干上。'
+  },
+  {
+    id:10, type:'hide', lv:5, title:'树里的 12 张人脸',
+    task:'黑白树形插画，图注说<b>最多能找出 12 张脸</b>，看你能到哪一级。',
+    target:12,
+    img:'assets/original/face12.jpg',
+    cap:'3-6 正常 / 7-8 学霸 / 12 牛人',
+    hint:'树干中间最明显；再往左右两团人影里找，树枝分叉处和树根的黑色块里也有侧脸。'
+  },
+  {
+    id:11, type:'text', lv:2, title:'一片 8 里的一个 6',
+    task:'满屏数字 8，其中<b>混进了一个 6</b>，找到就点它。',
+    target:1,
+    img:'assets/original/eight.jpg',
+    cap:'文字陷阱 · 1 个目标',
+    hint:'6 的上半圈是开口的，缺口在左侧。从右上角开始逐行往左下扫。'
+  },
+  {
+    id:12, type:'text', lv:3, title:'满屏 B 里的一个 8',
+    task:'黑底白字全是 B，<b>其中一个其实是 8</b>，看多久能找到。',
+    target:1,
+    img:'assets/original/letter8.jpg',
+    cap:'文字陷阱 · 1 个目标',
+    hint:'8 的左侧闭合，B 的左上角有明显直角缺口。注意中间偏下那几行。'
+  },
+  {
+    id:13, type:'text', lv:3, title:'满屏「己」里找「已」',
+    task:'点一下你认为不同的那个字。两字只差一笔，<b>找到就算过</b>。',
+    target:1,
+    grid:{rows:11, cols:13, fill:'己', odd:'已'},
+    cap:'文字陷阱 · 汉字找不同',
+    hint:'区别在最后一笔：已的竖弯钩出头，己不出头。'
+  },
+  {
+    id:14, type:'text', lv:4, title:'满屏「未」里找「末」',
+    task:'点一下你认为不同的那个字。它们只差在上横的长短。',
+    target:1,
+    grid:{rows:11, cols:13, fill:'未', odd:'末'},
+    cap:'文字陷阱 · 汉字找不同',
+    hint:'末的上横长、下横短；未正好相反，上横短。'
+  },
+  {
+    id:15, type:'text', lv:4, title:'满屏「戌」里找「戍」',
+    task:'点一下你认为不同的那个字。这一组是笔画最难分的。',
+    target:1,
+    grid:{rows:11, cols:13, fill:'戌', odd:'戍'},
+    cap:'文字陷阱 · 汉字找不同',
+    hint:'里面那一笔：戌里是一小横，戍里是一点。'
+  },
+  {
+    id:16, type:'text', lv:3, title:'满屏「免」里找「兔」',
+    task:'点一下你认为不同的那个字。一个点之差。',
+    target:1,
+    grid:{rows:11, cols:13, fill:'免', odd:'兔'},
+    cap:'文字陷阱 · 汉字找不同',
+    hint:'兔比免多一个点，位置在最后一笔的右下。'
+  },
+  {
+    id:17, type:'text', lv:3, title:'满屏「鸟」里找「乌」',
+    task:'点一下你认为不同的那个字。少了眼睛的就是它。',
+    target:1,
+    grid:{rows:11, cols:13, fill:'鸟', odd:'乌'},
+    cap:'文字陷阱 · 汉字找不同',
+    hint:'乌比鸟少一横，那一横本来就是鸟的眼睛。'
+  },
+  {
+    id:18, type:'text', lv:2, title:'满屏「3」里找「8」',
+    task:'点一下你认为不同的那个数字。热个身再往下。',
+    target:1,
+    grid:{rows:11, cols:13, fill:'3', odd:'8'},
+    cap:'文字陷阱 · 数字找不同',
+    hint:'8 上下两个圈都闭合，3 只有开口的弧线和两个尖角。'
+  }
+];
+
+/* ===== 点点自制图库（默认）：12 张代码原创配图 + 6 道代码矩阵题 ===== */
+const DATA_DIY = [
+  /* —— 找不同 4 张 —— */
+  {
+    id:101, type:'find', lv:2, title:'草地野餐的五处不同',
+    task:'上下两图同一场景，<b>一共 5 处不同</b>，树、水壶、皮球、云朵、栅栏各藏一处。',
+    target:5, img:'assets/diy/diy-picnic.png', cap:'点点自制 · 目标 5 处',
+    hint:'树上的红苹果、水壶的颜色、皮球的花纹、天上云朵的数量、远处那道白栅栏。',
+    answer:'① 树上的红苹果没了 ② 水壶由绿变红 ③ 皮球由红白变蓝白 ④ 白云从三朵变两朵 ⑤ 远处白色栅栏消失'
+  },
+  {
+    id:102, type:'find', lv:2, title:'沙滩上度假的小熊',
+    task:'上下两图，<b>一共 5 处不同</b>，球、铲子、饮料、贝壳、云朵都值得看。',
+    target:5, img:'assets/diy/diy-bear.png', cap:'点点自制 · 目标 5 处',
+    hint:'沙滩球的颜色、铲子的颜色、饮料杯的颜色、贝壳的数量、天上云朵的数量。',
+    answer:'① 沙滩球由红变白蓝 ② 铲子由黄变绿 ③ 饮料杯由橙变粉 ④ 贝壳少了一个 ⑤ 天上少了一朵云'
+  },
+  {
+    id:103, type:'find', lv:4, title:'蛋壳里的小鸡',
+    task:'上下两图，<b>一共 6 处不同</b>，蛋壳、翅膀、喙、叶子、小虫、太阳各藏一处。',
+    target:6, img:'assets/diy/diy-chick.png', cap:'点点自制 · 目标 6 处',
+    hint:'蛋壳左侧的裂纹、小鸡左翅膀的大小、喙的颜色、右侧大叶子、右下角小虫、太阳的光芒。',
+    answer:'① 蛋壳左侧裂纹消失 ② 左翅膀由张开变大变成收起变小 ③ 喙由橙变红 ④ 右侧大叶子消失 ⑤ 右下角小虫消失 ⑥ 太阳光芒消失'
+  },
+  {
+    id:104, type:'find', lv:2, title:'晴天的小白房',
+    task:'上下两图，<b>一共 5 处不同</b>，屋顶圆窗、窗户格、门、栅栏、太阳光芒各藏一处。',
+    target:5, img:'assets/diy/diy-house.png', cap:'点点自制 · 目标 5 处',
+    hint:'山墙上的小圆窗、左窗是四格还是单块、门的颜色、房前的栅栏、太阳光芒的数量。',
+    answer:'① 山墙小圆窗消失 ② 左窗由四格变单块 ③ 门由蓝变红 ④ 房前栅栏消失 ⑤ 太阳光芒由八道变四道'
+  },
+  /* —— 找隐藏 6 张 —— */
+  {
+    id:105, type:'hide', lv:3, title:'树皮里的猫头鹰',
+    task:'一只猫头鹰和树皮几乎一个颜色，<b>把它找出来</b>，点它一下。',
+    target:1, img:'assets/diy/diy-owl.png', cap:'点点自制 · 伪装大师',
+    hint:'画面正中偏左，两个圆眼睛和一对尖耳羽是线索，身体颜色和树皮很接近。',
+    answer:'猫头鹰在画面正中偏左。'
+  },
+  {
+    id:106, type:'hide', lv:3, title:'松鼠群里的小老鼠',
+    task:'一群橘色松鼠里混进了一只灰老鼠，<b>找到它</b>。',
+    target:1, img:'assets/diy/diy-mice.png', cap:'点点自制 · 谁是小老鼠',
+    hint:'老鼠灰灰色、圆耳朵、尖嘴巴、细长尾巴，没有松鼠那条蓬松的大尾巴；在画面中间偏下。',
+    answer:'画面中间偏下、灰灰色细尾巴的那只。'
+  },
+  {
+    id:107, type:'hide', lv:3, title:'麋鹿群里的知更鸟',
+    task:'麋鹿群里藏着<b>一只知更鸟</b>，找到它。',
+    target:1, img:'assets/diy/diy-deer.png', cap:'点点自制 · 谁在鹿背上',
+    hint:'知更鸟没有鹿角，橙红色的胸脯是线索，它站在中间那只大麋鹿的背上。',
+    answer:'中间大麋鹿背上、橙胸脯的小鸟。'
+  },
+  {
+    id:108, type:'hide', lv:4, title:'树林里的六张侧脸',
+    task:'树林里藏着 <b>6 张人脸侧脸</b>，找到几个就标几个。',
+    target:6, img:'assets/diy/diy-silhouette.png', cap:'点点自制 · 数侧脸（共 6 张）',
+    hint:'左右两棵树的树冠里各藏 2 张，中间山坡上藏 2 张；注意突出的鼻子、嘴唇和下巴轮廓。',
+    answer:'树冠里 4 张 + 山坡上 2 张，共 6 张。'
+  },
+  {
+    id:109, type:'hide', lv:3, title:'玉兰花里的五张脸',
+    task:'5 朵玉兰花的花心里各藏着一张小脸，<b>把它们都找出来</b>。',
+    target:5, img:'assets/diy/diy-flower.png', cap:'点点自制 · 花心里的脸（共 5 张）',
+    hint:'每朵盛开的粉色玉兰花花心都有圆眼睛和微笑的嘴；尖尖的花苞里没有脸。',
+    answer:'5 朵盛开的玉兰花花心各一张。'
+  },
+  {
+    id:110, type:'hide', lv:4, title:'大树里的八张脸',
+    task:'一棵大树里藏着 <b>8 张脸</b>：树冠叶团里 7 张，树干上 1 张。',
+    target:8, img:'assets/diy/diy-face12.png', cap:'点点自制 · 大树里的脸（共 8 张）',
+    hint:'先看树冠的七个绿色圆团，再看中间棕色树干上的那一张。',
+    answer:'树冠 7 张 + 树干 1 张，共 8 张。'
+  },
+  /* —— 文字陷阱 2 张图片题 —— */
+  {
+    id:111, type:'text', lv:2, title:'满屏 8 里找 6',
+    task:'满屏数字 8，其中<b>混进了一个 6</b>，找到就点它。',
+    target:1, img:'assets/diy/diy-eight.png', cap:'点点自制 · 1 个目标',
+    hint:'6 的上半圈是开口的，8 上下两个圈都闭合；从画面中间偏下那几行开始找。',
+    answer:'画面中间偏下、第 7 行附近的那个 6。'
+  },
+  {
+    id:112, type:'text', lv:3, title:'满屏 B 里找 8',
+    task:'深色底满屏都是 B，<b>其中一个其实是 8</b>，看多久能找到。',
+    target:1, img:'assets/diy/diy-letter8.png', cap:'点点自制 · 1 个目标',
+    hint:'8 上下两个圈都闭合，B 的左上角有明显直角缺口；在中间偏下几行。',
+    answer:'画面中间偏下、第 8 行附近的那个 8。'
+  },
+  /* —— 文字陷阱 6 道代码矩阵题（无图片，两库共用同一玩法）—— */
+  { id:113, type:'text', lv:3, title:'满屏「己」里找「已」', task:'点一下你认为不同的那个字。两字只差一笔，<b>找到就算过</b>。', target:1, grid:{rows:11, cols:13, fill:'己', odd:'已'}, cap:'文字陷阱 · 汉字找不同', hint:'区别在最后一笔：已的竖弯钩出头，己不出头。' },
+  { id:114, type:'text', lv:4, title:'满屏「未」里找「末」', task:'点一下你认为不同的那个字。它们只差在上横的长短。', target:1, grid:{rows:11, cols:13, fill:'未', odd:'末'}, cap:'文字陷阱 · 汉字找不同', hint:'末的上横长、下横短；未正好相反，上横短。' },
+  { id:115, type:'text', lv:4, title:'满屏「戌」里找「戍」', task:'点一下你认为不同的那个字。这一组是笔画最难分的。', target:1, grid:{rows:11, cols:13, fill:'戌', odd:'戍'}, cap:'文字陷阱 · 汉字找不同', hint:'里面那一笔：戌里是一小横，戍里是一点。' },
+  { id:116, type:'text', lv:3, title:'满屏「免」里找「兔」', task:'点一下你认为不同的那个字。一个点之差。', target:1, grid:{rows:11, cols:13, fill:'免', odd:'兔'}, cap:'文字陷阱 · 汉字找不同', hint:'兔比免多一个点，位置在最后一笔的右下。' },
+  { id:117, type:'text', lv:3, title:'满屏「鸟」里找「乌」', task:'点一下你认为不同的那个字。少了眼睛的就是它。', target:1, grid:{rows:11, cols:13, fill:'鸟', odd:'乌'}, cap:'文字陷阱 · 汉字找不同', hint:'乌比鸟少一横，那一横本来就是鸟的眼睛。' },
+  { id:118, type:'text', lv:2, title:'满屏「3」里找「8」', task:'点一下你认为不同的那个数字。热个身再往下。', target:1, grid:{rows:11, cols:13, fill:'3', odd:'8'}, cap:'文字陷阱 · 数字找不同', hint:'8 上下两个圈都闭合，3 只有开口的弧线和两个尖角。' }
+];
+
+/* 当前图库：默认点点自制；切换时整体替换 DATA 并重建卡片状态 */
+let DATA = DATA_DIY;
+const LIB_META = {
+  diy: {
+    name:'点点自制',
+    dayKey:'eyeDaily_v2_diy',
+    note:'<span class="ln-tag">原创</span><b>点点自制图库：</b>12 张配图全部由代码（PIL）原创绘制，图内与页面均标注「点点自制」，可放心用于家庭学习、亲子互动与公开分享；6 道文字矩阵为程序生成。',
+    endNote:'<b>点点自制图库</b>：12 张配图均为代码原创绘制（生成脚本见 tools/make_eye_art.py，可复现），可自由用于家庭学习与亲子分享；6 道文字矩阵由程序生成。标记仅保存在当前浏览器。',
+    sub:'每天换 <b>3 道</b>题，找不同 + 找隐藏 + 文字陷阱各一。<br>配图全部「点点自制」，明天再来题目自动换新。'
+  },
+  orig: {
+    name:'原版图库',
+    dayKey:'eyeDaily_v1',
+    note:'<span class="ln-tag">版权</span><b>原版图库（独立分类保留）：</b>12 张图片来自网络素材，版权归原作者所有，已隔离在 assets/original/，<b>仅限家庭内部学习，请勿公开部署、商用或传播</b>；如需公开分享，请切回「点点自制」图库。',
+    endNote:'<b>原版图库（独立分类保留）：</b>题目图片来自网络素材，版权归原作者所有，本合集仅用于家庭学习与亲子互动、不用于任何商业用途，如权利人认为侵权请联系删除。图片已隔离保存在本地 assets/original/ 目录，离线也可显示。公开部署或分享请使用「点点自制」图库。标记仅保存在当前浏览器。',
+    sub:'每天换 <b>3 道</b>题，找不同 + 找隐藏 + 文字陷阱各一。<br>本库为<b>原版网络素材</b>，仅家庭内部保留，明天题目自动换新。'
+  }
+};
+const TYPE_NAME = {find:'找不同', hide:'找隐藏', text:'文字陷阱'};
+
+/* ===== 状态 ===== */
+const S = {
+  lib:'diy',
+  order:[],
+  idx:0,
+  cat:'all',
+  startAt:null,
+  clockTimer:null,
+  left:60,
+  ticking:false,
+  timer:null,
+  cards:{}
+};
+function freshCard(){ return {marks:[], done:false, hint:false, found:false, pos:null}; }
+function buildCards(){
+  S.cards = {};
+  DATA.forEach(d=>{ S.cards[d.id] = freshCard(); });
+}
+buildCards();
+
+const $ = id => document.getElementById(id);
+const fmt = s => {
+  s = Math.max(0, Math.floor(s));
+  return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+};
+const cur = () => DATA.find(d=>d.id === S.order[S.idx]);
+
+/* ===== 视图切换 ===== */
+function show(name){
+  $('screenHome').hidden  = (name !== 'home');
+  $('screenQuiz').hidden  = (name !== 'quiz');
+  $('screenEnd').hidden   = (name !== 'end');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function startClock(){
+  if(S.clockTimer) return;
+  S.startAt = Date.now();
+  S.clockTimer = setInterval(()=>{
+    $('clock').textContent = fmt((Date.now()-S.startAt)/1000);
+  }, 1000);
+}
+
+function updateTop(){
+  const done = S.order.filter(id=>S.cards[id].done).length;
+  $('pFill').style.width = (done / S.order.length * 100) + '%';
+  $('pNum').textContent = (S.cat === 'daily' ? '今日 ' : '') + done + ' / ' + S.order.length;
+}
+
+/* ===== 渲染当前题 ===== */
+function renderQuiz(){
+  const d = cur();
+  if(!d) return;
+  const st = S.cards[d.id];
+
+  $('qIdx').textContent = S.idx + 1;
+  $('qTitle').textContent = d.title;
+  $('qTags').innerHTML =
+      '<span class="tag t-'+d.type+'">'+TYPE_NAME[d.type]+'</span>'
+    + '<span class="tag t-goal">'+(d.target? '目标 '+d.target+' 处' : '目标：找全')+'</span>'
+    + '<span class="tag">难度 '+'★'.repeat(d.lv)+'</span>';
+  $('qTask').innerHTML = d.task;
+
+  const isGrid = !!d.grid;
+  $('boardWrap').hidden = isGrid;
+  $('textPad').hidden = !isGrid;
+
+  if(isGrid){
+    if(!st.pos) st.pos = {r:Math.floor(Math.random()*d.grid.rows), c:Math.floor(Math.random()*d.grid.cols)};
+    let html = '';
+    for(let r=0; r<d.grid.rows; r++){
+      for(let c=0; c<d.grid.cols; c++){
+        const odd = (r === st.pos.r && c === st.pos.c);
+        const cls = 'cell' + (odd && st.found ? ' hit' : '');
+        html += '<button class="'+cls+'" data-r="'+r+'" data-c="'+c+'">'+(odd ? d.grid.odd : d.grid.fill)+'</button>';
+      }
+    }
+    const pad = $('textPad');
+    pad.style.setProperty('--cols', d.grid.cols);
+    pad.innerHTML = html;
+  }else{
+    $('qCap').textContent = d.cap + ' · 点击图片打标记';
+    $('qImg').alt = d.title;
+    if($('qImg').getAttribute('src') !== d.img) $('qImg').src = d.img;
+
+    // 标记
+    $('board').querySelectorAll('.mk').forEach(n=>n.remove());
+    st.marks.forEach((m,i)=>{
+      const el = document.createElement('div');
+      el.className = 'mk';
+      el.style.left = m.x.toFixed(3)+'%';
+      el.style.top  = m.y.toFixed(3)+'%';
+      el.textContent = i+1;
+      el.dataset.idx = i;
+      $('board').appendChild(el);
+    });
+  }
+
+  // 计时显示
+  const badge = $('timerBadge');
+  badge.dataset.on = S.ticking ? '1' : '0';
+  badge.dataset.low = (S.left <= 10 && S.ticking) ? '1' : '0';
+  badge.textContent = S.ticking ? fmt(S.left) : '01:00';
+  $('btnTimer').textContent = S.ticking ? '停止计时' : '60 秒计时';
+
+  // 提示
+  $('hintBox').dataset.on = st.hint ? '1' : '0';
+  $('hintText').textContent = d.hint;
+  $('btnHint').textContent = st.hint ? '收起提示' : '看提示';
+
+  // 计数
+  if(isGrid){
+    $('markCount').textContent = st.found ? 1 : 0;
+    $('markGoal').textContent = ' / 1';
+    $('btnUndo').hidden = true;
+    $('btnClear').hidden = true;
+    $('gridTimer').hidden = false;
+    $('gridTimer').textContent = S.ticking ? fmt(S.left) : '01:00';
+  }else{
+    $('markCount').textContent = st.marks.length;
+    $('markGoal').textContent = d.target ? ' / ' + d.target : '';
+    $('btnUndo').hidden = false;
+    $('btnClear').hidden = false;
+    $('gridTimer').hidden = true;
+  }
+
+  // 上一张/下一张
+  $('btnPrev').disabled = (S.idx === 0);
+  $('btnNext').textContent = (S.idx === S.order.length - 1) ? '完成这张，看战绩 →' : '完成这张，下一张 →';
+
+  // 小圆点
+  $('dots').innerHTML = S.order.map((id,i)=>{
+    const c = S.cards[id];
+    return '<button class="dot" data-jump="'+i+'" data-done="'+(c.done?1:0)+'" data-cur="'+(i===S.idx?1:0)+'" title="第 '+(i+1)+' 题">'+(i+1)+'</button>';
+  }).join('');
+
+  updateTop();
+}
+
+/* ===== 计时（单题 60 秒） ===== */
+function stopTimer(){
+  if(S.timer) clearInterval(S.timer);
+  S.timer = null;
+  S.ticking = false;
+}
+function toggleTimer(){
+  if(S.ticking){ stopTimer(); renderQuiz(); return; }
+  startClock();
+  S.left = 60;
+  S.ticking = true;
+  renderQuiz();
+  S.timer = setInterval(()=>{
+    S.left--;
+    const badge = $('timerBadge');
+    badge.textContent = fmt(S.left);
+    if(S.left <= 10) badge.dataset.low = '1';
+    const chip = $('gridTimer');
+    if(chip && !chip.hidden){
+      chip.textContent = fmt(S.left);
+      chip.dataset.low = S.left <= 10 ? '1' : '0';
+    }
+    if(S.left <= 0){
+      stopTimer();
+      badge.textContent = '时间到';
+      badge.dataset.low = '1';
+      $('btnTimer').textContent = '再来一次';
+      setTimeout(()=>{ badge.dataset.on = '0'; badge.dataset.low = '0'; }, 1600);
+    }
+  }, 1000);
+}
+
+/* ===== 标记 ===== */
+function ptOf(e){
+  const t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+  if(t) return {x:t.clientX, y:t.clientY};
+  return {x:e.clientX, y:e.clientY};
+}
+function addMark(p, ev){
+  const d = cur(); if(!d) return;
+  const st = S.cards[d.id];
+  const box = $('board').getBoundingClientRect();
+  let x, y;
+  /* 优先用事件自身的 offset：不受页面缩放 / 容器 transform 影响 */
+  if(ev && ev.target && typeof ev.offsetX === 'number' && isFinite(ev.offsetX) && box.width > 0){
+    x = (ev.target.offsetLeft + ev.offsetX) / box.width * 100;
+    y = (ev.target.offsetTop + ev.offsetY) / box.height * 100;
+  }
+  if(!(x >= -2 && x <= 102 && y >= -2 && y <= 102)){
+    if(!p || typeof p.x !== 'number' || isNaN(p.x)) return;
+    x = (p.x - box.left) / box.width * 100;
+    y = (p.y - box.top) / box.height * 100;
+  }
+  if(x < -2 || x > 102 || y < -2 || y > 102) return;
+  if(st.marks.length >= 20) return;
+  st.marks.push({x:Math.min(100,Math.max(0,x)), y:Math.min(100,Math.max(0,y))});
+  startClock();
+  renderQuiz();
+  toast('已标记 ' + st.marks.length + ' 处');
+}
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast');
+  if(!t) return;
+  t.textContent = msg;
+  t.dataset.on = '1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.dataset.on = '0'; }, 900);
+}
+
+/* ===== 前进/后退 ===== */
+function goTo(i){
+  S.idx = Math.max(0, Math.min(S.order.length - 1, i));
+  stopTimer();
+  S.left = 60;
+  renderQuiz();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function finishCard(){
+  const d = cur(); if(!d) return;
+  S.cards[d.id].done = true;
+  if(S.cat === 'daily'){ markDailyDone(d.id); }
+  updateTop();
+  if(S.idx === S.order.length - 1){ showEnd(); }
+  else { goTo(S.idx + 1); }
+}
+
+/* ===== 结束页 ===== */
+function showEnd(){
+  stopTimer();
+  const done = S.order.filter(id=>S.cards[id].done).length;
+  const marks = S.order.reduce((a,id)=>a + S.cards[id].marks.length, 0);
+  const secs = S.startAt ? (Date.now()-S.startAt)/1000 : 0;
+  const ratio = done / S.order.length;
+
+  let emoji='🏁', rank='走完了就是胜利';
+  if(ratio >= 1 && marks >= 40){ emoji='🏆'; rank='鹰眼本鹰 · 细节一个都跑不掉'; }
+  else if(ratio >= 1){ emoji='🦅'; rank='全通关 · 视力怪物'; }
+  else if(ratio >= .7){ emoji='😎'; rank='细节捕手'; }
+  else if(ratio >= .4){ emoji='🔍'; rank='眼力在线'; }
+  else { emoji='👁'; rank='还没暖完眼'; }
+
+  $('endEmoji').textContent = emoji;
+  $('endRank').textContent = rank;
+  $('endDone').textContent = done + '/' + S.order.length;
+  $('endMarks').textContent = marks;
+  $('endTime').textContent = fmt(secs);
+
+  $('recap').innerHTML = S.order.map((id,i)=>{
+    const d = DATA.find(x=>x.id===id);
+    const c = S.cards[id];
+    return '<button class="it" data-recheck="'+i+'" data-done="'+(c.done?1:0)+'">'
+      + '<em>'+(i+1)+'</em><span>'+d.title+'</span>'
+      + '<i>'+(c.done ? (c.marks.length ? '✓ 已标 '+c.marks.length+' 处' : '✓ 已完成') : '未完成')+'</i></button>';
+  }).join('');
+
+  $('endNote').innerHTML = LIB_META[S.lib].endNote;
+  show('end');
+}
+
+/* ===== 双图库切换 ===== */
+function renderLibUI(){
+  document.querySelectorAll('.libswitch [data-lib]').forEach(b=>{
+    b.dataset.on = (b.dataset.lib === S.lib) ? '1' : '0';
+  });
+  const note = $('libNote');
+  note.className = 'libnote ' + S.lib;
+  note.innerHTML = LIB_META[S.lib].note;
+  $('homeSub').innerHTML = LIB_META[S.lib].sub;
+}
+function switchLib(lib){
+  if(lib === S.lib) return;
+  stopTimer();
+  if(S.clockTimer){ clearInterval(S.clockTimer); S.clockTimer = null; }
+  S.startAt = null;
+  $('clock').textContent = '00:00';
+  S.lib = lib;
+  DATA = (lib === 'diy') ? DATA_DIY : DATA_ORIG;
+  buildCards();
+  S.cat = 'daily'; S.order = []; S.idx = 0; S.left = 60;
+  renderLibUI();
+  renderHome();
+  toast(lib === 'diy' ? '已切换到「点点自制」图库' : '已切换到「原版图库」（仅家庭内部保留）');
+}
+
+
+/* ===== 每日一测（按图库分别存储，互不串题）===== */
+function dayKey(){ return LIB_META[S.lib].dayKey; }
+function todayKey(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function dayNo(){ return Math.floor((Date.now() - new Date(2026,0,1).getTime()) / 86400000); }
+function loadDaily(){ try{ return JSON.parse(localStorage.getItem(dayKey())) || {days:{}}; }catch(e){ return {days:{}}; } }
+function saveDaily(o){ try{ localStorage.setItem(dayKey(), JSON.stringify(o)); }catch(e){} }
+
+/* 每天固定从三类里各抽一题，随天数轮换 */
+function dailyIds(){
+  const n = dayNo();
+  return ['find','hide','text'].map(function(t,i){
+    const pool = DATA.filter(function(d){ return d.type === t; }).map(function(d){ return d.id; });
+    return pool[(n * (i + 1) + i * 3) % pool.length];
+  });
+}
+function dailyState(){
+  const st = loadDaily();
+  const key = todayKey();
+  if(!st.days[key]) st.days[key] = [];
+  return {st:st, key:key, done:st.days[key]};
+}
+function markDailyDone(id){
+  const d = dailyState();
+  if(d.done.indexOf(id) < 0){ d.done.push(id); saveDaily(d.st); }
+}
+function streakDays(){
+  const st = loadDaily();
+  const one = 86400000;
+  let n = 0;
+  for(let i=0;i<400;i++){
+    const t = new Date(Date.now() - i*one);
+    const k = t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+    const list = st.days[k];
+    if(list && list.length >= 3){ n++; }
+    else if(i === 0){ continue; }   /* 今天还没做完，不算断卡 */
+    else break;
+  }
+  return n;
+}
+const WEEK = ['周日','周一','周二','周三','周四','周五','周六'];
+function renderHome(){
+  const ids = dailyIds();
+  const d = dailyState();
+  const now = new Date();
+  $('homeDate').textContent = (now.getMonth()+1) + '月' + now.getDate() + '日 · ' + WEEK[now.getDay()];
+  const doneN = ids.filter(function(id){ return d.done.indexOf(id) >= 0; }).length;
+  $('homeStreak').textContent = streakDays();
+  $('homeDone').innerHTML = doneN + '<em>/3</em>';
+  $('homePlayed').textContent = Object.keys(loadDaily().days).filter(function(k){ return (loadDaily().days[k]||[]).length >= 3; }).length;
+  $('btnDaily').textContent = doneN >= 3 ? '再回顾一遍今天的三题 →' : (doneN ? '继续今天的第 ' + (doneN+1) + ' 题 →' : '开始今天的三题 →');
+  $('dailyList').innerHTML = ids.map(function(id,i){
+    const card = DATA.find(function(x){ return x.id === id; });
+    const ok = d.done.indexOf(id) >= 0;
+    return '<button class="hitem' + (ok ? ' done' : '') + '" data-daily="' + i + '">'
+      + '<em>' + (ok ? '✓' : (i+1)) + '</em>'
+      + '<span class="t"><b>' + card.title + '</b><span>' + TYPE_NAME[card.type] + ' · 难度 ' + '★'.repeat(card.lv) + '</span></span>'
+      + '<span class="s">' + (ok ? '已完成' : '未开始') + '</span></button>';
+  }).join('');
+  document.querySelectorAll('.tb').forEach(function(b){ b.dataset.on = (b.dataset.cat === 'daily') ? '1' : '0'; });
+  S.cat = 'daily'; S.order = ids; S.idx = 0;
+  updateTop();
+  show('home');
+}
+function openDaily(reset){
+  const ids = dailyIds();
+  S.cat = 'daily';
+  S.order = ids;
+  S.idx = 0; S.left = 60; stopTimer();
+  if(reset){
+    buildCards();
+    if(S.clockTimer){ clearInterval(S.clockTimer); S.clockTimer = null; }
+    S.startAt = null;
+    $('clock').textContent = '00:00';
+  }
+  document.querySelectorAll('.tb').forEach(function(b){ b.dataset.on = (b.dataset.cat === 'daily') ? '1' : '0'; });
+  renderQuiz();
+  updateTop();
+  show('quiz');
+}
+
+/* ===== 事件：底部导航 ===== */
+function setCat(cat, reset){
+  S.cat = cat;
+  S.order = DATA.filter(d=> d.type === cat).map(d=>d.id);
+  S.idx = 0; S.left = 60; stopTimer();
+  if(reset){
+    buildCards();
+    if(S.clockTimer){ clearInterval(S.clockTimer); S.clockTimer = null; }
+    S.startAt = null;
+    $('clock').textContent = '00:00';
+  }
+  document.querySelectorAll('.tb').forEach(b=> b.dataset.on = (b.dataset.cat === cat) ? '1' : '0');
+  renderQuiz();
+  updateTop();
+  show('quiz');
+}
+
+$('tabbar').addEventListener('click', e=>{
+  const b = e.target.closest('.tb');
+  if(!b) return;
+  if(b.dataset.cat === 'daily'){ renderHome(); return; }
+  if(b.dataset.cat === 'result'){
+    document.querySelectorAll('.tb').forEach(x=> x.dataset.on = '0');
+    b.dataset.on = '1';
+    showEnd();
+    return;
+  }
+  setCat(b.dataset.cat, false);
+});
+
+/* ===== 事件：棋盘（点=标记，滑=翻页） ===== */
+const board = $('board');
+let g = null;
+let clickLock = 0;      // 滑动后抑制紧随其后的 click
+let lastTouchAt = 0;    // 触摸后抑制浏览器补发的鼠标事件
+let lpTimer = null;
+let pendingMark = null;
+
+/* 长按标记删除（避免手指误触把标记删掉） */
+function startLongPress(mk){
+  clearTimeout(lpTimer);
+  lpTimer = setTimeout(function(){
+    const st = S.cards[cur().id];
+    const i = Number(mk.dataset.idx);
+    if(!isNaN(i) && i < st.marks.length){
+      st.marks.splice(i, 1);
+      renderQuiz();
+      clickLock = Date.now() + 600;
+      try{ if(navigator.vibrate) navigator.vibrate(12); }catch(err){}
+    }
+  }, 500);
+}
+
+/* 兜底：松手后 280ms 内没等到 click，就自己打点 */
+function armPending(p, ev){
+  clearPending();
+  pendingMark = setTimeout(function(){
+    pendingMark = null;
+    addMark(p, ev);
+    clickLock = Date.now() + 400;
+  }, 280);
+}
+function clearPending(){
+  if(pendingMark){ clearTimeout(pendingMark); pendingMark = null; }
+}
+
+function gestureStart(e){
+  if(e.type === 'mousedown' && Date.now() - lastTouchAt < 600){ g = null; return; }
+  if(e.type === 'touchstart') lastTouchAt = Date.now();
+  const mk = e.target.closest && e.target.closest('.mk');
+  if(mk){
+    if(e.type === 'touchstart') startLongPress(mk);
+    g = null;
+    return;
+  }
+  if(e.target.closest && e.target.closest('.timerbadge')){ g = null; return; }
+  const p = ptOf(e);
+  g = {x0:p.x, y0:p.y, dx:0, dy:0, t0:Date.now()};
+  board.style.transition = 'none';
+}
+function gestureMove(e){
+  if(!g){ clearTimeout(lpTimer); return; }
+  const p = ptOf(e);
+  g.dx = p.x - g.x0;
+  g.dy = p.y - g.y0;
+  if(Math.abs(g.dx) > 6 || Math.abs(g.dy) > 6) clearTimeout(lpTimer);
+  if(Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy)){
+    const resist = (g.dx > 0 && S.idx === 0) ? .25 : 1;
+    board.style.transform = 'translateX(' + (g.dx * .42 * resist) + 'px)';
+    board.style.opacity = String(Math.max(.62, 1 - Math.abs(g.dx) / 520));
+  }
+}
+function gestureEnd(e, kind){
+  if(e.type && e.type.indexOf('touch') === 0) lastTouchAt = Date.now();
+  clearTimeout(lpTimer);
+  if(!g) return;
+  const s = g;
+  g = null;
+  board.style.transition = 'transform .18s ease, opacity .18s ease';
+  board.style.transform = '';
+  board.style.opacity = '';
+
+  const dx = s.dx, dy = s.dy;
+  const far = Math.max(Math.abs(dx), Math.abs(dy));
+  const dur = Date.now() - s.t0;
+
+  /* 1) 横滑够远 → 翻页 */
+  if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.1){
+    clearPending();
+    clickLock = Date.now() + 500;
+    if(dx < 0){
+      if(S.idx === S.order.length - 1) finishCard();
+      else goTo(S.idx + 1);
+    }else if(S.idx > 0){
+      goTo(S.idx - 1);
+    }
+    return;
+  }
+  /* 2) 位移很小 → 等 click；click 不来就兜底打点 */
+  const small = (kind === 'end')
+    ? (far <= 26 && dur < 1500)
+    : (far <= 10 && dur < 320);
+  if(small) armPending(ptOf(e), e);
+}
+
+board.addEventListener('touchstart', gestureStart, {passive:true});
+board.addEventListener('touchmove', gestureMove, {passive:true});
+board.addEventListener('touchend', e=>gestureEnd(e,'end'));
+board.addEventListener('touchcancel', e=>gestureEnd(e,'cancel'));
+document.addEventListener('touchend', ()=>clearTimeout(lpTimer), true);
+document.addEventListener('touchcancel', ()=>clearTimeout(lpTimer), true);
+board.addEventListener('mousedown', e=>{ if(e.button === 0) gestureStart(e); });
+window.addEventListener('mousemove', gestureMove);
+window.addEventListener('mouseup', e=>gestureEnd(e,'end'));
+
+/* 某些内核只派发 pointer 事件、不派发 touch/click，用它再兜一层 */
+board.addEventListener('pointerup', function(e){
+  if(e.pointerType === 'touch' && Date.now() - lastTouchAt > 120 && !g){
+    armPending({x:e.clientX, y:e.clientY}, e);
+  }
+});
+
+/* 点击：打标记 / 删除标记（最主要的输入方式） */
+board.addEventListener('click', function(e){
+  const mk = e.target.closest('.mk');
+  if(mk){
+    clearPending();
+    const st = S.cards[cur().id];
+    st.marks.splice(Number(mk.dataset.idx), 1);
+    renderQuiz();
+    return;
+  }
+  if(e.target.closest('.timerbadge')) return;
+  clearPending();
+  if(Date.now() < clickLock) return;
+  addMark(ptOf(e), e);
+  clickLock = Date.now() + 260;
+});
+
+/* ===== 事件：按钮 ===== */
+/* 文字矩阵：点对了就过 */
+$('textPad').addEventListener('click', function(e){
+  const cell = e.target.closest('.cell');
+  if(!cell) return;
+  const d = cur();
+  if(!d || !d.grid) return;
+  const st = S.cards[d.id];
+  if(!st.pos) return;
+  if(Number(cell.dataset.r) === st.pos.r && Number(cell.dataset.c) === st.pos.c){
+    st.found = true;
+    st.done = true;
+    startClock();
+    renderQuiz();
+    toast('✅ 找到了，就是「' + d.grid.odd + '」');
+  }else{
+    cell.classList.add('miss');
+    setTimeout(function(){ cell.classList.remove('miss'); }, 420);
+    toast('不是这个，再扫一遍');
+  }
+});
+
+$('btnTimer').addEventListener('click', toggleTimer);
+$('btnHint').addEventListener('click', ()=>{
+  const st = S.cards[cur().id];
+  st.hint = !st.hint;
+  renderQuiz();
+});
+$('btnUndo').addEventListener('click', ()=>{
+  const st = S.cards[cur().id];
+  st.marks.pop();
+  renderQuiz();
+});
+$('btnClear').addEventListener('click', ()=>{
+  S.cards[cur().id].marks = [];
+  renderQuiz();
+});
+$('btnPrev').addEventListener('click', ()=> goTo(S.idx - 1));
+$('btnNext').addEventListener('click', finishCard);
+
+$('dots').addEventListener('click', e=>{
+  const d = e.target.closest('.dot');
+  if(!d) return;
+  goTo(Number(d.dataset.jump));
+});
+
+/* ===== 事件：结束页 ===== */
+$('recap').addEventListener('click', e=>{
+  const it = e.target.closest('.it');
+  if(!it) return;
+  goTo(Number(it.dataset.recheck));
+  show('quiz');
+});
+$('btnAgain').addEventListener('click', ()=>{ if(S.cat === 'daily'){ openDaily(true); } else { setCat(S.cat, true); } });
+$('btnBack').addEventListener('click', ()=>{ if(S.cat === 'daily'){ renderHome(); } else { setCat(S.cat, false); } });
+
+/* ===== 键盘 ===== */
+document.addEventListener('keydown', e=>{
+  if($('screenQuiz').hidden) return;
+  if(e.key === 'ArrowRight') finishCard();
+  if(e.key === 'ArrowLeft' && S.idx > 0) goTo(S.idx - 1);
+});
+
+/* ===== 启动：直接进入第一题 ===== */
+document.querySelectorAll('.libswitch [data-lib]').forEach(b=>{
+  b.addEventListener('click', ()=> switchLib(b.dataset.lib));
+});
+renderLibUI();
+$('btnDaily').addEventListener('click', function(){ openDaily(false); });
+$('dailyList').addEventListener('click', function(e){
+  const b = e.target.closest('.hitem');
+  if(!b) return;
+  openDaily(false);
+  goTo(Number(b.dataset.daily));
+});
+
+/* 载入：恢复今天的完成进度并进首页 */
+(function initDaily(){
+  const ids = dailyIds(), d = dailyState();
+  ids.forEach(function(id){ if(d.done.indexOf(id) >= 0) S.cards[id].done = true; });
+  renderHome();
+})();
+</script>
+</body>
+</html>

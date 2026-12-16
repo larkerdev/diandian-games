@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>奥数闯关 · 模块导航</title>
+<style>
+  :root{
+    --ink:#2c2a25;--ink-soft:#6b6558;--paper:#fffdf6;--line:#e8dfca;
+    --accent:#ef6a45;--accent-soft:#ffe9e0;--mint:#2f9e85;--mint-soft:#e2f5ee;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 6%, #ffeede 0%, transparent 42%),
+      radial-gradient(circle at 88% 4%, #e6f6f0 0%, transparent 40%),
+      radial-gradient(circle at 50% 102%, #fff6dc 0%, transparent 46%),
+      #fbf7ee;
+    min-height:100vh;
+  }
+  .topbar{
+    position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+    gap:10px;padding:12px 18px;background:rgba(251,247,238,.86);
+    backdrop-filter:blur(10px);border-bottom:1px solid rgba(232,223,202,.9);
+  }
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;letter-spacing:.5px}
+  .logo{
+    width:30px;height:30px;border-radius:10px;background:linear-gradient(140deg,var(--accent),#f5a05c);
+    color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 10px rgba(239,106,69,.28);
+  }
+  .hud{font-size:13px;color:var(--ink-soft);font-weight:600}
+
+  main{max-width:640px;margin:0 auto;padding:20px 16px 44px}
+
+  .hero{
+    background:var(--paper);border:1px solid var(--line);border-radius:26px;
+    padding:26px 22px 22px;box-shadow:0 10px 30px rgba(120,100,60,.08);
+    position:relative;overflow:hidden;
+  }
+  .hero::before{
+    content:"Σ";position:absolute;right:16px;top:-26px;font-size:120px;font-weight:800;color:#f3ecd8;line-height:1;
+  }
+  .kicker{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--accent);margin:0 0 10px}
+  .hero h1{margin:0 0 10px;font-size:26px;line-height:1.35;letter-spacing:.5px;position:relative}
+  .hero h1 em{font-style:normal;background:linear-gradient(transparent 62%, #ffe08a 62%);padding:0 2px}
+  .hero p{margin:0;color:var(--ink-soft);font-size:14px;line-height:1.75;max-width:430px}
+
+  .sec-title{display:flex;align-items:center;gap:10px;margin:24px 4px 12px;font-size:15px;font-weight:800}
+  .sec-title span.bar{width:4px;height:15px;border-radius:2px;background:var(--accent)}
+  .sec-title small{font-weight:600;color:var(--ink-soft);font-size:12px}
+
+  .mod{
+    width:100%;text-align:left;font-family:inherit;color:inherit;cursor:pointer;
+    display:flex;align-items:center;gap:14px;
+    background:var(--paper);border:1px solid var(--line);border-radius:18px;
+    padding:15px 16px;margin-bottom:10px;position:relative;overflow:hidden;
+    transition:transform .14s ease, box-shadow .18s ease, border-color .18s;
+  }
+  .mod:active{transform:scale(.99)}
+  .mod.live{border-color:#f2c3b4;box-shadow:0 8px 22px rgba(239,106,69,.12)}
+  .mod:not(.live){opacity:.72}
+  .mod .num{
+    flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    background:#f6f0e0;color:#b3a483;font-size:14px;font-weight:800;
+  }
+  .mod.live .num{background:linear-gradient(140deg,var(--accent),#f5a05c);color:#fff}
+  .mod .txt{flex:1;min-width:0}
+  .mod .nm{font-size:16px;font-weight:800;margin-bottom:3px;display:flex;align-items:center;gap:8px}
+  .mod .ds{font-size:12.5px;color:var(--ink-soft);line-height:1.6}
+  .mod .st{
+    flex:0 0 auto;font-size:11px;font-weight:800;padding:5px 9px;border-radius:20px;
+    background:#f3ede0;color:#a2957a;white-space:nowrap;
+  }
+  .mod.live .st{background:var(--mint-soft);color:#1a735e}
+  .mod .go{flex:0 0 auto;color:#c9bda3;font-size:16px}
+
+  .note{
+    margin-top:6px;background:#fffaf0;border:1px dashed #e2cfa5;border-radius:14px;
+    padding:12px 14px;font-size:12.5px;line-height:1.8;color:#6a5c40;
+  }
+  footer{text-align:center;font-size:11.5px;color:#b7ab93;padding:8px 16px 26px;line-height:1.8}
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(12px);
+    background:rgba(44,42,37,.92);color:#fff;font-size:13px;padding:11px 16px;border-radius:12px;
+    max-width:88vw;line-height:1.6;opacity:0;pointer-events:none;transition:.22s ease;z-index:40;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="logo">赛</span>奥数闯关</div>
+  <div class="hud" id="hud">8 个模块</div>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="kicker">小学奥数 · 模块化练习</p>
+    <h1>一个模块<br><em>一个模块</em>地啃下来。</h1>
+    <p>按小学奥数通用模块拆开做，每个模块有自己的专题和题型。六大模块已在本地合集集齐，点开就能练；组合、综合卷仍在筹备。先把一块练透，比什么都碰一点强。</p>
+  </section>
+
+  <div class="sec-title"><span class="bar"></span>选择模块<small id="cnt">共 8 个</small></div>
+  <div id="mods"></div>
+
+  <div class="note">进度和数据都保存在这台设备上。题目为原创，按公开的模块分类整理，与任何机构无隶属关系。</div>
+</main>
+
+<footer>小学奥数通用模块 · 计算 / 数论 / 几何 / 行程 / 应用题 / 计数 / 组合 / 综合</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* 本地合集内模块入口；ONLINE 保留豆包线上发布地址 */
+const URLS = {
+  计算: 'calc.html',
+  数论: 'number-theory.html',
+  几何: 'geometry.html',
+  行程: 'travel.html',
+  应用题: 'application.html',
+  计数: 'counting.html',
+};
+const ONLINE = {
+  计算: 'https://vcn14ul6b747.doubao.link/app/app_17kuz75nz88',
+  数论: 'https://vcn14ul6b747.doubao.link/app/app_17kx3k555de',
+};
+
+const MODULES = [
+  {name:'计算', ds:'速算巧算、估算取整、定义新运算', status:'14 关 · 296 题', live:true},
+  {name:'数论', ds:'整除特征、因数倍数、余数周期、数字谜', status:'4 专题 · 67 题', live:true},
+  {name:'几何', ds:'面积模型、图形计数、圆与扇形、立体图形', status:'5 专题 · 配示意图', live:true},
+  {name:'行程', ds:'相遇追及、火车过桥、流水行船、环形跑道', status:'5 专题 · 答案核算', live:true},
+  {name:'应用题', ds:'和差倍、年龄、鸡兔同笼、盈亏、工程', status:'5 专题 · 分步列式', live:true},
+  {name:'计数', ds:'枚举、加乘原理、排列组合、容斥、抽屉', status:'5 专题 · 枚举标数', live:true},
+  {name:'组合', ds:'逻辑推理、数字谜、数独、最值', status:'筹备中', live:false, tip:'组合偏推理，可以做成分步闯关或提示式解题。'},
+  {name:'综合', ds:'真题演练、限时综合卷', status:'待前序完成', live:false, tip:'综合卷要等各模块都有题了，再按比例混排。'}
+];
+
+document.getElementById('cnt').textContent = `共 ${MODULES.length} 个 · 已上线 ${MODULES.filter(m=>m.live).length} 个`;
+document.getElementById('mods').innerHTML = MODULES.map((m,i)=>`
+  <button class="mod ${m.live?'live':''}" data-i="${i}">
+    <span class="num">${i+1}</span>
+    <span class="txt">
+      <span class="nm">${m.name}</span>
+      <span class="ds">${m.ds}</span>
+    </span>
+    <span class="st">${m.status}</span>
+    <span class="go">${m.live?'›':''}</span>
+  </button>`).join('');
+
+const toast = document.getElementById('toast');
+let tid = null;
+function say(msg){
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(tid);
+  tid = setTimeout(()=>toast.classList.remove('show'), 2600);
+}
+
+document.querySelectorAll('.mod').forEach(el=>{
+  el.addEventListener('click', ()=>{
+    const m = MODULES[+el.dataset.i];
+    const u = URLS[m.name];
+    if(m.live && u){ location.href = u; return; }
+    say(m.tip || '这个模块还在准备中。');
+  });
+});
+</script>
+</body>
+</html>
