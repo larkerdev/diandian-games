@@ -22,8 +22,13 @@ else
   git commit -m "$MSG"
 fi
 
-# 3) 推送（首次需已 git remote add origin <仓库地址>）
+# 3) 同步远程并推送（首次需已 git remote add origin <仓库地址>）
+#    GitHub 网页 / Pages API 改 CNAME 等会产生服务端提交，先 rebase 避免 non-fast-forward
 if git remote get-url origin >/dev/null 2>&1; then
+  if ! git pull --rebase origin main; then
+    echo "❌ 拉取/变基远程更新失败（可能有冲突），请手动处理后再推送：git status"
+    exit 1
+  fi
   git push origin main
   echo "已推送，等待 1—2 分钟 Pages 重建：https://games.ximyan.com/"
 else
