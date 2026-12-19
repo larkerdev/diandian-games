@@ -102,7 +102,7 @@
   <section class="hero">
     <p class="kicker">小学奥数 · 模块化练习</p>
     <h1>一个模块<br><em>一个模块</em>地啃下来。</h1>
-    <p>按小学奥数通用模块拆开做，每个模块有自己的专题和题型。六大模块已在本地合集集齐，点开就能练；组合、综合卷仍在筹备。先把一块练透，比什么都碰一点强。</p>
+    <p>按小学奥数通用模块拆开做，每个模块有自己的专题和题型。八个模块已全部上线：单模块 736 题，综合卷每轮 10 题限时 10 分钟。</p>
   </section>
 
   <div class="sec-title"><span class="bar"></span>选择模块<small id="cnt">共 8 个</small></div>
@@ -115,7 +115,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-/* 本地合集内模块入口；ONLINE 保留豆包线上发布地址 */
+/* 各模块已发布地址 */
 const URLS = {
   计算: 'calc.html',
   数论: 'number-theory.html',
@@ -123,21 +123,19 @@ const URLS = {
   行程: 'travel.html',
   应用题: 'application.html',
   计数: 'counting.html',
-};
-const ONLINE = {
-  计算: 'https://vcn14ul6b747.doubao.link/app/app_17kuz75nz88',
-  数论: 'https://vcn14ul6b747.doubao.link/app/app_17kx3k555de',
+  组合: 'combination.html',
+  综合: 'comprehensive.html',
 };
 
 const MODULES = [
   {name:'计算', ds:'速算巧算、估算取整、定义新运算', status:'14 关 · 296 题', live:true},
-  {name:'数论', ds:'整除特征、因数倍数、余数周期、数字谜', status:'4 专题 · 67 题', live:true},
-  {name:'几何', ds:'面积模型、图形计数、圆与扇形、立体图形', status:'5 专题 · 配示意图', live:true},
-  {name:'行程', ds:'相遇追及、火车过桥、流水行船、环形跑道', status:'5 专题 · 答案核算', live:true},
-  {name:'应用题', ds:'和差倍、年龄、鸡兔同笼、盈亏、工程', status:'5 专题 · 分步列式', live:true},
-  {name:'计数', ds:'枚举、加乘原理、排列组合、容斥、抽屉', status:'5 专题 · 枚举标数', live:true},
-  {name:'组合', ds:'逻辑推理、数字谜、数独、最值', status:'筹备中', live:false, tip:'组合偏推理，可以做成分步闯关或提示式解题。'},
-  {name:'综合', ds:'真题演练、限时综合卷', status:'待前序完成', live:false, tip:'综合卷要等各模块都有题了，再按比例混排。'}
+  {name:'数论', ds:'整除特征、因数倍数、余数周期、数字谜', status:'4 关 · 67 题', live:true},
+  {name:'几何', ds:'面积模型、图形计数、圆与扇形、立体图形、角度与三角形', status:'5 关 · 70 题', live:true},
+  {name:'行程', ds:'相遇追及、火车过桥、流水行船、环形跑道、平均速度', status:'5 关 · 76 题', live:true},
+  {name:'应用题', ds:'和差倍、年龄、鸡兔同笼、盈亏、工程', status:'5 关 · 75 题', live:true},
+  {name:'计数', ds:'枚举标数、加乘原理、排列组合、容斥、抽屉与握手', status:'5 关 · 77 题', live:true},
+  {name:'组合', ds:'逻辑推理、数字谜与竖式、数独与填数、最值问题、操作与策略', status:'5 关 · 75 题', live:true},
+  {name:'综合', ds:'六模块混合限时卷，交卷看逐题回顾', status:'661 题池 · 每轮 10 题', live:true}
 ];
 
 document.getElementById('cnt').textContent = `共 ${MODULES.length} 个 · 已上线 ${MODULES.filter(m=>m.live).length} 个`;
@@ -165,7 +163,7 @@ document.querySelectorAll('.mod').forEach(el=>{
   el.addEventListener('click', ()=>{
     const m = MODULES[+el.dataset.i];
     const u = URLS[m.name];
-    if(m.live && u){ location.href = u; return; }
+    if(m.live && u && !u.startsWith('__')){ location.href = u; return; }
     say(m.tip || '这个模块还在准备中。');
   });
 });

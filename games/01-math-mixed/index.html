@@ -6,7 +6,7 @@
 <title>混合运算闯关</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%}
+  html,body{min-height:100%}
   body{
     margin:0;
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
@@ -21,7 +21,7 @@
     padding:20px 14px 96px;
     min-height:100%;
   }
-  .app{width:100%;max-width:430px;display:flex;flex-direction:column;gap:14px;position:relative}
+  .app{width:100%;max-width:430px;display:flex;flex-direction:column;gap:14px;position:relative;padding-bottom:8px}
 
   /* ===== 通用 ===== */
   .view{display:none;flex-direction:column;gap:14px}
@@ -67,10 +67,11 @@
     flex:none;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;
     font-size:14px;font-weight:700;color:#fff;letter-spacing:.02em;
   }
-  .lv-1 .lv-badge{background:linear-gradient(135deg,#34d399,#10b981)}
-  .lv-2 .lv-badge{background:linear-gradient(135deg,#60a5fa,#4f46e5)}
-  .lv-3 .lv-badge{background:linear-gradient(135deg,#fbbf24,#f97316)}
-  .lv-4 .lv-badge{background:linear-gradient(135deg,#fb7185,#e11d48)}
+  .lv-1 .lv-badge{background:linear-gradient(135deg,#4ade80,#16a34a)}
+  .lv-2 .lv-badge{background:linear-gradient(135deg,#34d399,#10b981)}
+  .lv-3 .lv-badge{background:linear-gradient(135deg,#60a5fa,#4f46e5)}
+  .lv-4 .lv-badge{background:linear-gradient(135deg,#fbbf24,#f97316)}
+  .lv-5 .lv-badge{background:linear-gradient(135deg,#fb7185,#e11d48)}
   .lv-text{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
   .lv-name{font-size:16px;font-weight:700;color:#1f2437}
   .lv-desc{font-size:12.5px;color:#8b93ab}
@@ -179,6 +180,57 @@
   .res-grid > div{display:flex;flex-direction:column;gap:4px}
   .res-grid .k{font-size:11.5px;color:#a5acc2}
   .res-grid .v{font-size:17px;font-weight:700;color:#312e81;font-variant-numeric:tabular-nums}
+
+  /* 挑战 / 打印稿 */
+  .challenge{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
+    border:0;border-radius:20px;padding:14px 16px;font-family:inherit;color:#fff;
+    background:linear-gradient(120deg,#4f46e5,#7c3aed 50%,#db2777);
+    box-shadow:0 16px 30px -18px rgba(91,33,182,.95);
+    transition:transform .1s ease;
+  }
+  .challenge:active{transform:scale(.985)}
+  .chal-ico{flex:none;width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:19px}
+  .chal-text{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+  .chal-title{font-size:16px;font-weight:800;letter-spacing:.02em}
+  .chal-desc{font-size:11.5px;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chal-go{flex:none;font-size:12px;font-weight:700;background:rgba(255,255,255,.22);border-radius:99px;padding:6px 12px}
+
+  .chal-pick{display:none;grid-template-columns:1fr 1fr;gap:9px}
+  .chal-pick.show{display:grid}
+  .chal-pick button{
+    height:42px;border-radius:13px;border:1px solid rgba(99,102,241,.22);background:#fff;
+    font-family:inherit;font-size:13px;font-weight:600;color:#4f46e5;cursor:pointer;
+  }
+  .chal-pick button:active{background:#eef0ff}
+
+  .sheet-opt{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+  .sheet-opt .lbl{font-size:12.5px;color:#98a0b8}
+  .sheet-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .sheet-grid button{
+    height:40px;border-radius:12px;border:1px solid rgba(31,36,55,.08);background:#fff;
+    font-family:inherit;font-size:13px;font-weight:600;color:#5b6479;cursor:pointer;
+  }
+  .sheet-grid button.on{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border-color:transparent}
+  #sheetLevel,#sheetDir,#sheetKey,#sheetNum{grid-template-columns:repeat(2,1fr)}
+  .sheet-grid button{white-space:nowrap}
+
+  /* 弹层 */
+  .modal{
+    position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;
+    padding:18px;background:rgba(17,20,36,.55);backdrop-filter:blur(4px);
+  }
+  .modal.show{display:flex}
+  .modal-card{
+    width:100%;max-width:430px;max-height:88vh;overflow:auto;background:#fff;border-radius:24px;
+    padding:20px 18px;
+  }
+  .modal-title{font-size:17px;font-weight:800;margin:0 0 4px}
+  .modal-sub{font-size:12.5px;color:#8b93ab;margin:0 0 16px;line-height:1.6}
+  .modal-actions{display:flex;gap:9px;margin-top:6px}
+  .modal-actions .btn{flex:1;height:48px;font-size:15px}
+  .sheet-page{width:100%;border-radius:12px;border:1px solid rgba(31,36,55,.1);display:block;margin-bottom:10px}
+  .sheet-tip{font-size:12px;color:#8b93ab;text-align:center;margin:2px 0 10px;line-height:1.7}
 
   /* 底部导航 */
   .tabbar{
@@ -295,37 +347,64 @@
       <button class="level lv-1" data-level="1">
         <span class="lv-badge">1</span>
         <span class="lv-text">
-          <span class="lv-name">两位数以内 · 基础</span>
-          <span class="lv-desc">加减和表内乘除，数字和答案都不超 99</span>
+          <span class="lv-name">两个数 · 入门</span>
+          <span class="lv-desc">只算两个数：加、减、乘、除，结果不超 100</span>
         </span>
         <span class="lv-best" data-best="1">—</span>
       </button>
       <button class="level lv-2" data-level="2">
         <span class="lv-badge">2</span>
         <span class="lv-text">
-          <span class="lv-name">两位数以内 · 混合</span>
-          <span class="lv-desc">先乘除后加减，中间结果也不超 99</span>
+          <span class="lv-name">两位数以内 · 基础</span>
+          <span class="lv-desc">加减和表内乘除，数字和答案都不超 99</span>
         </span>
         <span class="lv-best" data-best="2">—</span>
       </button>
       <button class="level lv-3" data-level="3">
         <span class="lv-badge">3</span>
         <span class="lv-text">
-          <span class="lv-name">三位数 · 基础</span>
-          <span class="lv-desc">三位数加减、三位数除以一位数</span>
+          <span class="lv-name">两位数以内 · 混合</span>
+          <span class="lv-desc">先乘除后加减，中间结果也不超 99</span>
         </span>
         <span class="lv-best" data-best="3">—</span>
       </button>
       <button class="level lv-4" data-level="4">
         <span class="lv-badge">4</span>
         <span class="lv-text">
-          <span class="lv-name">三位数 · 混合</span>
-          <span class="lv-desc">带括号、四则混在一起，数字更大</span>
+          <span class="lv-name">三位数 · 基础</span>
+          <span class="lv-desc">三位数加减、三位数除以一位数</span>
         </span>
         <span class="lv-best" data-best="4">—</span>
       </button>
+      <button class="level lv-5" data-level="5">
+        <span class="lv-badge">5</span>
+        <span class="lv-text">
+          <span class="lv-name">三位数 · 混合</span>
+          <span class="lv-desc">带括号、四则混在一起，数字更大</span>
+        </span>
+        <span class="lv-best" data-best="5">—</span>
+      </button>
     </div>
-    <p class="hintline">二年级先玩上面两关，数字最多到 99<br>下面两关才出现三位数</p>
+    <p class="hintline">二年级从第 1 关玩起，前三关数字都不超 100<br>后两关才出现三位数</p>
+
+    <p class="sec-title">挑战</p>
+    <button class="challenge" id="chalBtn">
+      <span class="chal-ico">🎯</span>
+      <span class="chal-text">
+        <span class="chal-title">百题挑战</span>
+        <span class="chal-desc" id="chalDesc">100 关连闯 · 不限时 · 选个难度挑战</span>
+      </span>
+      <span class="chal-go" id="chalGo">开始</span>
+    </button>
+    <div class="chal-pick" id="chalPick">
+      <button data-clevel="1">两个数</button>
+      <button data-clevel="2">两位数·基础</button>
+      <button data-clevel="3">两位数·混合</button>
+      <button data-clevel="4">三位数·基础</button>
+      <button data-clevel="5">三位数·混合</button>
+    </div>
+
+    <button class="btn ghost mini" id="sheetBtn" style="margin-top:2px">📄 生成 A4 打印稿</button>
 
     <p class="now-setting">当前：<span id="meSummary">每轮 10 关 · 音效开</span></p>
   </section>
@@ -473,6 +552,81 @@
   </section>
 </div>
 
+<!-- ===== 弹层：生成打印稿 ===== -->
+<div class="modal" id="sheetModal">
+  <div class="modal-card">
+    <p class="modal-title">生成 A4 打印稿</p>
+    <p class="modal-sub">按下面选的条件出一组题，排成 A4 版式，可下载成图片打印。</p>
+    <div class="sheet-opt">
+      <span class="lbl">难度</span>
+      <div class="sheet-grid" id="sheetLevel">
+        <button class="on" data-slevel="1">两个数</button>
+        <button data-slevel="2">两位数基础</button>
+        <button data-slevel="3">两位数混合</button>
+        <button data-slevel="4">三位数基础</button>
+        <button data-slevel="5">三位数混合</button>
+      </div>
+    </div>
+    <div class="sheet-opt">
+      <span class="lbl">题数</span>
+      <div class="sheet-grid" id="sheetCount">
+        <button data-scount="10">10 题</button>
+        <button class="on" data-scount="20">20 题</button>
+        <button data-scount="50">50 题</button>
+        <button data-scount="100">100 题</button>
+      </div>
+    </div>
+    <div class="sheet-opt">
+      <span class="lbl">排列方向</span>
+      <div class="sheet-grid" id="sheetDir">
+        <button class="on" data-sdir="col">竖排 · 先往下</button>
+        <button data-sdir="row">横排 · 先往右</button>
+      </div>
+    </div>
+    <div class="sheet-opt">
+      <span class="lbl">每页列数</span>
+      <div class="sheet-grid" id="sheetCols">
+        <button class="on" data-scols="0">自动</button>
+        <button data-scols="2">2 列</button>
+        <button data-scols="3">3 列</button>
+        <button data-scols="4">4 列</button>
+      </div>
+    </div>
+    <div class="sheet-opt">
+      <span class="lbl">题目编号</span>
+      <div class="sheet-grid" id="sheetNum">
+        <button class="on" data-snum="1">显示题号</button>
+        <button data-snum="0">不显示</button>
+      </div>
+    </div>
+    <div class="sheet-opt">
+      <span class="lbl">参考答案</span>
+      <div class="sheet-grid" id="sheetKey">
+        <button class="on" data-skey="1">附上答案</button>
+        <button data-skey="0">只要题目</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="sheetCancel">取消</button>
+      <button class="btn primary" id="sheetMake">生成</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 弹层：打印稿预览 ===== -->
+<div class="modal" id="previewModal">
+  <div class="modal-card">
+    <p class="modal-title">打印稿预览</p>
+    <p class="modal-sub">A4 比例，长按图片可保存；也可以点下面的按钮下载。</p>
+    <div id="previewBox"></div>
+    <p class="sheet-tip" id="previewTip"></p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="previewClose">关闭</button>
+      <button class="btn primary" id="previewDl">下载全部</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== 底部导航 ===== -->
 <nav class="tabbar show" id="tabbar">
   <button class="tab active" id="tabPlay"><i>🎮</i><span>闯关</span></button>
@@ -537,13 +691,22 @@ const ri = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
 /* ================= 题库模板 =================
-   1 两位数以内 · 基础：所有数字和结果都 ≤ 99
-   2 两位数以内 · 混合：先乘除后加减，中间结果也 ≤ 99
-   3 三位数 · 基础：出现 100 以上的数
-   4 三位数 · 混合：括号 + 四则混合，数字更大
+   1 两个数 · 入门：只算两个数（+ - × ÷），数字和结果都 ≤ 100
+   2 两位数以内 · 基础：所有数字和结果都 ≤ 99
+   3 两位数以内 · 混合：先乘除后加减，中间结果也 ≤ 99
+   4 三位数 · 基础：出现 100 以上的数
+   5 三位数 · 混合：括号 + 四则混合，数字更大
 */
 const GENS = {
   1: [
+    () => { const a = ri(15, 88); return `${a} + ${ri(5, 100 - a)}`; },
+    () => { const a = ri(20, 100); return `${a} - ${ri(3, a - 2)}`; },
+    () => `${ri(2, 9)} × ${ri(2, 9)}`,
+    () => { const b = ri(2, 9), q = ri(2, Math.min(10, Math.floor(100 / b))); return `${b * q} ÷ ${b}`; },
+    () => { const a = ri(30, 90); return `${a} - ${ri(4, 9)}`; },
+    () => `${ri(2, 9)} × ${ri(2, 9)}`
+  ],
+  2: [
     () => { const a = ri(12, 60); return `${a} + ${ri(3, 99 - a)}`; },
     () => { const a = ri(25, 99); return `${a} - ${ri(2, a - 2)}`; },
     () => `${ri(2, 9)} × ${ri(2, 9)}`,
@@ -555,7 +718,7 @@ const GENS = {
     () => `${ri(50, 99)} - ${ri(5, 20)} - ${ri(3, 20)}`,
     () => { const a = ri(11, 49); return `${a} + ${ri(11, 98 - a)}`; }
   ],
-  2: [
+  3: [
     () => { const b = ri(3, 9), c = ri(3, 9); return `${ri(5, 99 - b * c)} + ${b} × ${c}`; },
     () => { const b = ri(3, 9); return `${ri(b * 6, 99)} - ${b} × ${ri(3, 6)}`; },
     () => { const b = ri(2, 9), q = ri(3, 9); return `${b * q} ÷ ${b} + ${ri(4, 99 - q)}`; },
@@ -568,7 +731,7 @@ const GENS = {
     () => `${ri(2, 5)} × ${ri(2, 5)} + ${ri(2, 5)} × ${ri(2, 5)}`,
     () => { const b = ri(2, 9), q = ri(2, 9); return `${b * q} ÷ ${b} × ${ri(2, 5)} + ${ri(2, 9)}`; }
   ],
-  3: [
+  4: [
     () => `${ri(120, 600)} + ${ri(25, 300)}`,
     () => { const a = ri(200, 900); return `${a} - ${ri(35, a - 40)}`; },
     () => `${ri(150, 500)} + ${ri(100, 400)}`,
@@ -580,7 +743,7 @@ const GENS = {
     () => { const a = ri(300, 700); return `${a} + ${ri(100, 200)} - ${ri(50, 250)}`; },
     () => { const a = ri(600, 990); return `${a} - ${ri(100, 300)} - ${ri(20, 150)}`; }
   ],
-  4: [
+  5: [
     () => { const c = ri(2, 3); return `(${ri(100, 200)} + ${ri(10, 60)}) × ${c}`; },
     () => `${ri(15, 40)} × ${ri(3, 9)} + ${ri(120, 400)}`,
     () => { const c = ri(2, 9), b = ri(10, 60), a = b + c * ri(15, 35); return `(${a} - ${b}) ÷ ${c}`; },
@@ -593,13 +756,14 @@ const GENS = {
 };
 
 /* 校验：整数结果、非负、数字范围，以及是否真的出现了三位数 */
-const LEVEL_NAMES = ['两位数·基础', '两位数·混合', '三位数·基础', '三位数·混合'];
+const LEVEL_NAMES = ['两个数·入门', '两位数·基础', '两位数·混合', '三位数·基础', '三位数·混合'];
 
 function accept(text, level, val) {
   if (!val || val[1] !== 1 || val[0] < 0) return false;
   const nums = text.match(/\d+/g).map(Number);
   const maxNum = Math.max.apply(null, nums);
-  if (level <= 2) return maxNum <= 99 && val[0] <= 99;
+  if (level === 1) return nums.length === 2 && maxNum <= 100 && val[0] <= 100;
+  if (level <= 3) return maxNum <= 99 && val[0] <= 99;
   if (maxNum > 999 || val[0] > 2000) return false;
   return maxNum >= 100 || val[0] >= 100;
 }
@@ -613,12 +777,12 @@ function makeQuestion(level, seen) {
     seen.add(text);
     return { text: text, answer: v[0] };
   }
-  return level <= 2 ? { text: '6 × 7', answer: 42 } : { text: '240 + 35', answer: 275 };
+  return level <= 3 ? { text: '6 × 7', answer: 42 } : { text: '240 + 35', answer: 275 };
 }
 
 /* ================= 状态 ================= */
 const store = {
-  key(level, total) { return 'mixmath.best.' + level + '.' + total; },
+  key(level, total) { return 'mixmath.bestv2.' + level + '.' + total; },
   get(level, total) {
     try { return JSON.parse(localStorage.getItem(this.key(level, total))) || null; } catch (e) { return null; }
   },
@@ -743,10 +907,13 @@ function fmtMMSS(sec) {
 }
 
 /* 计时：限时显示剩余，不限时显示用时 */
+/* 挑战模式不设时限，其他模式用「我的」里的时长设置 */
+function currentLimit() { return state.mode === 'challenge' ? 0 : state.limitMin; }
+
 function tickClock() {
   const el = $('timeVal'), lb = $('timeLabel');
   if (!state.playing) return;
-  if (state.limitMin > 0) {
+  if (currentLimit() > 0) {
     const left = Math.ceil((state.endsAt - Date.now()) / 1000);
     el.textContent = fmtMMSS(left);
     el.classList.toggle('warn', left <= 60);
@@ -759,10 +926,11 @@ function tickClock() {
 function startClock() {
   stopClock();
   const el = $('timeVal'), lb = $('timeLabel');
-  state.endsAt = state.limitMin > 0 ? Date.now() + state.limitMin * 60000 : 0;
-  lb.textContent = state.limitMin > 0 ? '剩余' : '用时';
+  const lim = currentLimit();
+  state.endsAt = lim > 0 ? Date.now() + lim * 60000 : 0;
+  lb.textContent = lim > 0 ? '剩余' : '用时';
   el.classList.remove('warn');
-  if (state.limitMin > 0) el.textContent = fmtMMSS(state.limitMin * 60);
+  if (lim > 0) el.textContent = fmtMMSS(lim * 60);
   else el.textContent = '00:00';
   state.tick = setInterval(tickClock, 500);
 }
@@ -795,7 +963,7 @@ function renderCurrent(prefill) {
   exprText.textContent = state.current.text;
   qIndex.textContent = state.mode === 'review'
     ? '回炉 · 第 ' + (state.idx + 1) + ' 关'
-    : '第 ' + (state.idx + 1) + ' 关 · ' + LEVEL_NAMES[state.level - 1];
+    : (state.mode === 'challenge' ? '百题挑战 · 第 ' + (state.idx + 1) + ' 关' : '第 ' + (state.idx + 1) + ' 关 · ' + LEVEL_NAMES[state.level - 1]);
   backBtn.disabled = state.idx === 0;
   qCard.classList.remove('ok', 'bad', 'shake');
   tip.textContent = '';
@@ -807,6 +975,22 @@ function renderCurrent(prefill) {
 }
 
 /* ================= 游戏流程 ================= */
+function startChallenge(level) {
+  state.challengeLevel = level;
+  state.level = level;
+  state.mode = 'challenge';
+  state.total = 100;
+  state.idx = 0; state.score = 0; state.streak = 0; state.maxStreak = 0;
+  state.correct = 0; state.seen = new Set(); state.qs = []; state.recs = [];
+  state.playing = true; state.startedAt = Date.now();
+  handArmed = false;
+  clearTimeout(handTimer);
+  handBtn.textContent = '结束';
+  show('quiz');
+  startClock();
+  renderCurrent();
+}
+
 function startGame(level) {
   state.level = level;
   state.mode = 'normal';
@@ -931,12 +1115,15 @@ function finish(early, reason) {
   const secs = Math.max(1, Math.round((Date.now() - state.startedAt) / 1000));
   const acc = answered ? Math.round(state.correct / answered * 100) : 0;
   const isReview = state.mode === 'review';
-  const name = isReview ? '回炉挑战' : LEVEL_NAMES[state.level - 1];
+  const isChal = state.mode === 'challenge';
+  const name = isReview ? '回炉挑战'
+    : (isChal ? '百题挑战 · ' + LEVEL_NAMES[state.level - 1] : LEVEL_NAMES[state.level - 1]);
+  const bestKey = isChal ? 'c' + state.level : String(state.level);
 
   if (!isReview && !early) {
-    store.set(state.level, state.total, { score: state.score, correct: state.correct, answered: answered, total: state.total, secs: secs, at: Date.now() });
+    store.set(bestKey, state.total, { score: state.score, correct: state.correct, answered: answered, total: state.total, secs: secs, at: Date.now() });
   }
-  const best = isReview ? null : store.get(state.level, state.total);
+  const best = isReview ? null : store.get(bestKey, state.total);
 
   store.addHistory({
     ts: Date.now(), name: name, mode: state.mode, level: state.level, total: state.total,
@@ -948,6 +1135,10 @@ function finish(early, reason) {
   $('resScore').textContent = state.score;
   if (isReview) {
     $('resSub').textContent = '回炉 ' + state.total + ' 关，夺回 ' + state.correct + ' 关 · 用时 ' + fmtTime(secs);
+  } else if (isChal) {
+    $('resSub').textContent = (early
+      ? '百题挑战中途结束 · 闯过 ' + answered + ' 关'
+      : '百题挑战全部闯完！闯过 ' + state.correct + ' 关') + ' · 用时 ' + fmtTime(secs);
   } else if (timedOut) {
     $('resSub').textContent = '时间到！这轮 ' + state.total + ' 关，闯过 ' + answered + ' 关 · 用时 ' + fmtTime(secs);
   } else {
@@ -1036,11 +1227,283 @@ function refreshBestLabels() {
     const rec = store.get(lv, state.total);
     if (el) el.textContent = rec ? '最佳 ' + rec.score : '';
   });
+  const cb = store.get('c1', 100), cb2 = store.get('c2', 100),
+        cb3 = store.get('c3', 100), cb4 = store.get('c4', 100);
+  const max = Math.max(cb ? cb.score : 0, cb2 ? cb2.score : 0, cb3 ? cb3.score : 0, cb4 ? cb4.score : 0);
+  const d = $('chalDesc');
+  if (d) d.textContent = max ? '100 关连闯 · 不限时 · 最佳 ' + max + ' 分' : '100 关连闯 · 不限时 · 选个难度挑战';
 }
+
+/* ================= A4 打印稿 ================= */
+const SHEET = {
+  w: 1240, h: 1754, margin: 82, cols: 2, rows: 25, rowH: 52, top: 296,
+  perPage: 50, level: 1, count: 20, withKey: true, pages: [],
+  dir: 'col', colsMode: 0, num: true
+};
+
+const SHEET_LEVELS = ['两个数 · 入门', '两位数 · 基础', '两位数 · 混合', '三位数 · 基础', '三位数 · 混合'];
+
+/* 版式：列数自动时，两个数用 4 列（一页 100 题），其余 2 列（一页 50 题） */
+const COLS_CONF = {
+  2: { gap: 44, fs: 28, noFs: 22, lineLen: 96 },
+  3: { gap: 32, fs: 24, noFs: 20, lineLen: 130 },
+  4: { gap: 20, fs: 21, noFs: 18, lineLen: 200 }
+};
+/* 自动列数：按题量给个平衡的版式（题少少列、题多多列） */
+function autoCols() {
+  const n = SHEET.count;
+  if (SHEET.level === 1) return n <= 20 ? 2 : (n <= 50 ? 3 : 4);
+  return 2;
+}
+
+function sheetLayout() {
+  const cols = SHEET.colsMode ? SHEET.colsMode : autoCols();
+  const cf = COLS_CONF[cols] || COLS_CONF[2];
+  const rows = 25;
+  return {
+    cols: cols, rows: rows, perPage: cols * rows,
+    dir: SHEET.dir || 'col', num: SHEET.num !== false,
+    gap: cf.gap, fs: cf.fs, noFs: cf.noFs, lineLen: cf.lineLen
+  };
+}
+
+function newCanvas() {
+  const cv = document.createElement('canvas');
+  cv.width = SHEET.w; cv.height = SHEET.h;
+  return cv;
+}
+
+function sheetBg(ctx) {
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, SHEET.w, SHEET.h);
+  ctx.fillStyle = '#4f46e5';
+  ctx.fillRect(0, 0, SHEET.w, 14);
+}
+
+function sheetHeader(ctx, pageNo, pageTotal, count, first) {
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#111827';
+  ctx.font = '700 46px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(first ? '混合运算闯关 · 闯关练习单' : '混合运算闯关 · 续', SHEET.margin, 96);
+  ctx.font = '400 26px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillStyle = '#6b7280';
+  ctx.fillText(SHEET_LEVELS[SHEET.level - 1] + ' · 共 ' + count + ' 题', SHEET.margin, 142);
+
+  if (first) {
+    ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 1.5;
+    ctx.font = '400 24px "PingFang SC","Microsoft YaHei",sans-serif';
+    const fields = [['姓名', 150], ['日期', 150], ['用时', 130], ['得分', 100]];
+    let x = SHEET.margin;
+    fields.forEach(([label, lineW]) => {
+      ctx.fillStyle = '#4b5563';
+      ctx.fillText(label, x, 198);
+      const lw = ctx.measureText(label).width;
+      ctx.beginPath();
+      ctx.moveTo(x + lw + 10, 206);
+      ctx.lineTo(x + lw + 10 + lineW, 206);
+      ctx.stroke();
+      x = x + lw + 10 + lineW + 34;
+    });
+  }
+
+  // 分页符
+  ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(SHEET.margin, 240); ctx.lineTo(SHEET.w - SHEET.margin, 240); ctx.stroke();
+
+  // 页脚
+  ctx.fillStyle = '#9ca3af';
+  ctx.font = '400 20px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('第 ' + pageNo + ' / ' + pageTotal + ' 页', SHEET.w / 2, SHEET.h - 52);
+  ctx.textAlign = 'left';
+}
+
+function drawQuestions(ctx, items, startIdx) {
+  const L = sheetLayout();
+  const colW = (SHEET.w - SHEET.margin * 2 - L.gap * (L.cols - 1)) / L.cols;
+  /* 竖排 + 选固定列数：一列填到底（题少时只占左半边）
+     其余（横排 / 列数自动）：按题量收拢行数，排得紧凑 */
+  L.rows = (SHEET.colsMode && L.dir === 'col')
+    ? 25
+    : Math.min(25, Math.max(1, Math.ceil(items.length / L.cols)));
+  ctx.textAlign = 'left';
+  items.forEach((q, i) => {
+    const col = L.dir === 'row' ? (i % L.cols) : Math.floor(i / L.rows);
+    const row = L.dir === 'row' ? Math.floor(i / L.cols) : (i % L.rows);
+    if (col >= L.cols || row >= L.rows) return;
+    const x = SHEET.margin + col * (colW + L.gap);
+    const y = SHEET.top + row * SHEET.rowH;
+    const no = startIdx + i + 1;
+
+    let noW = 0;
+    if (L.num) {
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '400 ' + L.noFs + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+      const noStr = no + '.';
+      ctx.fillText(noStr, x, y);
+      noW = ctx.measureText(noStr).width + 9;
+    }
+
+    ctx.fillStyle = '#111827';
+    ctx.font = '600 ' + L.fs + 'px "Courier New",monospace';
+    const expr = q.text + ' =';
+    ctx.fillText(expr, x + noW, y);
+    const exprW = ctx.measureText(expr).width;
+
+    ctx.strokeStyle = '#c7cbd8'; ctx.lineWidth = 1.4;
+    const lineX = x + noW + exprW + 7;
+    const lineEnd = Math.min(x + colW - 3, lineX + L.lineLen);
+    if (lineEnd > lineX + 14) {
+      ctx.beginPath(); ctx.moveTo(lineX, y + 7); ctx.lineTo(lineEnd, y + 7); ctx.stroke();
+    }
+  });
+}
+
+function drawKeyPage(ctx, qs, pageNo, pageTotal) {
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#111827';
+  ctx.font = '700 40px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText('参考答案', SHEET.margin, 96);
+  ctx.font = '400 22px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillStyle = '#6b7280';
+  ctx.fillText(SHEET_LEVELS[SHEET.level - 1] + ' · 共 ' + qs.length + ' 题', SHEET.margin, 136);
+
+  ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(SHEET.margin, 172); ctx.lineTo(SHEET.w - SHEET.margin, 172); ctx.stroke();
+
+  const cols = 5, rows = 20;
+  const colW = (SHEET.w - SHEET.margin * 2) / cols;
+  qs.forEach((q, i) => {
+    const c = Math.floor(i / rows), r = i % rows;
+    if (c >= cols) return;
+    const x = SHEET.margin + c * colW;
+    const y = 240 + r * 68;
+    ctx.fillStyle = '#9ca3af';
+    ctx.font = '400 20px "PingFang SC","Microsoft YaHei",sans-serif';
+    const noStr = (i + 1) + '.';
+    ctx.fillText(noStr, x, y);
+    const nw = ctx.measureText(noStr).width;
+    ctx.fillStyle = '#4f46e5';
+    ctx.font = '700 24px "Courier New",monospace';
+    ctx.fillText(String(q.answer), x + nw + 10, y);
+  });
+
+  ctx.fillStyle = '#9ca3af';
+  ctx.font = '400 20px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('第 ' + pageNo + ' / ' + pageTotal + ' 页', SHEET.w / 2, SHEET.h - 52);
+  ctx.textAlign = 'left';
+}
+
+function buildSheet() {
+  const seen = new Set();
+  const qs = [];
+  for (let i = 0; i < SHEET.count; i++) qs.push(makeQuestion(SHEET.level, seen));
+
+  const L = sheetLayout();
+  const qPages = Math.ceil(SHEET.count / L.perPage);
+  const total = qPages + (SHEET.withKey ? 1 : 0);
+  const pages = [];
+  for (let p = 0; p < qPages; p++) {
+    const cv = newCanvas();
+    const ctx = cv.getContext('2d');
+    sheetBg(ctx);
+    sheetHeader(ctx, p + 1, total, SHEET.count, p === 0);
+    const items = qs.slice(p * L.perPage, (p + 1) * L.perPage);
+    drawQuestions(ctx, items, p * L.perPage);
+    pages.push(cv);
+  }
+  if (SHEET.withKey) {
+    const cv = newCanvas();
+    const ctx = cv.getContext('2d');
+    sheetBg(ctx);
+    drawKeyPage(ctx, qs, total, total);
+    pages.push(cv);
+  }
+  SHEET.pages = pages;
+  return pages;
+}
+
+function canvasFileName(idx) {
+  return '闯关练习单-' + SHEET_LEVELS[SHEET.level - 1].replace(/\s/g, '') + '-' + SHEET.count + '题-' + (idx + 1) + '.png';
+}
+
+function downloadCanvas(cv, name) {
+  try {
+    cv.toBlob(b => {
+      const url = URL.createObjectURL(b);
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }, 'image/png');
+  } catch (e) {}
+}
+
+function showPreview(pages) {
+  const box = $('previewBox');
+  box.innerHTML = '';
+  pages.forEach((cv, i) => {
+    const img = document.createElement('img');
+    img.className = 'sheet-page';
+    img.src = cv.toDataURL('image/png');
+    img.alt = '第 ' + (i + 1) + ' 页';
+    box.appendChild(img);
+  });
+  const L = sheetLayout();
+  const dirTxt = L.dir === 'row' ? '横排' : '竖排';
+  $('previewTip').textContent = pages.length + ' 页 · ' + dirTxt + ' · ' + L.cols + ' 列 · ' + (L.num ? '带题号' : '无题号') + ' · 长按图片可保存';
+  $('previewModal').classList.add('show');
+}
+
+/* 事件绑定 */
+$('sheetBtn').addEventListener('click', () => $('sheetModal').classList.add('show'));
+$('sheetCancel').addEventListener('click', () => $('sheetModal').classList.remove('show'));
+$('previewClose').addEventListener('click', () => $('previewModal').classList.remove('show'));
+
+[['sheetLevel', 'slevel', 'level'], ['sheetCount', 'scount', 'count'],
+ ['sheetDir', 'sdir', 'dir'], ['sheetCols', 'scols', 'colsMode'],
+ ['sheetNum', 'snum', 'num'], ['sheetKey', 'skey', 'withKey']].forEach(([box, attr, prop]) => {
+  $(box).addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const v = btn.dataset[attr];
+    if (prop === 'dir') SHEET.dir = v;
+    else if (prop === 'num' || prop === 'withKey') SHEET[prop] = v === '1';
+    else SHEET[prop] = parseInt(v, 10);
+    Array.from($(box).children).forEach(b => b.classList.toggle('on', b === btn));
+  });
+});
+
+$('sheetMake').addEventListener('click', () => {
+  $('sheetModal').classList.remove('show');
+  const pages = buildSheet();
+  showPreview(pages);
+});
+
+$('previewDl').addEventListener('click', () => {
+  SHEET.pages.forEach((cv, i) => {
+    setTimeout(() => downloadCanvas(cv, canvasFileName(i)), i * 700);
+  });
+});
 
 /* ================= 事件绑定 ================= */
 document.querySelectorAll('.level').forEach(btn => {
   btn.addEventListener('click', () => startGame(parseInt(btn.dataset.level, 10)));
+});
+
+/* 百题挑战：先点卡片展开难度，再选难度开跑 */
+$('chalBtn').addEventListener('click', () => {
+  const pick = $('chalPick');
+  const opened = pick.classList.toggle('show');
+  $('chalGo').textContent = opened ? '选难度' : '开始';
+});
+$('chalPick').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  $('chalPick').classList.remove('show');
+  $('chalGo').textContent = '开始';
+  startChallenge(parseInt(btn.dataset.clevel, 10));
 });
 
 pad.addEventListener('click', e => {
@@ -1087,6 +1550,7 @@ countBox.addEventListener('click', e => {
 
 $('againBtn').addEventListener('click', () => {
   if (state.mode === 'review') startReview();
+  else if (state.mode === 'challenge') startChallenge(state.level);
   else startGame(state.level);
 });
 /* 闯关时长选择 */

@@ -28,7 +28,7 @@ REQUIRED_FIELDS = [
     "id", "no", "type", "icon", "gradient", "name", "short",
     "tags", "desc", "how", "features", "stats", "tech", "entry", "files", "source",
 ]
-VALID_TYPES = {"game", "study", "quiz"}
+VALID_TYPES = {"game", "study", "quiz", "tool"}
 
 
 def main():
@@ -51,7 +51,7 @@ def main():
 
         # 2) 类型合法
         if data.get("type") not in VALID_TYPES:
-            errors.append(f"{dirname}: type={data.get('type')!r} 非法，应为 game/study/quiz")
+            errors.append(f"{dirname}: type={data.get('type')!r} 非法，应为 game/study/quiz/tool")
 
         # 3) 入口文件存在
         entry = data.get("entry", "index.html")

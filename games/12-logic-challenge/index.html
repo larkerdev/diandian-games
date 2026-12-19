@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1024">
+<title>逻辑思维大挑战</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+:root{
+  --ink:#eef2ff;
+  --muted:#9aa6cf;
+  --card:rgba(255,255,255,.055);
+  --line:rgba(255,255,255,.10);
+  --violet:#8b5cf6;
+  --cyan:#22d3ee;
+  --green:#34d399;
+  --red:#fb7185;
+  --gold:#fbbf24;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh;
+  font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+  color:var(--ink);
+  background:#0a0e20;
+  background-image:
+    radial-gradient(900px 600px at 12% -8%, rgba(139,92,246,.42), transparent 62%),
+    radial-gradient(760px 520px at 96% 4%, rgba(34,211,238,.26), transparent 60%),
+    radial-gradient(800px 700px at 50% 112%, rgba(236,72,153,.20), transparent 62%),
+    linear-gradient(180deg,#0b1024 0%,#0a0d1c 100%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+.blobs{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;animation:drift 18s ease-in-out infinite}
+.b1{width:260px;height:260px;left:-90px;top:8%;background:#7c3aed}
+.b2{width:220px;height:220px;right:-70px;top:40%;background:#0891b2;animation-delay:-6s}
+.b3{width:200px;height:200px;left:30%;bottom:-70px;background:#db2777;animation-delay:-12s}
+@keyframes drift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(18px,-26px,0) scale(1.12)}}
+
+.wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:22px 18px 40px;min-height:100vh}
+.screen{display:none;animation:fadeUp .35s ease both}
+.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 首页 ---------- */
+.hero{padding:18px 2px 6px}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.24em;
+  color:#c7d2fe;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.42);
+  padding:6px 12px;border-radius:999px;font-weight:700;
+}
+.badge i{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);display:block}
+h1{
+  margin:16px 0 10px;font-size:clamp(34px,9.4vw,46px);line-height:1.14;font-weight:900;letter-spacing:.01em;
+  background:linear-gradient(120deg,#fff 8%,#c7d2fe 46%,#67e8f9 96%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.sub{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+.diffs{display:grid;gap:12px;margin:26px 0 16px}
+.diff{
+  position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+  padding:16px 16px 16px 18px;border-radius:20px;cursor:pointer;
+  background:var(--card);border:1px solid var(--line);color:var(--ink);
+  transition:transform .18s ease,border-color .2s ease,background .2s ease;
+  overflow:hidden;
+}
+.diff::after{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--violet),var(--cyan));opacity:.9}
+.diff:active{transform:scale(.985)}
+@media(hover:hover){.diff:hover{transform:translateY(-3px);border-color:rgba(139,92,246,.55);background:rgba(139,92,246,.10)}}
+.diff .lv{font-size:26px;font-weight:900;width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border-radius:15px;background:rgba(139,92,246,.16);border:1px solid rgba(139,92,246,.3)}
+.diff h3{margin:0 0 4px;font-size:17px;font-weight:800}
+.diff p{margin:0;font-size:12.5px;color:var(--muted)}
+.diff .best{margin-left:auto;text-align:right;font-size:11px;color:var(--muted);flex:0 0 auto}
+.diff .best b{display:block;font-size:17px;color:var(--gold);font-weight:900}
+/* ---------- 模式切换 & 题型练习 ---------- */
+.modes{display:flex;gap:6px;padding:5px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);margin:24px 0 14px}
+.mode-tab{flex:1;padding:11px 6px;border:none;border-radius:12px;background:transparent;color:var(--muted);font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;transition:background .22s,color .22s}
+.mode-tab.active{color:#0a0d1c;background:linear-gradient(120deg,#a78bfa,#67e8f9);box-shadow:0 8px 20px -12px rgba(139,92,246,.95)}
+.pane{display:none}
+.pane.active{display:block;animation:fadeUp .28s ease both}
+.pane-hint{margin:0 2px 12px;font-size:12.5px;color:var(--muted)}
+.types{display:grid;gap:10px}
+.tcard{padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.thead{display:flex;align-items:center;gap:11px}
+.ticon{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:grid;place-items:center;font-size:15px;font-weight:900;letter-spacing:-1px}
+.tinfo{min-width:0}
+.tinfo h3{margin:0 0 3px;font-size:15px;font-weight:800}
+.tinfo p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.4}
+.tchips{display:flex;gap:7px;margin-top:11px}
+.tchip{flex:1;padding:8px 0 7px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#cbd5e1;font-family:inherit;cursor:pointer;transition:.16s;line-height:1.3}
+.tchip span{display:block;font-size:12.5px;font-weight:800}
+.tchip b{display:block;font-size:9.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.tchip b:empty{display:none}
+.tchip:active{transform:scale(.97)}
+@media(hover:hover){.tchip:hover{border-color:rgba(139,92,246,.6);background:rgba(139,92,246,.15);color:#fff}}
+
+.tips{border-radius:18px;border:1px dashed rgba(255,255,255,.16);padding:14px 16px;background:rgba(255,255,255,.03)}
+.tips h4{margin:0 0 8px;font-size:12.5px;letter-spacing:.08em;color:#c7d2fe;font-weight:700}
+.tips ul{margin:0;padding-left:18px;color:var(--muted);font-size:12.5px;line-height:1.9}
+.link-btn{
+  width:100%;margin-top:12px;padding:11px;border-radius:12px;cursor:pointer;font-family:inherit;
+  font-size:12.5px;font-weight:800;color:#c7d2fe;
+  background:rgba(139,92,246,.14);border:1px dashed rgba(139,92,246,.45);
+}
+.link-btn:active{transform:scale(.99)}
+
+/* ---------- 说明页 ---------- */
+.hhead{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+.hhead h2{margin:0;font-size:23px;font-weight:900;letter-spacing:.01em}
+.hhead p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.hsec{
+  border-radius:20px;padding:16px 16px 17px;margin-bottom:12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.035));
+  border:1px solid var(--line);
+}
+.hsec h3{display:flex;align-items:center;gap:9px;margin:0 0 11px;font-size:15px;font-weight:800}
+.hn{width:22px;height:22px;flex:0 0 22px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:900;color:#0a0d1c;background:linear-gradient(120deg,#a78bfa,#67e8f9)}
+.hgrid{display:grid;gap:8px}
+.hcard{padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.hcard b{display:block;font-size:13.5px;margin-bottom:3px;color:#fff}
+.hcard span{font-size:12px;color:var(--muted);line-height:1.65}
+.hlist{margin:0;padding-left:17px;font-size:13px;line-height:1.9;color:#cbd5e1}
+.hlist b{color:#fff}
+.hstars{margin-top:11px;padding:10px 12px;border-radius:12px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.25);font-size:12px;color:#fde68a;line-height:1.7;text-align:center;letter-spacing:.02em}
+.tips-item{padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid var(--line);margin-bottom:8px}
+.tips-item:last-child{margin-bottom:0}
+.tips-item b{display:block;font-size:13.5px;margin-bottom:5px;color:#e9edff}
+.tips-item span{font-size:12.5px;color:var(--muted);line-height:1.75}
+.tips-item em{font-style:normal;color:#a5f3fc}
+.meta-right{display:flex;align-items:center;gap:10px}
+.icon-btn.mini{width:28px;height:28px;flex:0 0 28px;border-radius:9px;font-size:13px;font-weight:800;color:#c7d2fe}
+
+/* ---------- 游戏页 ---------- */
+.gbar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.icon-btn{
+  width:38px;height:38px;flex:0 0 38px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.06);color:var(--ink);font-size:17px;cursor:pointer;display:grid;place-items:center;
+}
+.icon-btn:active{transform:scale(.94)}
+.prog{flex:1;display:flex;flex-direction:column;gap:6px}
+.prog-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden}
+.prog-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--violet),var(--cyan));transition:width .4s cubic-bezier(.22,1,.36,1)}
+.prog span{font-size:11px;color:var(--muted);letter-spacing:.06em}
+.score-box{display:flex;align-items:baseline;gap:2px;font-weight:900;font-size:19px;color:#fff}
+.score-box small{font-size:10px;color:var(--muted);font-weight:500}
+.meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;min-height:24px}
+.combo{
+  font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;
+  color:#fde68a;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.3);
+  opacity:0;transition:opacity .2s;
+}
+.combo.on{opacity:1}
+.clock{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.08em}
+
+.card{
+  position:relative;border-radius:24px;padding:20px 18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+  border:1px solid var(--line);box-shadow:0 18px 50px -22px rgba(0,0,0,.9);
+  animation:cardIn .4s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.tag{
+  display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;padding:5px 11px;border-radius:999px;
+  color:#a5f3fc;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.3);margin-bottom:12px;
+}
+.qtext{margin:0 0 16px;font-size:17.5px;line-height:1.6;font-weight:700;letter-spacing:.01em}
+
+/* 题面组件 */
+.chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;padding:6px 0 2px}
+.chip{
+  min-width:45px;padding:11px 7px;text-align:center;border-radius:13px;font-weight:900;font-size:18px;
+  background:rgba(255,255,255,.07);border:1px solid var(--line);font-variant-numeric:tabular-nums;
+}
+.chip.q{color:#c4b5fd;border-color:rgba(139,92,246,.5);background:rgba(139,92,246,.16);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(139,92,246,.42)}50%{box-shadow:0 0 0 9px rgba(139,92,246,0)}}
+
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:280px;margin:0 auto}
+.cell{
+  aspect-ratio:1/1;display:grid;place-items:center;border-radius:14px;
+  background:rgba(255,255,255,.055);border:1px solid var(--line);
+}
+.cell.empty{border:1.5px dashed rgba(139,92,246,.6);background:rgba(139,92,246,.1);color:#c4b5fd;font-size:24px;font-weight:900}
+
+.stmts{display:grid;gap:9px}
+.stmt{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.who{flex:0 0 auto;font-size:12px;font-weight:800;color:#c7d2fe;background:rgba(139,92,246,.18);border-radius:9px;padding:4px 8px}
+.say{font-size:14.5px;line-height:1.5}
+
+.clues{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.clues li{
+  position:relative;padding:11px 12px 11px 34px;border-radius:14px;font-size:14.5px;line-height:1.55;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);
+}
+.clues li::before{
+  content:'';position:absolute;left:13px;top:16px;width:9px;height:9px;border-radius:50%;
+  background:linear-gradient(135deg,var(--violet),var(--cyan));box-shadow:0 0 8px rgba(139,92,246,.7);
+}
+
+.codeclues{display:grid;gap:9px}
+.cclue{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);flex-wrap:wrap}
+.digits{display:flex;gap:6px}
+.digits b{
+  width:30px;height:34px;display:grid;place-items:center;border-radius:9px;font-size:17px;font-weight:900;
+  background:rgba(34,211,238,.13);border:1px solid rgba(34,211,238,.28);color:#a5f3fc;font-variant-numeric:tabular-nums;
+}
+.cclue .info{font-size:12px;color:var(--muted);line-height:1.5}
+.cclue .info em{font-style:normal;color:#fff;font-weight:900;font-size:14px;padding:0 2px}
+
+/* 选项 */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.opts.one{grid-template-columns:1fr}
+.opt{
+  position:relative;display:flex;align-items:center;gap:10px;justify-content:flex-start;
+  padding:15px 14px;border-radius:16px;cursor:pointer;font-family:inherit;
+  background:rgba(255,255,255,.06);border:1.5px solid var(--line);color:var(--ink);
+  font-size:16px;font-weight:700;text-align:left;transition:transform .14s ease,border-color .16s,background .16s;
+  min-height:58px;
+}
+@media(hover:hover){.opt:not(:disabled):hover{transform:translateY(-2px);border-color:rgba(139,92,246,.55);background:rgba(139,92,246,.12)}}
+.opt:active:not(:disabled){transform:scale(.98)}
+.opt:disabled{cursor:default;opacity:.92}
+.opt-key{
+  flex:0 0 26px;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;
+  font-size:12px;font-weight:900;color:#c7d2fe;background:rgba(139,92,246,.2);border:1px solid rgba(139,92,246,.32);
+}
+.opt-txt{flex:1}
+.opt-shape{justify-content:center;padding:12px}
+.opt.right{background:rgba(52,211,153,.18);border-color:var(--green);box-shadow:0 0 0 3px rgba(52,211,153,.12)}
+.opt.right .opt-key{background:var(--green);color:#06281c;border-color:var(--green)}
+.opt.wrong{background:rgba(251,113,133,.16);border-color:var(--red);animation:shake .4s}
+.opt.wrong .opt-key{background:var(--red);color:#2a0710;border-color:var(--red)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}
+
+.feedback{margin-top:14px;border-radius:20px;overflow:hidden;display:none}
+.feedback.show{display:block;animation:fadeUp .3s ease both}
+.fb-head{display:flex;align-items:center;gap:8px;padding:12px 15px;font-size:14px;font-weight:900}
+.feedback.ok .fb-head{background:rgba(52,211,153,.16);color:#6ee7b7;border-bottom:1px solid rgba(52,211,153,.22)}
+.feedback.no .fb-head{background:rgba(251,113,133,.14);color:#fda4af;border-bottom:1px solid rgba(251,113,133,.22)}
+.fb-body{padding:13px 15px 15px;background:rgba(255,255,255,.045);font-size:13.5px;line-height:1.75;color:#cbd5e1}
+.fb-body b{color:#fff}
+
+.primary{
+  width:100%;margin-top:14px;padding:16px;border:none;border-radius:18px;cursor:pointer;
+  font-family:inherit;font-size:16px;font-weight:900;letter-spacing:.02em;color:#0a0d1c;
+  background:linear-gradient(120deg,#a78bfa,#67e8f9);
+  box-shadow:0 14px 30px -14px rgba(139,92,246,.9);
+  transition:transform .15s ease,box-shadow .2s;
+}
+.primary:active{transform:scale(.985)}
+.hidden{display:none !important}
+
+/* 飘分 */
+.float-score{
+  position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:50;pointer-events:none;
+  font-size:30px;font-weight:900;color:#6ee7b7;text-shadow:0 4px 20px rgba(52,211,153,.6);
+  animation:floatUp 1s ease forwards;
+}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}25%{opacity:1;transform:translate(-50%,-6px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-64px) scale(1)}}
+
+/* ---------- 结算页 ---------- */
+.result-card{
+  border-radius:26px;padding:26px 20px 22px;text-align:center;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035));
+  border:1px solid var(--line);box-shadow:0 22px 60px -26px rgba(0,0,0,.95);
+  animation:cardIn .45s cubic-bezier(.22,1,.36,1) both;
+}
+.stars{display:flex;justify-content:center;gap:10px;margin:4px 0 14px}
+.star{font-size:38px;line-height:1;color:#fbbf24;filter:grayscale(1);opacity:.3;transform:scale(.8);text-shadow:none}
+.star.on{filter:none;opacity:1;animation:starPop .5s cubic-bezier(.22,1.4,.36,1) both;text-shadow:0 0 18px rgba(251,191,36,.55)}
+@keyframes starPop{0%{transform:scale(.2) rotate(-25deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.result-card h2{margin:0 0 4px;font-size:24px;font-weight:900}
+.result-card .verdict{margin:0 0 18px;font-size:13.5px;color:var(--muted)}
+.big-score{font-size:52px;font-weight:900;line-height:1;background:linear-gradient(120deg,#fff,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.big-score small{font-size:13px;color:var(--muted);-webkit-text-fill-color:var(--muted);font-weight:500;margin-left:4px}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 4px}
+.stat{padding:11px 6px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.stat b{display:block;font-size:17px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;color:var(--muted)}
+.review{margin-top:22px;text-align:left}
+.review h3{margin:0 0 10px;font-size:13px;letter-spacing:.08em;color:#c7d2fe;font-weight:800}
+.review-item{padding:13px 14px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid var(--line);margin-bottom:9px}
+.ri-top{display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:11px;color:var(--muted)}
+.ri-tag{font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;color:#fda4af;background:rgba(251,113,133,.14);border:1px solid rgba(251,113,133,.25)}
+.ri-q{font-size:13.5px;line-height:1.6;font-weight:600;margin-bottom:6px}
+.ri-a{font-size:12.5px;line-height:1.65;color:var(--muted)}
+.ri-a em{font-style:normal;color:#6ee7b7;font-weight:800}
+.actions{display:grid;gap:10px;margin-top:18px}
+.ghost{
+  width:100%;padding:14px;border-radius:16px;cursor:pointer;font-family:inherit;font-size:14.5px;font-weight:800;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);color:#cbd5e1;
+}
+.ghost:active{transform:scale(.985)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.15}}
+</style>
+</head>
+<body>
+<div class="blobs"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+<div class="wrap">
+  <!-- ===== 首页 ===== -->
+  <section id="screen-home" class="screen active">
+    <div class="hero">
+      <span class="badge"><i></i>LOGIC LAB · 逻辑实验室</span>
+      <h1>逻辑思维<br>大挑战</h1>
+      <p class="sub">数列 · 图形 · 真假话 · 排位 · 配对 · 密码<br>6 种题型，每局 10 关，越玩越会想</p>
+    </div>
+
+    <div class="modes" role="tablist">
+      <button class="mode-tab active" data-mode="diff" role="tab">按难度闯关</button>
+      <button class="mode-tab" data-mode="type" role="tab">按题型练习</button>
+    </div>
+
+    <div class="pane active" id="pane-diff">
+      <div class="diffs">
+        <button class="diff" data-diff="1">
+          <span class="lv">Ⅰ</span>
+          <span>
+            <h3>启蒙模式</h3>
+            <p>小学 1–3 年级 · 找规律、看图形</p>
+          </span>
+          <span class="best">最好成绩<b data-best="1">—</b></span>
+        </button>
+        <button class="diff" data-diff="2">
+          <span class="lv">Ⅱ</span>
+          <span>
+            <h3>进阶模式</h3>
+            <p>小学 4–6 年级 · 推理与排除</p>
+          </span>
+          <span class="best">最好成绩<b data-best="2">—</b></span>
+        </button>
+        <button class="diff" data-diff="3">
+          <span class="lv">Ⅲ</span>
+          <span>
+            <h3>挑战模式</h3>
+            <p>初中 · 真假话、密码破解</p>
+          </span>
+          <span class="best">最好成绩<b data-best="3">—</b></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-type">
+      <p class="pane-hint">选一种题型，单练 10 道，专门补短板</p>
+      <div class="types" id="typeList"></div>
+    </div>
+
+    <div class="tips">
+      <h4>怎么玩</h4>
+      <ul>
+        <li>每局 10 道题，答对得分，连续答对有连击加成</li>
+        <li>没有倒计时，可以放心慢慢想</li>
+        <li>答错会立刻看到解析，想明白比答得快更重要</li>
+      </ul>
+      <button id="openHelp" class="link-btn" type="button">查看完整游戏说明 →</button>
+    </div>
+  </section>
+
+  <!-- ===== 游戏页 ===== -->
+  <section id="screen-game" class="screen">
+    <div class="gbar">
+      <button id="quit" class="icon-btn" aria-label="返回">←</button>
+      <div class="prog">
+        <div class="prog-bar"><i id="progFill"></i></div>
+        <span id="progText">第 1 / 10 题</span>
+      </div>
+      <div class="score-box"><span id="scoreVal">0</span><small>分</small></div>
+    </div>
+    <div class="meta">
+      <span id="combo" class="combo">连击 ×0</span>
+      <span class="meta-right">
+        <span id="clock" class="clock">00:00</span>
+        <button id="helpBtn" class="icon-btn mini" type="button" aria-label="游戏说明">?</button>
+      </span>
+    </div>
+
+    <div class="card" id="qcard">
+      <span class="tag" id="qtag">数列规律</span>
+      <h2 class="qtext" id="qtext"></h2>
+      <div class="qbody" id="qbody"></div>
+    </div>
+
+    <div class="opts" id="opts"></div>
+    <div class="feedback" id="feedback"></div>
+    <button id="next" class="primary hidden">下一题 →</button>
+  </section>
+
+  <!-- ===== 结算页 ===== -->
+  <section id="screen-result" class="screen">
+    <div class="result-card">
+      <div class="stars" id="stars"></div>
+      <h2 id="verdictTitle">本局结束</h2>
+      <p class="verdict" id="verdictSub"></p>
+      <div class="big-score"><span id="finalScore">0</span><small>分</small></div>
+      <div class="stat-row">
+        <div class="stat"><b id="statCorrect">0/10</b><span>答对题数</span></div>
+        <div class="stat"><b id="statCombo">0</b><span>最高连击</span></div>
+        <div class="stat"><b id="statBest">—</b><span>历史最好</span></div>
+      </div>
+    </div>
+
+    <div class="review" id="review"></div>
+
+    <div class="actions">
+      <button id="again" class="primary">再来一局</button>
+      <button id="home" class="ghost">换个难度</button>
+      <button id="helpFromResult" class="ghost" type="button">游戏说明</button>
+    </div>
+  </section>
+
+  <!-- ===== 说明页 ===== -->
+  <section id="screen-help" class="screen">
+    <div class="hhead">
+      <button id="helpBack" class="icon-btn" type="button" aria-label="返回">←</button>
+      <div>
+        <h2>游戏说明</h2>
+        <p>两分钟看懂怎么玩</p>
+      </div>
+    </div>
+
+    <div class="hsec">
+      <h3><span class="hn">1</span>先选一个入口</h3>
+      <div class="hgrid">
+        <div class="hcard">
+          <b>按难度闯关</b>
+          <span>6 种题型混在一起出现，每局 10 题，越往后越难。不知道练什么就从这里开始。</span>
+        </div>
+        <div class="hcard">
+          <b>按题型练习</b>
+          <span>只练一种题型，可选易 / 中 / 难。哪种总出错，就专门练哪种。</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hsec">
+      <h3><span class="hn">2</span>答题规则</h3>
+      <ul class="hlist">
+        <li>每题给 3–4 个选项，点一下就提交，提交后不能改</li>
+        <li>没有倒计时，想多久都可以</li>
+        <li>答错不扣分，正确答案会亮起来，并给出推理过程</li>
+        <li>每局 10 题，做完看成绩，成绩会存在本机</li>
+      </ul>
+    </div>
+
+    <div class="hsec">
+      <h3><span class="hn">3</span>计分与星级</h3>
+      <ul class="hlist">
+        <li>答对一题 <b>100 分</b></li>
+        <li>连续答对每多一题多 <b>20 分</b>，单题最高 <b>200 分</b></li>
+        <li>答错连击清零，重新从 100 分开始累加</li>
+      </ul>
+      <div class="hstars">★★★ 答对 9–10 题　★★ 答对 7–8 题　★ 答对 5–6 题</div>
+    </div>
+
+    <div class="hsec">
+      <h3><span class="hn">4</span>六种题型怎么玩</h3>
+
+      <div class="tips-item">
+        <b>数列规律</b>
+        <span>先看相邻两项差多少；如果差值本身有规律，就把差值当成新数列。<br>
+        <em>例：2、5、11、23、47 → 每项 ×2+1，答案是 95。</em></span>
+      </div>
+
+      <div class="tips-item">
+        <b>图形九宫格</b>
+        <span>每一行、每一列的图形（圆、三角、方）都各出现一次，颜色也各出现一次。<br>
+        <em>缺的那格，就是这一行和这一列都没出现过的图形和颜色。</em></span>
+      </div>
+
+      <div class="tips-item">
+        <b>配对推理</b>
+        <span>三个人各对应一样东西。像填表一样，把「是 / 不是」的线索一条条排除。<br>
+        <em>例：小明是苹果、小红不是香蕉 → 小红只能是橘子。</em></span>
+      </div>
+
+      <div class="tips-item">
+        <b>真假话</b>
+        <span>假设是某个人干的，把每句话都判断一遍真假，看是否符合题目给的「只有一句真话 / 只有一句假话」。<br>
+        <em>符合的那个人就是答案。</em></span>
+      </div>
+
+      <div class="tips-item">
+        <b>排位推理</b>
+        <span>先在纸上画四个位置，把「谁在第几个」「谁在谁左边」先填上，再用「相邻」「隔一个人」「不在最左」缩小范围。<br>
+        <em>正确排列只有一种。</em></span>
+      </div>
+
+      <div class="tips-item">
+        <b>密码破解</b>
+        <span>密码是三个互不相同的数字。<br>
+        「位置正确」= 数字和位置都对；「数字对但位置错」= 数字在密码里，但站错了位置。<br>
+        <em>把每条提示都当成筛子，一层层排除，最后只剩一个数。</em></span>
+      </div>
+    </div>
+
+    <div class="hsec">
+      <h3><span class="hn">5</span>三个小提示</h3>
+      <div class="tips-item">
+        <b>看清题目问的是什么</b>
+        <span>问「谁」还是问「第几个」「是什么」，答错方向最可惜。</span>
+      </div>
+      <div class="tips-item">
+        <b>卡住就把选项代回去</b>
+        <span>把每个选项当成条件套进题里，哪个能全部满足就选哪个，比干想更快。</span>
+      </div>
+      <div class="tips-item">
+        <b>答错后一定看解析</b>
+        <span>看解析学到的，比连对十题还多。错题还会出现在结算页，方便回头再看。</span>
+      </div>
+    </div>
+
+    <button id="helpStart" class="primary" type="button">返回首页，选个模式开始</button>
+  </section>
+</div>
+
+<script>
+/* ================= 逻辑思维训练 · 题库核心（纯逻辑，无 DOM） ================= */
+const NAMES = ['小明', '小红', '小刚', '小丽', '小华', '小杰', '小宇', '小雪'];
+const SHAPES = [
+  { k: 'circle', n: '圆形' },
+  { k: 'triangle', n: '三角形' },
+  { k: 'square', n: '正方形' }
+];
+const COLORS = [
+  { n: '红色', v: '#f2555a' },
+  { n: '蓝色', v: '#3b82f6' },
+  { n: '黄色', v: '#f5b83d' }
+];
+
+const rand = n => Math.floor(Math.random() * n);
+const pickOne = arr => arr[rand(arr.length)];
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = rand(i + 1);
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function permutations(arr) {
+  if (arr.length <= 1) return [arr.slice()];
+  const out = [];
+  arr.forEach((v, i) => {
+    const rest = arr.slice(0, i).concat(arr.slice(i + 1));
+    permutations(rest).forEach(p => out.push([v].concat(p)));
+  });
+  return out;
+}
+function uniqInt(arr) { return arr.filter((v, i) => Number.isInteger(v) && v >= 0 && arr.indexOf(v) === i); }
+
+/* ---------------- 1. 数列规律 ---------------- */
+function numOptions(answer) {
+  const base = [1, -1, 2, -2, 3, -3, 4, -4, 5, -5];
+  const extra = Math.max(2, Math.round(Math.abs(answer) * 0.2));
+  base.push(extra, -extra, extra + 1, -(extra + 1));
+  let pool = uniqInt(base.map(v => answer + v).filter(v => v !== answer));
+  pool = shuffle(pool);
+  if (pool.length < 3) {
+    pool = [answer + 1, answer + 2, answer + 3, answer + 7].filter(v => v !== answer);
+  }
+  return pool.slice(0, 3);
+}
+
+function makeSeq(d) {
+  const kinds = d <= 1 ? ['arith', 'geo', 'addInc']
+    : d === 2 ? ['arith', 'geo', 'addInc', 'alt', 'square']
+      : ['addInc', 'alt', 'square', 'fib', 'mulAdd'];
+  const kind = pickOne(kinds);
+  let arr = [], explain = '';
+
+  if (kind === 'arith') {
+    const a = 1 + rand(9), s = d <= 1 ? 1 + rand(6) : 2 + rand(9);
+    for (let i = 0; i < 6; i++) arr.push(a + i * s);
+    explain = `相邻两项都相差 ${s}（等差数列），所以下一项 = ${arr[4]} + ${s} = ${arr[5]}。`;
+  } else if (kind === 'geo') {
+    const a = 1 + rand(3), r = d <= 1 ? 2 : 2 + rand(2);
+    let v = a;
+    for (let i = 0; i < 6; i++) { arr.push(v); v *= r; }
+    explain = `后一项总是前一项的 ${r} 倍（等比数列），所以下一项 = ${arr[4]} × ${r} = ${arr[5]}。`;
+  } else if (kind === 'addInc') {
+    const a = 1 + rand(6), s = 1 + rand(4), k = 1 + rand(3);
+    let v = a, add = s;
+    for (let i = 0; i < 6; i++) { arr.push(v); v += add; add += k; }
+    explain = `看相邻两项的差：${s}、${s + k}、${s + 2 * k}……差每次增加 ${k}。所以最后一步要加 ${arr[5] - arr[4]}，${arr[4]} + ${arr[5] - arr[4]} = ${arr[5]}。`;
+  } else if (kind === 'alt') {
+    const a1 = 1 + rand(8), s1 = 2 + rand(5), a2 = 2 + rand(9), s2 = 2 + rand(5);
+    for (let i = 0; i < 3; i++) { arr.push(a1 + i * s1); arr.push(a2 + i * s2); }
+    explain = `这是两个数列交替排列：第 1、3、5 项是 ${a1}、${a1 + s1}、${a1 + 2 * s1}（每次 +${s1}），第 2、4 项是 ${a2}、${a2 + s2}（每次 +${s2}）。第 6 项接着偶数位数列，是 ${arr[5]}。`;
+  } else if (kind === 'square') {
+    const c = rand(3), off = rand(3);
+    for (let i = 1; i <= 6; i++) arr.push((i + c) * (i + c) + off);
+    explain = `这些数分别是 ${1 + c}²、${2 + c}²、${3 + c}²……${off ? `再加 ${off}` : ''}。${5 + c}²${off ? ` + ${off}` : ''} = ${arr[4]}，下一项就是 ${6 + c}²${off ? ` + ${off}` : ''} = ${arr[5]}。`;
+  } else if (kind === 'fib') {
+    const a = 1 + rand(3), b = a + 1 + rand(3);
+    arr = [a, b];
+    while (arr.length < 6) arr.push(arr[arr.length - 1] + arr[arr.length - 2]);
+    explain = `从第三项起，每一项都等于前两项之和：${arr[3]} + ${arr[4]} = ${arr[5]}。`;
+  } else {
+    const a = 1 + rand(3), m = 2 + rand(2), k = 1 + rand(3);
+    arr = [a];
+    while (arr.length < 6) arr.push(arr[arr.length - 1] * m + k);
+    explain = `规律是「前一项 × ${m} + ${k}」：${arr[4]} × ${m} + ${k} = ${arr[5]}。`;
+  }
+
+  const answer = arr[5];
+  const opts = shuffle([answer].concat(numOptions(answer))).map(String);
+  return {
+    kind: 'seq', tag: '数列规律',
+    prompt: '观察下面的数列，问号处应该填什么数？',
+    payload: { terms: arr.slice(0, 5).map(String) },
+    options: opts,
+    answer: opts.indexOf(String(answer)),
+    explain
+  };
+}
+
+/* ---------------- 2. 图形九宫格 ---------------- */
+function makeGrid(d) {
+  const rp = shuffle([0, 1, 2]);
+  const cp = shuffle([0, 1, 2]);
+  const a = 1 + rand(2), b = 1 + rand(2);
+  const cell = (r, c) => ({
+    shape: SHAPES[(rp[r] + cp[c]) % 3].k,
+    color: COLORS[(a * r + b * c) % 3].v
+  });
+
+  const mr = rand(3), mc = rand(3);
+  const cells = [];
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      cells.push((r === mr && c === mc) ? null : cell(r, c));
+    }
+  }
+  const right = cell(mr, mc);
+  const rightShape = SHAPES.find(s => s.k === right.shape).n;
+  const rightColor = COLORS.find(x => x.v === right.color).n;
+
+  const dShapes = SHAPES.filter(s => s.k !== right.shape).map(s => s.k);
+  const dColors = COLORS.filter(x => x.v !== right.color).map(x => x.v);
+  const distractors = [
+    { shape: right.shape, color: pickOne(dColors) },
+    { shape: pickOne(dShapes), color: right.color },
+    { shape: pickOne(dShapes), color: pickOne(dColors) }
+  ];
+  // 去重
+  const key = o => o.shape + '|' + o.color;
+  const seen = { [key(right)]: 1 };
+  const ds = [];
+  for (const o of distractors) {
+    if (!seen[key(o)]) { seen[key(o)] = 1; ds.push(o); }
+  }
+  let guard = 0;
+  while (ds.length < 3 && guard++ < 50) {
+    const o = { shape: pickOne(SHAPES).k, color: pickOne(COLORS).v };
+    if (!seen[key(o)]) { seen[key(o)] = 1; ds.push(o); }
+  }
+  const opts = shuffle([right].concat(ds));
+  opts.forEach(o => {
+    o.label = COLORS.find(c => c.v === o.color).n + SHAPES.find(s => s.k === o.shape).n;
+  });
+
+  return {
+    kind: 'grid', tag: '图形规律',
+    prompt: '每一行、每一列的图形和颜色都按规律排列，问号处应该是哪个？',
+    payload: { cells },
+    options: opts,
+    answer: opts.indexOf(right),
+    explain: `每一行、每一列里，${SHAPES.map(s => s.n).join('、')}都各出现一次，${COLORS.map(c => c.n).join('、')}也各出现一次。所以缺的这一格是「${rightColor}${rightShape}」。`
+  };
+}
+
+/* ---------------- 3. 真假话 ---------------- */
+function makeTruth(d) {
+  const n = d >= 3 ? 4 : 3;
+  const mode = d >= 3 && rand(2) === 0 ? 'oneFalse' : 'oneTrue';
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const people = shuffle(NAMES).slice(0, n);
+    const stmts = people.map(sp => {
+      const t = rand(3);
+      if (t === 0) {
+        const x = pickOne(people.filter(p => p !== sp));
+        return { sp, text: `是${x}干的`, test: c => c === x };
+      }
+      if (t === 1) return { sp, text: '不是我干的', test: c => c !== sp };
+      const x = pickOne(people.filter(p => p !== sp));
+      return { sp, text: `是${x}干的`, test: c => c === x };
+    });
+    const sols = people.filter(c => {
+      const t = stmts.filter(s => s.test(c)).length;
+      return mode === 'oneTrue' ? t === 1 : t === n - 1;
+    });
+    if (sols.length !== 1) continue;
+
+    const ans = sols[0];
+    const opts = shuffle(people);
+    const lines = stmts.map(s => `${s.sp}说：“${s.text}”——${s.test(ans) ? '✔ 真话' : '✘ 假话'}`).join('；');
+    return {
+      kind: 'truth', tag: '真假话',
+      prompt: `桌上有一个摔碎的花瓶。${n} 个同学各说了一句话，已知其中只有${mode === 'oneTrue' ? '一句是真话' : n - 1 + '句是假话'}。请问是谁干的？`,
+      payload: { statements: stmts.map(s => ({ name: s.sp, text: s.text })) },
+      options: opts,
+      answer: opts.indexOf(ans),
+      explain: `把每个同学依次当作“闯祸的人”代进去检验：${lines}。只有 ${ans} 能符合“${mode === 'oneTrue' ? '只有一句真话' : '只有一句假话'}”的条件。`
+    };
+  }
+  return null;
+}
+
+/* ---------------- 4. 位置推理 ---------------- */
+function makeOrder(d) {
+  const n = 4;
+  const people = shuffle(NAMES).slice(0, n);
+  const perms = permutations([0, 1, 2, 3]);
+  const pool = [];
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      pool.push({ text: `${people[i]}站在${people[j]}的左边`, f: p => p.indexOf(i) < p.indexOf(j) });
+      pool.push({ text: `${people[j]}站在${people[i]}的右边`, f: p => p.indexOf(j) > p.indexOf(i) });
+      pool.push({ text: `${people[i]}和${people[j]}挨在一起`, f: p => Math.abs(p.indexOf(i) - p.indexOf(j)) === 1 });
+      pool.push({ text: `${people[i]}和${people[j]}之间正好隔着一个人`, f: p => Math.abs(p.indexOf(i) - p.indexOf(j)) === 2 });
+    }
+  }
+  for (let i = 0; i < n; i++) {
+    pool.push({ text: `${people[i]}不站在最左边`, f: p => p.indexOf(i) !== 0 });
+    pool.push({ text: `${people[i]}不站在最右边`, f: p => p.indexOf(i) !== n - 1 });
+    pool.push({ text: `${people[i]}站在从左数第 2 个`, f: p => p.indexOf(i) === 1, direct: { i: i, pos: 1 } });
+    pool.push({ text: `${people[i]}站在从左数第 3 个`, f: p => p.indexOf(i) === 2, direct: { i: i, pos: 2 } });
+  }
+
+  let cands = perms.slice();
+  const chosen = [];
+  const bag = shuffle(pool);
+  let guard = 0;
+  while (cands.length > 1 && chosen.length < 4 && guard++ < 60) {
+    let best = null, bestLen = Infinity;
+    for (const cl of bag) {
+      if (chosen.indexOf(cl) >= 0) continue;
+      const len = cands.filter(cl.f).length;
+      if (len > 0 && len < bestLen) { bestLen = len; best = cl; }
+    }
+    if (!best) break;
+    chosen.push(best);
+    cands = cands.filter(best.f);
+  }
+  if (cands.length !== 1 || chosen.length < 2) return null;
+
+  const truth = cands[0];
+  const fixedPos = {}, fixedPerson = {};
+  chosen.forEach(c => { if (c.direct) { fixedPos[c.direct.pos] = c.direct.i; fixedPerson[c.direct.i] = c.direct.pos; } });
+  const askType = rand(2);
+  let askPos = -1, askWho = -1;
+  if (askType === 0) {
+    const free = [0, 1, 2, 3].filter(p => fixedPos[p] === undefined);
+    if (!free.length) return null;
+    askPos = pickOne(free);
+  } else {
+    const free = [0, 1, 2, 3].filter(i => fixedPerson[i] === undefined);
+    if (!free.length) return null;
+    askWho = pickOne(free);
+  }
+  let prompt, answer, opts;
+  if (askType === 0) {
+    prompt = `四个人排队，从左数第 ${askPos + 1} 个是谁？`;
+    answer = people[truth[askPos]];
+    opts = shuffle(people.slice());
+  } else {
+    const pos = truth.indexOf(askWho);
+    prompt = `${people[askWho]}排在第几个（从左边数）？`;
+    answer = `第 ${pos + 1} 个`;
+    opts = shuffle(['第 1 个', '第 2 个', '第 3 个', '第 4 个']);
+  }
+  return {
+    kind: 'order', tag: '位置推理',
+    prompt,
+    payload: { clues: chosen.map(c => c.text) },
+    options: opts,
+    answer: opts.indexOf(answer),
+    explain: `根据线索可以排出唯一的顺序：从左到右依次是 ${truth.map(i => people[i]).join('、')}。`
+  };
+}
+
+/* ---------------- 5. 配对推理 ---------------- */
+function makeMatch(d) {
+  const people = shuffle(NAMES).slice(0, 3);
+  const cat = pickOne([
+    { n: '水果', items: ['苹果', '香蕉', '橘子'] },
+    { n: '宠物', items: ['小猫', '小狗', '小兔'] },
+    { n: '颜色', items: ['红色', '蓝色', '绿色'] },
+    { n: '运动', items: ['足球', '篮球', '跳绳'] }
+  ]);
+  const perms = permutations([0, 1, 2]);
+  const truth = pickOne(perms);
+  const pool = [];
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) {
+      pool.push({ text: `${people[i]}的${cat.n}是${cat.items[j]}`, f: p => p[i] === j, pos: { i: i } });
+      pool.push({ text: `${people[i]}的${cat.n}不是${cat.items[j]}`, f: p => p[i] !== j });
+    }
+  }
+  let cands = perms.slice();
+  const chosen = [];
+  const bag = shuffle(pool);
+  let guard = 0;
+  while (cands.length > 1 && chosen.length < 3 && guard++ < 40) {
+    let best = null, bestLen = Infinity;
+    for (const cl of bag) {
+      if (chosen.indexOf(cl) >= 0) continue;
+      if (!cl.f(truth)) continue;              // 线索必须对真实搭配成立
+      const len = cands.filter(cl.f).length;
+      if (len > 0 && len < bestLen) { bestLen = len; best = cl; }
+    }
+    if (!best) break;
+    chosen.push(best);
+    cands = cands.filter(best.f);
+  }
+  if (cands.length !== 1) return null;
+
+  const given = {};
+  chosen.forEach(c => { if (c.pos) given[c.pos.i] = true; });
+  const freeAsk = [0, 1, 2].filter(i => !given[i]);
+  if (!freeAsk.length) return null;
+  const askPerson = pickOne(freeAsk);
+  let prompt, answer, opts;
+  if (rand(2) === 0) {
+    prompt = `根据线索，${people[askPerson]}的${cat.n}是什么？`;
+    answer = cat.items[truth[askPerson]];
+    opts = shuffle(cat.items.slice());
+  } else {
+    const it = truth[askPerson];
+    prompt = `根据线索，谁的${cat.n}是${cat.items[it]}？`;
+    answer = people[askPerson];
+    opts = shuffle(people.slice());
+  }
+  const map = people.map((p, i) => `${p}→${cat.items[truth[i]]}`).join('，');
+  return {
+    kind: 'match', tag: '配对推理',
+    prompt,
+    payload: { clues: chosen.map(c => c.text) },
+    options: opts,
+    answer: opts.indexOf(answer),
+    explain: `同时满足 ${chosen.length} 条线索的搭配只有一种：${map}。`
+  };
+}
+
+/* ---------------- 6. 密码破解 ---------------- */
+function evalGuess(secret, g) {
+  let exact = 0, common = 0;
+  for (let i = 0; i < 3; i++) {
+    if (g[i] === secret[i]) exact++;
+    if (secret.indexOf(g[i]) >= 0) common++;
+  }
+  return { exact, mis: common - exact };
+}
+
+function makeCode() {
+  const all = [];
+  for (let a = 0; a < 10; a++) {
+    for (let b = 0; b < 10; b++) {
+      if (b === a) continue;
+      for (let c = 0; c < 10; c++) {
+        if (c === a || c === b) continue;
+        all.push([a, b, c]);
+      }
+    }
+  }
+  const secret = pickOne(all);
+  let cands = all;
+  const clues = [];
+  let guard = 0;
+  while (cands.length > 1 && clues.length < 4 && guard++ < 4000) {
+    const g = pickOne(all);
+    if (g[0] === secret[0] && g[1] === secret[1] && g[2] === secret[2]) continue;
+    if (clues.some(c => c.g[0] === g[0] && c.g[1] === g[1] && c.g[2] === g[2])) continue;
+    const e = evalGuess(secret, g);
+    if (e.exact + e.mis === 0) continue;
+    const next = cands.filter(c => {
+      const x = evalGuess(c, g);
+      return x.exact === e.exact && x.mis === e.mis;
+    });
+    if (next.length === cands.length) continue;
+    cands = next;
+    clues.push({ g, exact: e.exact, mis: e.mis });
+  }
+  if (cands.length !== 1 || clues.length < 3) return null;
+
+  const rightCode = secret.join('');
+  const others = shuffle(all.filter(c => c.join('') !== rightCode)).slice(0, 3).map(c => c.join(''));
+  const opts = shuffle([rightCode].concat(others));
+
+  return {
+    kind: 'code', tag: '密码破解',
+    prompt: '这是一个三位数密码，三个数字互不相同。下面的提示全部为真，密码是多少？',
+    payload: { clues: clues.map(c => ({ digits: c.g, exact: c.exact, mis: c.mis })) },
+    options: opts,
+    answer: opts.indexOf(rightCode),
+    explain: `把每条提示都当作筛选条件：“位置正确”指甲乙丙中数字和位置都对，“位置错误”指数字在密码里但站错了位置。同时满足全部提示的只有 ${rightCode}。`
+  };
+}
+
+/* ---------------- 调度 ---------------- */
+function generatePuzzle(type, d) {
+  const makers = { seq: makeSeq, grid: makeGrid, truth: makeTruth, order: makeOrder, match: makeMatch, code: makeCode };
+  for (let i = 0; i < 40; i++) {
+    const p = makers[type](d);
+    if (p && p.answer >= 0 && p.options.length >= 2) return p;
+  }
+  return makeSeq(d);
+}
+
+/* 每局 10 题的题型与难度编排 */
+const ROUND_PLAN = {
+  1: [['seq', 1], ['grid', 1], ['match', 1], ['seq', 1], ['grid', 1], ['match', 2], ['seq', 2], ['grid', 1], ['match', 1], ['seq', 2]],
+  2: [['seq', 2], ['grid', 1], ['truth', 2], ['order', 2], ['match', 2], ['seq', 2], ['grid', 2], ['truth', 2], ['order', 2], ['seq', 3]],
+  3: [['truth', 3], ['order', 3], ['code', 3], ['seq', 3], ['grid', 2], ['match', 2], ['code', 3], ['truth', 3], ['order', 3], ['seq', 3]]
+};
+
+/* 题型练习：单题型 10 题 */
+const TYPES = [
+  { k: 'seq',   name: '数列规律',   desc: '找数字之间的变化规律' },
+  { k: 'grid',  name: '图形九宫格', desc: '按行列排除，找出缺失的图形' },
+  { k: 'match', name: '配对推理',   desc: '用条件排除确定谁对应什么' },
+  { k: 'truth', name: '真假话',     desc: '假设检验，判断谁在说谎' },
+  { k: 'order', name: '排位推理',   desc: '根据线索排出唯一顺序' },
+  { k: 'code',  name: '密码破解',   desc: '多条提示同时筛选出密码' }
+];
+
+function buildTypeRound(type, d) {
+  const plan = [];
+  for (let i = 0; i < 10; i++) plan.push(Math.min(3, d + (i >= 6 ? 1 : 0)));
+  const list = [], seen = {};
+  for (const dd of plan) {
+    let p = null;
+    for (let i = 0; i < 15; i++) {
+      p = generatePuzzle(type, dd);
+      const k = p.prompt + '|' + JSON.stringify(p.payload);
+      if (!seen[k]) { seen[k] = 1; break; }
+    }
+    list.push(p);
+  }
+  return list;
+}
+
+function buildRound(diff) {
+  const plan = ROUND_PLAN[diff] || ROUND_PLAN[1];
+  const list = [];
+  const seen = {};
+  for (const [type, d] of plan) {
+    let p = null;
+    for (let i = 0; i < 12; i++) {
+      p = generatePuzzle(type, d);
+      const k = p.tag + '|' + p.prompt + '|' + p.options.join(',');
+      if (!seen[k]) { seen[k] = 1; break; }
+    }
+    list.push(p);
+  }
+  return list;
+}
+
+
+</script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 存储 ---------- */
+  var BEST_KEY = 'logic_lab_best_v1';
+  function loadBest() {
+    try { return JSON.parse(localStorage.getItem(BEST_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveBest(o) {
+    try { localStorage.setItem(BEST_KEY, JSON.stringify(o)); } catch (e) {}
+  }
+  function paintBest() {
+    var b = loadBest();
+    document.querySelectorAll('[data-best]').forEach(function (el) {
+      var k = el.getAttribute('data-best');
+      el.textContent = b[k] ? b[k] : (k.charAt(0) === 't' ? '' : '—');
+    });
+  }
+
+  /* ---------- 音效 ---------- */
+  var actx = null, muted = false;
+  function tone(freq, dur, type, vol, delay) {
+    if (muted) return;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      var t0 = actx.currentTime + (delay || 0);
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.05, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t0); o.stop(t0 + dur + 0.04);
+    } catch (e) {}
+  }
+  function sTap(){ tone(620, 0.06, 'sine', 0.03); }
+  function sRight(){ tone(784, 0.10, 'sine', 0.06); tone(1175, 0.16, 'sine', 0.05, 0.09); }
+  function sWrong(){ tone(196, 0.18, 'triangle', 0.055); tone(147, 0.22, 'triangle', 0.045, 0.10); }
+  function sEnd(){ [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.22, 'sine', 0.05, i * 0.11); }); }
+
+  /* ---------- 元素 ---------- */
+  var $ = function (s) { return document.querySelector(s); };
+  var el = {
+    home: $('#screen-home'), game: $('#screen-game'), result: $('#screen-result'),
+    qtag: $('#qtag'), qtext: $('#qtext'), qbody: $('#qbody'), opts: $('#opts'),
+    feedback: $('#feedback'), next: $('#next'),
+    progFill: $('#progFill'), progText: $('#progText'), scoreVal: $('#scoreVal'),
+    combo: $('#combo'), clock: $('#clock'), quit: $('#quit'),
+    stars: $('#stars'), finalScore: $('#finalScore'), statCorrect: $('#statCorrect'),
+    statCombo: $('#statCombo'), statBest: $('#statBest'),
+    verdictTitle: $('#verdictTitle'), verdictSub: $('#verdictSub'), review: $('#review'),
+    again: $('#again'), homeBtn: $('#home'), typeList: $('#typeList'),
+    help: $('#screen-help'), helpBack: $('#helpBack'), helpStart: $('#helpStart'),
+    openHelp: $('#openHelp'), helpBtn: $('#helpBtn'), helpFromResult: $('#helpFromResult')
+  };
+
+  var TOTAL = 10;
+  var LEVEL_NAME = { 1: '易', 2: '中', 3: '难' };
+  var state = { mode: 'diff', diff: 1, type: null, qs: [], idx: 0, score: 0, combo: 0, maxCombo: 0, correct: 0, wrong: [], answered: false, startAt: 0, timer: null };
+
+  /* ---------- 图形 ---------- */
+  function shapeSVG(shape, color, size) {
+    var s = size || 46, c = s / 2, r = s * 0.34, inner = '';
+    if (shape === 'circle') inner = '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="' + color + '"/>';
+    else if (shape === 'square') inner = '<rect x="' + (c - r) + '" y="' + (c - r) + '" width="' + (r * 2) + '" height="' + (r * 2) + '" rx="' + (s * 0.09) + '" fill="' + color + '"/>';
+    else inner = '<polygon points="' + c + ',' + (c - r * 1.15) + ' ' + (c + r * 1.18) + ',' + (c + r * 0.92) + ' ' + (c - r * 1.18) + ',' + (c + r * 0.92) + '" fill="' + color + '"/>';
+    return '<svg viewBox="0 0 ' + s + ' ' + s + '" width="' + s + '" height="' + s + '" aria-hidden="true">' + inner + '</svg>';
+  }
+
+  /* ---------- 视图 ---------- */
+  function show(name) {
+    document.querySelectorAll('.confetti').forEach(function (n) { n.remove(); });
+    var map = { home: el.home, game: el.game, result: el.result, help: el.help };
+    Object.keys(map).forEach(function (k) {
+      if (map[k]) map[k].classList.toggle('active', k === name);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  var helpFrom = 'home';
+  function openHelp(from) {
+    sTap();
+    helpFrom = from;
+    show('help');
+  }
+
+  /* ---------- 开局 ---------- */
+  function startRound(cfg) {
+    state.mode = cfg.mode;
+    state.diff = cfg.diff;
+    state.type = cfg.type || null;
+    state.qs = cfg.mode === 'type' ? buildTypeRound(cfg.type, cfg.diff) : buildRound(cfg.diff);
+    state.idx = 0; state.score = 0; state.combo = 0; state.maxCombo = 0;
+    state.correct = 0; state.wrong = []; state.answered = false;
+    state.startAt = Date.now();
+    if (state.timer) clearInterval(state.timer);
+    state.timer = setInterval(tickClock, 500);
+    el.clock.textContent = '00:00';
+    el.combo.classList.remove('on');
+    el.homeBtn.textContent = state.mode === 'type' ? '换个题型' : '换个难度';
+    show('game');
+    renderQ();
+  }
+  function tickClock() {
+    var sec = Math.floor((Date.now() - state.startAt) / 1000);
+    el.clock.textContent = fmt(sec);
+  }
+  function fmt(sec) {
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function updateHud() {
+    var pct = (state.idx) / TOTAL * 100;
+    el.progFill.style.width = Math.min(100, (state.idx + (state.answered ? 1 : 0)) / TOTAL * 100) + '%';
+    el.progText.textContent = '第 ' + (state.idx + 1) + ' / ' + TOTAL + ' 题';
+    el.scoreVal.textContent = state.score;
+    if (state.combo > 1) {
+      el.combo.textContent = '连击 ×' + state.combo;
+      el.combo.classList.add('on');
+    } else {
+      el.combo.classList.remove('on');
+    }
+  }
+
+  /* ---------- 渲染 ---------- */
+  function bodyHTML(q) {
+    var p = q.payload || {};
+    if (q.kind === 'seq') {
+      return '<div class="chips">' + p.terms.map(function (t) {
+        return '<span class="chip">' + t + '</span>';
+      }).join('') + '<span class="chip q">?</span></div>';
+    }
+    if (q.kind === 'grid') {
+      return '<div class="grid9">' + p.cells.map(function (c) {
+        return c ? '<div class="cell">' + shapeSVG(c.shape, c.color, 46) + '</div>'
+                 : '<div class="cell empty">?</div>';
+      }).join('') + '</div>';
+    }
+    if (q.kind === 'truth') {
+      return '<div class="stmts">' + p.statements.map(function (s) {
+        return '<div class="stmt"><span class="who">' + s.name + '</span><span class="say">“' + s.text + '”</span></div>';
+      }).join('') + '</div>';
+    }
+    if (q.kind === 'order' || q.kind === 'match') {
+      return '<ul class="clues">' + p.clues.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
+    }
+    if (q.kind === 'code') {
+      return '<div class="codeclues">' + p.clues.map(function (c) {
+        return '<div class="cclue"><span class="digits">' + c.digits.map(function (d) { return '<b>' + d + '</b>'; }).join('') +
+          '</span><span class="info">位置正确 <em>' + c.exact + '</em> 个 · 数字对但位置错 <em>' + c.mis + '</em> 个</span></div>';
+      }).join('') + '</div>';
+    }
+    return '';
+  }
+
+  function optionHTML(q, o, i) {
+    var key = 'ABCD'[i] || (i + 1);
+    if (q.kind === 'grid') {
+      return '<span class="opt-shape">' + shapeSVG(o.shape, o.color, 44) + '</span>';
+    }
+    return '<span class="opt-key">' + key + '</span><span class="opt-txt">' + o + '</span>';
+  }
+
+  function renderQ() {
+    var q = state.qs[state.idx];
+    state.answered = false;
+    el.qtag.textContent = q.tag + (state.mode === 'type' ? ' · ' + LEVEL_NAME[state.diff] : '');
+    el.qtext.textContent = q.prompt;
+    el.qbody.innerHTML = bodyHTML(q);
+    el.opts.className = 'opts' + (q.kind !== 'grid' && q.options.length <= 3 ? ' one' : '');
+    el.opts.innerHTML = '';
+    q.options.forEach(function (o, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt' + (q.kind === 'grid' ? ' opt-shape' : '');
+      b.innerHTML = optionHTML(q, o, i);
+      b.addEventListener('click', function () { answer(i); });
+      el.opts.appendChild(b);
+    });
+    el.feedback.className = 'feedback';
+    el.feedback.innerHTML = '';
+    el.next.classList.add('hidden');
+    updateHud();
+  }
+
+  function floatScore(txt) {
+    var d = document.createElement('div');
+    d.className = 'float-score';
+    d.textContent = txt;
+    document.body.appendChild(d);
+    setTimeout(function () { d.remove(); }, 1000);
+  }
+
+  /* ---------- 答题 ---------- */
+  function answer(i) {
+    if (state.answered) return;
+    state.answered = true;
+    var q = state.qs[state.idx];
+    var ok = i === q.answer;
+    var btns = Array.prototype.slice.call(el.opts.children);
+    btns.forEach(function (b, k) {
+      b.disabled = true;
+      if (k === q.answer) b.classList.add('right');
+      if (k === i && !ok) b.classList.add('wrong');
+    });
+
+    if (ok) {
+      state.combo += 1;
+      state.correct += 1;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+      var gain = 100 + Math.min(state.combo - 1, 5) * 20;
+      state.score += gain;
+      sRight();
+      if (state.combo > 1) floatScore('连击 ×' + state.combo + '  +' + gain);
+      else floatScore('+' + gain);
+      el.feedback.className = 'feedback show ok';
+      el.feedback.innerHTML =
+        '<div class="fb-head">✓ 答对了　+' + gain + ' 分' + (state.combo > 1 ? '（连击加成）' : '') + '</div>' +
+        '<div class="fb-body">' + q.explain + '</div>';
+    } else {
+      state.combo = 0;
+      sWrong();
+      state.wrong.push({ q: q, pick: q.options[i] });
+      el.feedback.className = 'feedback show no';
+      el.feedback.innerHTML =
+        '<div class="fb-head">✕ 再想想　正确答案：' + (q.options[q.answer].label || q.options[q.answer]) + '</div>' +
+        '<div class="fb-body">' + q.explain + '</div>';
+    }
+    updateHud();
+    el.next.classList.remove('hidden');
+    el.next.textContent = state.idx === TOTAL - 1 ? '看看成绩 →' : '下一题 →';
+    el.next.onclick = nextQ;
+    setTimeout(function () {
+      var r = el.next.getBoundingClientRect();
+      if (r.bottom > window.innerHeight - 20) {
+        el.next.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 220);
+  }
+
+  function nextQ() {
+    sTap();
+    state.idx += 1;
+    if (state.idx >= TOTAL) { finish(); return; }
+    renderQ();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- 结算 ---------- */
+  function finish() {
+    if (state.timer) clearInterval(state.timer);
+    document.querySelectorAll('.float-score').forEach(function (n) { n.remove(); });
+    var sec = Math.round((Date.now() - state.startAt) / 1000);
+    var stars = state.correct >= 9 ? 3 : state.correct >= 7 ? 2 : state.correct >= 5 ? 1 : 0;
+
+    var best = loadBest();
+    var key = state.mode === 'type' ? ('t_' + state.type + '_' + state.diff) : String(state.diff);
+    var isNew = !best[key] || state.score > best[key];
+    if (isNew) { best[key] = state.score; saveBest(best); }
+
+    el.stars.innerHTML = [0, 1, 2].map(function (i) {
+      return '<span class="star' + (i < stars ? ' on' : '') + '" style="animation-delay:' + (0.06 + i * 0.1) + 's">★</span>';
+    }).join('');
+
+    var verdicts = [
+      { t: '别灰心，再来一次', s: '逻辑是可以练出来的，先看解析，下次就懂了' },
+      { t: '有进步空间', s: '已经抓住一半规律了，再稳一点会更准' },
+      { t: '很不错！', s: '大部分题都推理对了，继续挑战更高难度吧' },
+      { t: '逻辑高手！', s: '思路又快又准，这个难度已经难不倒你了' }
+    ];
+    el.verdictTitle.textContent = verdicts[stars].t;
+    el.verdictSub.textContent = verdicts[stars].s + '（用时 ' + fmt(sec) + '）';
+
+    el.finalScore.textContent = state.score;
+    el.statCorrect.textContent = state.correct + '/' + TOTAL;
+    el.statCombo.textContent = state.maxCombo;
+    el.statBest.textContent = best[key];
+
+    if (state.wrong.length) {
+      el.review.innerHTML = '<h3>错题回顾 · ' + state.wrong.length + ' 题</h3>' + state.wrong.map(function (w) {
+        var q = w.q;
+        var pickTxt = w.pick.label || w.pick;
+        var rightTxt = q.options[q.answer].label || q.options[q.answer];
+        return '<div class="review-item">' +
+          '<div class="ri-top"><span class="ri-tag">' + q.tag + '</span><span>你的答案：' + pickTxt + '</span></div>' +
+          '<div class="ri-q">' + q.prompt + '</div>' +
+          '<div class="ri-a">正确答案：<em>' + rightTxt + '</em><br>' + q.explain + '</div>' +
+          '</div>';
+      }).join('');
+    } else {
+      el.review.innerHTML = '<div class="review-item" style="text-align:center">全部答对，没有错题 🎉</div>';
+    }
+
+    paintBest();
+    show('result');
+    sEnd();
+    if (stars >= 2) confetti();
+  }
+
+  function confetti() {
+    var box = document.createElement('div');
+    box.className = 'confetti';
+    var colors = ['#a78bfa', '#67e8f9', '#fbbf24', '#34d399', '#fb7185'];
+    for (var i = 0; i < 34; i++) {
+      var s = document.createElement('i');
+      s.style.left = Math.random() * 100 + '%';
+      s.style.background = colors[i % colors.length];
+      s.style.animationDuration = (1.6 + Math.random() * 1.4) + 's';
+      s.style.animationDelay = (Math.random() * 0.5) + 's';
+      s.style.opacity = 0.9;
+      box.appendChild(s);
+    }
+    document.body.appendChild(box);
+    setTimeout(function () { box.remove(); }, 3600);
+  }
+
+  /* ---------- 事件 ---------- */
+  /* ---------- 题型练习入口 ---------- */
+  var TYPE_STYLE = {
+    seq:   { icon: '1 2',  color: '#8b5cf6' },
+    grid:  { icon: '▦',    color: '#22d3ee' },
+    match: { icon: '⇄',    color: '#34d399' },
+    truth: { icon: '“ ”',  color: '#fbbf24' },
+    order: { icon: '①③',   color: '#fb7185' },
+    code:  { icon: '•••',  color: '#60a5fa' }
+  };
+  var LEVELS = [{ d: 1, t: '易' }, { d: 2, t: '中' }, { d: 3, t: '难' }];
+
+  function tint(hex, a) {
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  function renderTypes() {
+    el.typeList.innerHTML = TYPES.map(function (tp) {
+      var st = TYPE_STYLE[tp.k] || { icon: '?', color: '#8b5cf6' };
+      var levels = tp.k === 'code' ? [{ d: 3, t: '开始练习' }] : LEVELS;
+      return '<div class="tcard">' +
+        '<div class="thead">' +
+          '<span class="ticon" style="background:' + tint(st.color, .16) + ';color:' + st.color + ';border:1px solid ' + tint(st.color, .32) + '">' + st.icon + '</span>' +
+          '<div class="tinfo"><h3>' + tp.name + '</h3><p>' + tp.desc + '</p></div>' +
+        '</div>' +
+        '<div class="tchips">' + levels.map(function (l) {
+          return '<button class="tchip" type="button" data-type="' + tp.k + '" data-d="' + l.d + '">' +
+            '<span>' + l.t + '</span><b data-best="t_' + tp.k + '_' + l.d + '">—</b></button>';
+        }).join('') + '</div>' +
+      '</div>';
+    }).join('');
+
+    el.typeList.querySelectorAll('.tchip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        sTap();
+        startRound({ mode: 'type', type: b.getAttribute('data-type'), diff: Number(b.getAttribute('data-d')) });
+      });
+    });
+  }
+
+  document.querySelectorAll('.mode-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      sTap();
+      var m = tab.getAttribute('data-mode');
+      document.querySelectorAll('.mode-tab').forEach(function (t) { t.classList.toggle('active', t === tab); });
+      document.querySelectorAll('.pane').forEach(function (p) { p.classList.toggle('active', p.id === 'pane-' + m); });
+      paintBest();
+    });
+  });
+
+  el.openHelp.addEventListener('click', function () { openHelp('home'); });
+  el.helpBtn.addEventListener('click', function () { openHelp('game'); });
+  el.helpFromResult.addEventListener('click', function () { openHelp('result'); });
+  el.helpBack.addEventListener('click', function () { sTap(); show(helpFrom); });
+  el.helpStart.addEventListener('click', function () { sTap(); show('home'); });
+
+  renderTypes();
+
+  document.querySelectorAll('.diff').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      sTap();
+      startRound({ mode: 'diff', diff: Number(btn.getAttribute('data-diff')) });
+    });
+  });
+  el.quit.addEventListener('click', function () {
+    if (state.timer) clearInterval(state.timer);
+    show('home');
+    paintBest();
+  });
+  el.again.addEventListener('click', function () { sTap(); startRound({ mode: state.mode, diff: state.diff, type: state.type }); });
+  el.homeBtn.addEventListener('click', function () { show('home'); paintBest(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (!el.game.classList.contains('active')) return;
+    var k = e.key;
+    if (!state.answered) {
+      var map = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
+      var idx = map[k.toLowerCase()];
+      if (idx !== undefined && idx < state.qs[state.idx].options.length) {
+        e.preventDefault();
+        answer(idx);
+      }
+    } else if (k === 'Enter' || k === ' ') {
+      e.preventDefault();
+      nextQ();
+    }
+  });
+
+  paintBest();
+})();
+</script>
+</body>
+</html>

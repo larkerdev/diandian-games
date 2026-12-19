@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>抓周礼 · 宝宝周岁抓周</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+  :root{
+    --red:#a8202a;
+    --red-deep:#7a1119;
+    --red-light:#c9403f;
+    --gold:#d8ab63;
+    --gold-light:#f2dcaa;
+    --gold-deep:#b3863f;
+    --cream:#fdf7ec;
+    --paper:#fffdf8;
+    --ink:#3b2419;
+    --ink-soft:#7a6250;
+    --w: clamp(286px, 85vw, 420px);
+    --serif:"Noto Serif SC","Songti SC",serif;
+    --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--sans);
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, rgba(216,171,99,.18), transparent 42%),
+      radial-gradient(circle at 88% 22%, rgba(168,32,42,.10), transparent 46%),
+      linear-gradient(180deg,#fdf7ec 0%,#f9efe0 46%,#fdf7ec 100%);
+    line-height:1.7;
+    overflow-x:hidden;
+  }
+  .page{max-width:640px;margin:0 auto;padding:0 16px 56px}
+
+  /* ============ 顶部主视觉 ============ */
+  .hero{
+    position:relative;
+    margin:0 -16px 18px;
+    padding:26px 20px 22px;
+    background:
+      radial-gradient(circle at 50% 118%, rgba(216,171,99,.34), transparent 58%),
+      linear-gradient(168deg,#b3232b 0%,#8d161e 52%,#700f16 100%);
+    color:#fdf1da;
+    border-radius:0 0 26px 26px;
+    overflow:hidden;
+    box-shadow:0 10px 26px rgba(120,20,26,.22);
+  }
+  .hero::after{
+    content:"";position:absolute;inset:7px;border:1px solid rgba(232,192,125,.4);border-radius:0 0 20px 20px;pointer-events:none;
+  }
+  .hero .lantern{position:absolute;width:34px;text-align:center;opacity:.92}
+  .hero .lantern.l{left:10px;top:-8px}
+  .hero .lantern.r{right:10px;top:-4px}
+  .lantern .cord{width:1px;height:22px;margin:0 auto;background:linear-gradient(#e8c07d,rgba(232,192,125,.2))}
+  .lantern .body{
+    width:30px;height:38px;margin:0 auto;border-radius:50%/42%;
+    background:linear-gradient(180deg,#e04b3f,#a8202a);
+    box-shadow:inset 0 0 0 2px rgba(246,224,190,.55),0 0 14px rgba(255,180,120,.35);
+    position:relative;
+  }
+  .lantern .body::before,.lantern .body::after{
+    content:"";position:absolute;left:3px;right:3px;height:4px;background:var(--gold-light);border-radius:2px;
+  }
+  .lantern .body::before{top:-2px}
+  .lantern .body::after{bottom:-2px}
+  .lantern .tassel{width:2px;height:12px;margin:0 auto;background:var(--gold-light);opacity:.8}
+
+  .hero-inner{position:relative;z-index:2;text-align:center}
+  .eyebrow{
+    font-size:8.5px;letter-spacing:.26em;text-transform:uppercase;
+    color:rgba(246,224,190,.72);margin-bottom:12px;padding:0 4px;
+  }
+  .hero h1{
+    font-family:var(--serif);font-weight:900;margin:0;
+    font-size:clamp(30px,8.4vw,40px);letter-spacing:.22em;text-indent:.22em;
+    color:#f8e6c4;
+    text-shadow:0 2px 0 rgba(90,10,16,.5),0 0 22px rgba(255,206,140,.28);
+  }
+  .hero .sub{
+    font-family:var(--serif);font-size:13.5px;letter-spacing:.3em;text-indent:.3em;
+    color:rgba(248,230,196,.86);margin-top:10px;
+  }
+  .hero .rule{
+    display:flex;align-items:center;justify-content:center;gap:9px;margin:13px auto 11px;max-width:230px;
+  }
+  .hero .rule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(232,192,125,.65))}
+  .hero .rule i:last-child{background:linear-gradient(90deg,rgba(232,192,125,.65),transparent)}
+  .hero .rule span{font-size:11px;color:var(--gold-light);letter-spacing:.2em}
+
+  .name-box{
+    display:inline-flex;align-items:center;gap:8px;margin-top:6px;
+    background:rgba(0,0,0,.16);border:1px solid rgba(232,192,125,.42);
+    border-radius:999px;padding:6px 8px 6px 14px;
+  }
+  .name-box label{font-size:12.5px;color:rgba(248,230,196,.8);letter-spacing:.06em}
+  .name-box input{
+    width:88px;background:transparent;border:none;border-bottom:1px dashed rgba(232,192,125,.5);
+    color:#fbeed4;font-family:var(--serif);font-size:14px;font-weight:600;
+    padding:2px 0;outline:none;text-align:center;
+  }
+  .name-box input::placeholder{color:rgba(251,238,212,.4);font-weight:400}
+  .name-box .sonic{font-size:11px;color:rgba(248,230,196,.55);padding-right:6px}
+
+  .hero-slim{
+    padding:15px 16px 13px;margin-bottom:14px;border-radius:0 0 20px 20px;
+  }
+  .hero-slim .hero-inner{gap:9px}
+  .hero-slim::after{border-radius:0 0 16px 16px}
+  .hs-top{display:flex;align-items:baseline;justify-content:center;gap:9px;flex-wrap:wrap}
+  .hs-mark{
+    font-family:var(--serif);font-size:26px;font-weight:900;letter-spacing:.18em;text-indent:.18em;
+    color:#f8e6c4;text-shadow:0 1px 0 rgba(90,10,16,.45);
+  }
+  .hs-sub{font-size:10px;letter-spacing:.18em;color:rgba(248,230,196,.7)}
+  .hs-meta{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+  .hero-slim .name-box{padding:4px 9px 4px 11px;margin:0}
+  .hero-slim .name-box input{width:64px;font-size:13px;padding:1px 0}
+  .hero-slim .hero-date{margin:0;font-size:10px;letter-spacing:.12em;white-space:nowrap}
+  .hero-date{margin-top:11px;font-size:11.5px;letter-spacing:.18em;color:rgba(248,230,196,.6)}
+
+  /* ============ 通用卡片 ============ */
+  .card{
+    background:var(--paper);
+    border:1px solid rgba(216,171,99,.5);
+    border-radius:18px;
+    padding:20px 18px;
+    margin-bottom:18px;
+    box-shadow:0 4px 18px rgba(122,17,25,.06);
+    position:relative;
+  }
+  .card::before{
+    content:"";position:absolute;inset:5px;border:1px solid rgba(216,171,99,.2);border-radius:13px;pointer-events:none;
+  }
+  .sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+  .sec-head h2{
+    font-family:var(--serif);font-size:18px;font-weight:700;margin:0;letter-spacing:.12em;color:var(--red-deep);
+  }
+  .sec-head .en{font-size:9.5px;letter-spacing:.28em;color:var(--gold-deep);text-transform:uppercase}
+  .sec-head .line{flex:1;height:1px;background:linear-gradient(90deg,rgba(216,171,99,.7),transparent)}
+  .lead{font-size:13.5px;color:var(--ink-soft);margin:0 0 12px}
+
+  /* ============ 流程步骤条 ============ */
+  .stage-hint{
+    text-align:center;margin:7px 0 0;font-size:11.5px;letter-spacing:.08em;color:#a8875a;
+    cursor:pointer;user-select:none;min-height:18px;
+  }
+  .stage-hint b{
+    display:inline-flex;align-items:center;gap:6px;padding:6px 16px;border-radius:999px;
+    border:1px solid rgba(216,171,99,.7);background:linear-gradient(180deg,#fffdf6,#f8ecd6);
+    font-weight:600;color:#8d5f2a;letter-spacing:.06em;
+    box-shadow:0 2px 8px rgba(140,90,20,.10);
+    animation:hintPulse 2.4s ease-in-out infinite;
+  }
+  .stage-hint b.busy{animation:none;color:#a8875a;background:#fbf4e6}
+  @keyframes hintPulse{0%,100%{opacity:.65;transform:translateY(0)}50%{opacity:1;transform:translateY(-1px)}}
+  .steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:12px 0 8px}
+  .step{text-align:center;position:relative}
+  .step .dot{
+    width:26px;height:26px;margin:0 auto 5px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:12px;font-weight:700;
+    background:#f4e8d4;color:#b39a78;border:1px solid rgba(216,171,99,.45);
+    transition:.35s;
+  }
+  .step .lb{font-size:10px;color:#b0a08c;letter-spacing:.04em;transition:.35s;white-space:nowrap}
+  .step.done .dot{background:#f6e2b8;color:var(--gold-deep);border-color:var(--gold)}
+  .step.done .lb{color:var(--gold-deep)}
+  .step.active .dot{
+    background:linear-gradient(160deg,#c22a30,#8d161e);color:#fbeed4;
+    border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,171,99,.26);
+    transform:scale(1.08);
+  }
+  .step.active .lb{color:var(--red);font-weight:700}
+
+  /* ============ 舞台 / 转盘 ============ */
+  .stage{
+    position:relative;
+    padding:12px 0 4px;
+    display:flex;justify-content:center;
+    background:var(--stageBg);
+    border-radius:16px;
+    transition:background .45s;
+    isolation:isolate;
+  }
+  .stage .deco{
+    position:absolute;inset:0;border-radius:16px;pointer-events:none;z-index:0;
+    background-image:var(--deco);
+    background-repeat:no-repeat;
+    background-size:cover;
+    transition:opacity .45s;
+  }
+  .wheel-wrap{position:relative;z-index:2;width:var(--w);height:var(--w)}
+  .stage.ready{cursor:pointer}
+  .stage.ready .wheel-wrap::after{
+    content:"";position:absolute;inset:-7px;border-radius:50%;pointer-events:none;
+    box-shadow:0 0 0 3px rgba(252,231,190,.85), 0 0 34px 12px rgba(255,206,120,.38);
+    animation:readyGlow 1.9s ease-in-out infinite;
+  }
+  @keyframes readyGlow{0%,100%{opacity:.4}50%{opacity:1}}
+
+
+  .wheel{
+    position:absolute;inset:0;border-radius:50%;
+    transform:rotate(0deg);
+    will-change:transform;
+    box-shadow:
+      0 12px 30px rgba(80,30,20,.22),
+      inset 0 0 0 6px var(--rim),
+      inset 0 0 0 8px var(--rim2);
+  }
+  .wheel::after{
+    content:"";position:absolute;inset:-9px;border-radius:50%;
+    border:2px solid rgba(216,171,99,.85);
+    box-shadow:0 0 0 3px rgba(255,253,248,.9) inset;
+    pointer-events:none;
+  }
+  .ring{
+    position:absolute;inset:0;border-radius:50%;
+    background:repeating-conic-gradient(from 0deg,
+      var(--s1) 0deg 30deg,
+      var(--s2) 30deg 60deg);
+    -webkit-mask:radial-gradient(circle, transparent 0 27.5%, #000 28%);
+    mask:radial-gradient(circle, transparent 0 27.5%, #000 28%);
+  }
+  .ring-txt{
+    position:absolute;inset:0;border-radius:50%;
+    background:repeating-conic-gradient(from 0deg,
+      rgba(0,0,0,0) 0deg 29deg,
+      rgba(246,224,190,.55) 29deg 30deg);
+    -webkit-mask:radial-gradient(circle, transparent 0 28%, #000 28.5%);
+    mask:radial-gradient(circle, transparent 0 28%, #000 28.5%);
+    opacity:.55;
+  }
+
+  .labels{position:absolute;inset:0}
+  .label{
+    position:absolute;left:50%;top:50%;
+    transform-origin:50% 50%;
+    text-align:center;
+    pointer-events:none;
+    display:flex;flex-direction:column;align-items:center;
+    transition:filter .3s;
+  }
+  .label .ic{
+    display:flex;align-items:center;justify-content:center;line-height:0;
+    width:calc(var(--w) * .092);height:calc(var(--w) * .092);border-radius:50%;
+    background:radial-gradient(circle at 50% 32%, rgba(255,248,226,.24), rgba(74,10,14,.24));
+    border:1px solid rgba(246,224,190,.55);
+    box-shadow:inset 0 1px 3px rgba(255,246,222,.30), 0 1px 3px rgba(70,8,12,.18);
+  }
+  .label .ic svg{
+    width:calc(var(--w) * .058);height:calc(var(--w) * .058);
+    stroke:var(--char);fill:none;stroke-width:1.75;
+    stroke-linecap:round;stroke-linejoin:round;opacity:.88;
+    transition:opacity .3s;
+  }
+  .label .char{
+    display:none;
+  }
+  .label .nm{
+    display:block;
+    font-family:var(--serif);
+    font-size:calc(var(--w) * .050);
+    font-weight:700;
+    line-height:1.05;
+    letter-spacing:0;
+    margin-top:calc(var(--w) * .012);
+    color:var(--char);
+    opacity:.95;
+    text-shadow:0 1px 1px rgba(48,8,12,.28);
+    white-space:nowrap;
+    transition:opacity .3s;
+  }
+  .label.win .nm{opacity:1;color:#fff6dc;text-shadow:0 0 8px rgba(255,225,160,.9)}
+  .label.win .ic svg{opacity:1;filter:drop-shadow(0 0 5px rgba(255,225,160,.95))}
+  .label.win .ic{
+    border-color:#f8e5bf;
+    background:radial-gradient(circle at 50% 34%, rgba(255,246,222,.55), rgba(255,214,140,.25));
+    box-shadow:0 0 16px rgba(255,224,160,.85), inset 0 1px 3px rgba(255,255,255,.5);
+  }
+
+  /* 中央：宝宝 */
+  .hub{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:56%;height:56%;border-radius:50%;z-index:3;
+    background:radial-gradient(circle at 50% 32%,var(--hubA),var(--hubB) 62%,var(--hubC));
+    border:2px solid rgba(216,171,99,.8);
+    box-shadow:inset 0 0 18px rgba(174,130,60,.22),0 4px 14px rgba(120,60,20,.14);
+    display:flex;align-items:flex-end;justify-content:center;
+    overflow:visible;
+  }
+  .hub::before{
+    content:"";position:absolute;inset:6px;border-radius:50%;
+    border:1px dashed rgba(184,140,72,.30);
+  }
+  .baby{
+    width:80%;position:relative;z-index:2;
+    animation:breathe 3.4s ease-in-out infinite;
+    transform-origin:50% 92%;
+  }
+  @keyframes breathe{
+    0%,100%{transform:scale(1) translateY(0)}
+    50%{transform:scale(1.014) translateY(-1.5px)}
+  }
+  .baby.spinning{animation:wobble .7s ease-in-out infinite}
+  @keyframes wobble{
+    0%,100%{transform:rotate(-2.4deg)}
+    50%{transform:rotate(2.4deg)}
+  }
+  .baby.grab{animation:hop 1s cubic-bezier(.34,1.4,.5,1) forwards}
+  @keyframes hop{
+    0%{transform:translateY(0) scale(1)}
+    32%{transform:translateY(-16%) scale(1.04,.96)}
+    66%{transform:translateY(-46%) scale(.97,1.04)}
+    100%{transform:translateY(-38%) scale(1)}
+  }
+  .eyes{transform-origin:50% 50%;animation:blink 5.2s infinite}
+  @keyframes blink{
+    0%,90%,100%{transform:scaleY(1)}
+    94%{transform:scaleY(.08)}
+  }
+  .blush{opacity:.55}
+
+  /* 指针 */
+  .pointer{
+    position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+    z-index:6;filter:drop-shadow(0 3px 5px rgba(90,10,16,.4));
+  }
+  .pointer svg{display:block}
+
+  /* 转盘下方按钮 */
+  .wheel-actions{display:flex;justify-content:center;gap:10px;margin-top:16px}
+
+  .btn{
+    appearance:none;border:none;cursor:pointer;
+    font-family:var(--serif);font-weight:700;letter-spacing:.14em;
+    padding:13px 30px;border-radius:999px;font-size:15px;
+    color:#fdf1da;
+    background:linear-gradient(165deg,#c22a30,#8d161e);
+    box-shadow:0 6px 16px rgba(140,20,26,.32),inset 0 1px 0 rgba(255,220,170,.35);
+    transition:transform .16s,box-shadow .2s,opacity .2s;
+  }
+  .btn:active{transform:translateY(2px) scale(.99);box-shadow:0 3px 9px rgba(140,20,26,.3)}
+  .btn:disabled{opacity:.42;box-shadow:none;cursor:not-allowed}
+  .btn.ghost{
+    background:transparent;color:var(--red);border:1px solid rgba(168,32,42,.5);
+    box-shadow:none;font-size:13.5px;padding:11px 22px;
+  }
+  .btn.small{font-size:13px;padding:10px 20px;letter-spacing:.1em}
+  .btn .ic{margin-right:6px}
+
+  /* ============ 步骤面板 ============ */
+  .panel{
+    margin-top:16px;padding:18px 16px;border-radius:14px;
+    background:linear-gradient(180deg,#fffdf7,#fbf3e4);
+    border:1px solid rgba(216,171,99,.45);
+  }
+  .panel .p-tag{
+    display:inline-block;font-size:10.5px;letter-spacing:.2em;color:var(--gold-deep);
+    border:1px solid rgba(216,171,99,.55);border-radius:999px;padding:2px 10px;margin-bottom:10px;
+  }
+  .panel h3{
+    font-family:var(--serif);font-size:17px;margin:0 0 8px;color:var(--red-deep);letter-spacing:.08em;
+  }
+  .panel p{margin:0;font-size:13.5px;color:#5d4636;line-height:1.85}
+  .panel .hint{margin-top:10px;font-size:12px;color:#9a8064;border-left:2px solid rgba(216,171,99,.6);padding-left:9px}
+  .panel-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+
+  /* ============ 结果卡 ============ */
+  .result{
+    margin-top:16px;padding:22px 18px 20px;border-radius:16px;position:relative;overflow:hidden;
+    background:var(--resBg);
+    border:1px solid var(--resBorder);
+    box-shadow:0 8px 26px rgba(140,90,20,.14);
+    opacity:0;transform:translateY(16px) scale(.98);
+    transition:opacity .55s,transform .55s;
+    text-align:center;
+  }
+  .result.show{opacity:1;transform:none}
+  .result:empty{display:none}
+  .result::before{
+    content:"";position:absolute;inset:6px;border:1px solid rgba(216,171,99,.4);border-radius:11px;pointer-events:none;
+  }
+  .result .r-top{font-size:11px;letter-spacing:.32em;color:var(--gold-deep)}
+  .seal{
+    width:96px;height:96px;margin:12px auto 10px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#c22a30,#8d161e);
+    box-shadow:0 0 0 3px #fffdf6,0 0 0 4px rgba(216,171,99,.85),0 8px 20px rgba(140,20,26,.26);
+    position:relative;
+  }
+  .seal span{
+    font-family:var(--serif);font-size:44px;font-weight:900;color:#fbeed4;line-height:1;
+    text-shadow:0 1px 2px rgba(80,8,12,.5);
+  }
+  .result .r-item{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--resTitle);letter-spacing:.1em}
+  .result .r-name{font-size:12.5px;color:var(--resMuted);letter-spacing:.16em;margin-top:2px}
+  .result .r-mean{
+    display:inline-block;margin:12px 0 10px;font-family:var(--serif);font-size:15px;color:var(--resTitle);
+    letter-spacing:.16em;padding:4px 14px;border-top:1px solid rgba(216,171,99,.6);border-bottom:1px solid rgba(216,171,99,.6);
+  }
+  .result .r-desc{font-size:13.5px;color:var(--resBody);line-height:1.9;text-align:left;margin:0 4px}
+  .result .r-bless{
+    margin-top:12px;font-family:var(--serif);font-size:13px;color:var(--resBless);
+    line-height:1.9;letter-spacing:.06em;
+  }
+  .result .r-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .result.done .r-actions{display:none}
+  .result .r-foot{
+    margin-top:14px;padding-top:10px;border-top:1px dashed rgba(216,171,99,.55);
+    font-size:11px;color:var(--resMuted);letter-spacing:.1em;
+  }
+
+  /* 撒花 */
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
+  .confetti i{
+    position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{
+    0%{transform:translateY(-20px) rotate(0);opacity:1}
+    100%{transform:translateY(105vh) rotate(720deg);opacity:.15}
+  }
+  .spark{
+    position:absolute;width:7px;height:7px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,#fff6cf,#f3c76a);
+    animation:pop .9s ease-out forwards;
+  }
+  @keyframes pop{
+    0%{transform:translate(0,0) scale(.4);opacity:1}
+    100%{transform:translate(var(--dx),var(--dy)) scale(.1);opacity:0}
+  }
+
+  /* ============ 物品寓意表 ============ */
+  .item-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .item-cell{
+    display:flex;gap:9px;align-items:flex-start;
+    padding:9px 10px;border-radius:10px;background:rgba(253,246,236,.9);
+    border:1px solid rgba(216,171,99,.3);
+  }
+  .item-cell .ch{
+    flex:0 0 30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#c22a30,#8d161e);color:#fbeed4;
+    font-family:var(--serif);font-size:15px;font-weight:700;
+  }
+  .item-cell .tx strong{display:block;font-size:12.5px;color:#5d3a2a;font-weight:700;line-height:1.4}
+  .item-cell .tx span{font-size:11px;color:#9a8064;line-height:1.5;display:block}
+
+  /* ============ 流程详解 ============ */
+  .flow{list-style:none;margin:0;padding:0}
+  .flow li{position:relative;padding-left:34px;padding-bottom:16px}
+  .flow li:last-child{padding-bottom:0}
+  .flow li::before{
+    content:"";position:absolute;left:11px;top:22px;bottom:0;width:1px;
+    background:linear-gradient(rgba(216,171,99,.8),rgba(216,171,99,.15));
+  }
+  .flow li:last-child::before{display:none}
+  .flow .num{
+    position:absolute;left:0;top:0;width:23px;height:23px;border-radius:50%;
+    background:#f6e2b8;color:var(--gold-deep);border:1px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:11.5px;font-weight:700;
+  }
+  .flow h4{margin:1px 0 3px;font-family:var(--serif);font-size:14.5px;color:var(--red-deep);letter-spacing:.06em}
+  .flow p{margin:0;font-size:12.8px;color:#6b5443;line-height:1.8}
+  .flow p em{font-style:normal;color:var(--red);font-weight:600}
+
+  .tips{list-style:none;padding:0;margin:0;font-size:12.8px;color:#6b5443}
+  .tips li{position:relative;padding-left:16px;margin-bottom:8px;line-height:1.8}
+  .tips li:last-child{margin-bottom:0}
+  .tips li::before{
+    content:"";position:absolute;left:2px;top:9px;width:5px;height:5px;border-radius:50%;
+    background:var(--gold);
+  }
+  .tips b{color:#8d161e}
+
+  footer{
+    text-align:center;font-size:11px;color:#b0a08c;letter-spacing:.16em;line-height:2;margin-top:26px;
+  }
+  footer .dot-line{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
+  footer .dot-line i{width:36px;height:1px;background:rgba(216,171,99,.55)}
+
+
+  /* ===== 场景主题变量 ===== */
+  #stageCard{
+    --s1:#a8202a; --s2:#c33a33; --rim:#b3232b; --rim2:rgba(246,224,190,.85);
+    --char:#fbeed4; --nmc:rgba(251,238,212,.72);
+    --hubA:#fffaf0; --hubB:#f7e6c9; --hubC:#eed9b4;
+    --outfit:#c1272d; --trim:#e8c07d; --shoeline:#8d161e;
+    --stageBg:radial-gradient(circle at 50% 52%, rgba(216,171,99,.20), transparent 62%), repeating-linear-gradient(45deg, rgba(216,171,99,.05) 0 8px, transparent 8px 16px);
+    --deco:none;
+    --resBg:radial-gradient(circle at 50% -10%, rgba(216,171,99,.30), transparent 60%), linear-gradient(175deg,#fffdf6,#fbf0da);
+    --resBorder:#d8ab63; --resTitle:#8d161e; --resBody:#5d4636; --resMuted:#b0a08c; --resBless:#b3863f;
+  }
+  #stageCard[data-theme="home"]{
+    --s1:#c5865c; --s2:#d9a37f; --rim:#b5794f; --rim2:rgba(255,246,232,.9);
+    --char:#fff9f0; --nmc:rgba(255,249,240,.8);
+    --hubA:#fffdf8; --hubB:#f7ecdb; --hubC:#ecdec8;
+    --outfit:#e0714a; --trim:#f0d9b5; --shoeline:#a3603c;
+    --stageBg:linear-gradient(180deg,#fdf8ef,#f6ecdc), radial-gradient(circle at 82% 18%, rgba(226,168,124,.35), transparent 45%);
+    --deco:radial-gradient(circle at 5% 12%, rgba(122,163,90,.42) 0 22px, transparent 23px),
+           radial-gradient(circle at 11% 22%, rgba(122,163,90,.28) 0 15px, transparent 16px),
+           radial-gradient(circle at 95% 84%, rgba(214,140,86,.32) 0 20px, transparent 21px),
+           radial-gradient(circle at 88% 92%, rgba(214,140,86,.2) 0 13px, transparent 14px);
+    --resBg:radial-gradient(circle at 50% -10%, rgba(226,168,124,.32), transparent 60%), linear-gradient(175deg,#fffdf8,#faeee0);
+    --resBorder:#d9a37f; --resTitle:#a4532f; --resBody:#5d4636; --resMuted:#b39a86; --resBless:#b5794f;
+  }
+  #stageCard[data-theme="celadon"]{
+    --s1:#2f7d78; --s2:#3f9490; --rim:#276a66; --rim2:rgba(232,247,242,.9);
+    --char:#f0fbf7; --nmc:rgba(240,251,247,.78);
+    --hubA:#fbfffd; --hubB:#eef7f3; --hubC:#dfece7;
+    --outfit:#2f7d78; --trim:#e8c07d; --shoeline:#1f5a56;
+    --stageBg:radial-gradient(circle at 50% 42%, rgba(190,228,216,.6), transparent 64%), linear-gradient(180deg,#f7fbf9,#e9f3ee);
+    --deco:radial-gradient(circle at 90% 10%, rgba(120,180,168,.35) 0 26px, transparent 27px),
+           radial-gradient(circle at 82% 16%, rgba(120,180,168,.22) 0 14px, transparent 15px),
+           radial-gradient(circle at 8% 88%, rgba(120,180,168,.28) 0 22px, transparent 23px);
+    --resBg:radial-gradient(circle at 50% -10%, rgba(160,214,202,.35), transparent 60%), linear-gradient(175deg,#fbfffd,#eef8f3);
+    --resBorder:#7fb3ad; --resTitle:#276a66; --resBody:#4a5f5c; --resMuted:#8fa9a4; --resBless:#4f8a86;
+  }
+  #stageCard[data-theme="star"]{
+    --s1:#1e2a56; --s2:#2c3a70; --rim:#16204a; --rim2:rgba(190,205,255,.5);
+    --char:#f8ecc8; --nmc:rgba(248,236,200,.75);
+    --hubA:#3a4a86; --hubB:#26305f; --hubC:#18204a;
+    --outfit:#c1272d; --trim:#e8c07d; --shoeline:#8d161e;
+    --stageBg:radial-gradient(circle at 50% 42%, rgba(96,116,196,.5), transparent 66%), linear-gradient(180deg,#161f42,#0c132e);
+    --deco:radial-gradient(circle at 8% 14%, #fff 0 1.6px, transparent 2.2px),
+           radial-gradient(circle at 26% 8%, #ffe9b0 0 1.2px, transparent 1.8px),
+           radial-gradient(circle at 46% 18%, #fff 0 1px, transparent 1.6px),
+           radial-gradient(circle at 68% 6%, #d8e2ff 0 1.4px, transparent 2px),
+           radial-gradient(circle at 88% 20%, #fff 0 1.2px, transparent 1.8px),
+           radial-gradient(circle at 14% 46%, #fff 0 1px, transparent 1.6px),
+           radial-gradient(circle at 92% 52%, #ffe9b0 0 1.1px, transparent 1.7px),
+           radial-gradient(circle at 4% 76%, #fff 0 1.4px, transparent 2px),
+           radial-gradient(circle at 78% 86%, #d8e2ff 0 1.2px, transparent 1.8px),
+           radial-gradient(circle at 34% 94%, #fff 0 1px, transparent 1.6px),
+           radial-gradient(circle at 86% 12%, rgba(255,244,206,.95) 0 13px, rgba(255,244,206,.16) 14px 26px, transparent 27px);
+    --resBg:radial-gradient(circle at 50% -10%, rgba(232,192,125,.26), transparent 60%), linear-gradient(175deg,#1d2749,#131a38);
+    --resBorder:#5a6690; --resTitle:#f6e8c6; --resBody:#d5cfbe; --resMuted:#8d93ae; --resBless:#e8c07d;
+  }
+  #stageCard[data-theme="garden"]{
+    --s1:#7aa356; --s2:#8cb266; --rim:#5f8743; --rim2:rgba(250,255,232,.9);
+    --char:#fdffe9; --nmc:rgba(253,255,233,.82);
+    --hubA:#fefff6; --hubB:#f2f8e2; --hubC:#e5eed2;
+    --outfit:#d9743f; --trim:#f2e0b0; --shoeline:#8b5a2b;
+    --stageBg:linear-gradient(180deg,#fafdf2 0%,#eef7db 58%,#dceec1 100%);
+    --deco:radial-gradient(circle at 10% 8%, rgba(255,214,120,.55) 0 18px, transparent 19px),
+           radial-gradient(circle at 8% 88%, rgba(255,255,255,.9) 0 4px, transparent 4.8px),
+           radial-gradient(circle at 16% 92%, rgba(255,180,196,.9) 0 4px, transparent 4.8px),
+           radial-gradient(circle at 24% 87%, rgba(255,255,255,.9) 0 3.4px, transparent 4.2px),
+           radial-gradient(circle at 84% 90%, rgba(255,180,196,.85) 0 4px, transparent 4.8px),
+           radial-gradient(circle at 92% 86%, rgba(255,255,255,.9) 0 3.6px, transparent 4.4px);
+    --resBg:radial-gradient(circle at 50% -10%, rgba(180,214,150,.35), transparent 60%), linear-gradient(175deg,#fefff8,#f1f8e2);
+    --resBorder:#a8c98b; --resTitle:#4f7a35; --resBody:#4f5c42; --resMuted:#93a383; --resBless:#6c8c4c;
+  }
+  .baby .outfit{fill:var(--outfit);transition:fill .4s}
+  .baby .outfit-line{stroke:var(--trim)}
+  .baby .shoe{fill:var(--outfit);stroke:var(--shoeline)}
+  .baby .lock{fill:var(--trim);stroke:var(--shoeline)}
+  .baby .lockline{stroke:var(--trim)}
+  .baby .locktxt{fill:var(--trim)}
+
+  /* ===== 场景切换 ===== */
+  .scene-bar{display:flex;align-items:flex-start;gap:8px;margin:0 0 2px}
+  .scene-bar .sb-k{
+    flex:0 0 auto;font-size:9.5px;letter-spacing:.16em;color:#b39664;
+    padding-top:8px;line-height:1;text-transform:uppercase;
+  }
+  .scene-tabs{display:flex;flex-wrap:wrap;gap:6px;flex:1;padding:1px 0}
+  .scene-tab{
+    border:1px solid rgba(216,171,99,.55);background:#fffdf7;color:#9a8064;
+    font-size:11.5px;letter-spacing:.04em;padding:5px 11px;border-radius:999px;cursor:pointer;
+    transition:all .25s;font-family:var(--sans);white-space:nowrap;
+  }
+  .scene-tab.on{
+    background:linear-gradient(160deg,#c22a30,#8d161e);color:#fbeed4;border-color:transparent;
+    box-shadow:0 3px 10px rgba(140,20,26,.24);
+  }
+  .scene-tip{
+    font-size:11.5px;color:#9a8064;line-height:1.65;margin:5px 0 0;padding-left:2px;
+    transition:color .3s;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .scene-tip b{color:#8d161e;font-weight:600}
+
+
+  /* ===== 多视图 / 底部导航 ===== */
+  body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+  .view{display:none}
+  .view.on{display:block;animation:viewIn .34s cubic-bezier(.2,.7,.3,1) both}
+  @keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .sub-hero{
+    margin:0 -16px 18px;padding:30px 22px 22px;
+    border-radius:0 0 22px 22px;
+    background:
+      radial-gradient(circle at 86% -14%, rgba(216,171,99,.40), transparent 56%),
+      linear-gradient(172deg,#fffdf7 0%,#faf1e0 100%);
+    border-bottom:1px solid rgba(216,171,99,.45);
+  }
+  .sub-hero .sh-en{font-size:9px;letter-spacing:.3em;color:var(--gold-deep);margin-bottom:9px}
+  .sub-hero h1{font-family:var(--serif);font-size:25px;font-weight:700;letter-spacing:.16em;margin:0 0 9px;color:var(--red-deep)}
+  .sub-hero p{margin:0;font-size:13px;color:#7a6250;line-height:1.85}
+
+  .fine{font-size:11.5px;margin:14px 2px 0;line-height:1.8;color:#a2947f}
+  .view-tip{margin:14px 0 4px;text-align:center;font-size:12px;color:#a2947f;letter-spacing:.02em}
+  .view-nav{display:flex;justify-content:center;margin:4px 0 6px}
+  .lnk{
+    background:none;border:none;padding:0 2px;cursor:pointer;
+    font-family:inherit;font-size:12px;color:var(--red);
+    text-decoration:underline;text-underline-offset:3px;
+  }
+
+  .tabbar{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:60;
+    width:100%;max-width:640px;display:flex;
+    padding:7px 10px calc(7px + env(safe-area-inset-bottom));
+    background:rgba(255,252,245,.94);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-top:1px solid rgba(216,171,99,.5);
+    box-shadow:0 -6px 22px rgba(122,17,25,.08);
+  }
+  .tab{
+    flex:1;background:none;border:none;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    color:#b0a08c;font-family:var(--sans);font-size:10.5px;letter-spacing:.12em;
+    padding:3px 0;transition:color .25s;
+  }
+  .tab .tk{
+    width:28px;height:28px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:13px;font-weight:700;
+    border:1px solid rgba(216,171,99,.55);background:#fffdf7;color:#bcab95;
+    transition:all .28s;
+  }
+  .tab.on{color:var(--red);font-weight:600}
+  .tab.on .tk{
+    background:linear-gradient(160deg,#c22a30,#8d161e);color:#fbeed4;border-color:transparent;
+    box-shadow:0 3px 10px rgba(140,20,26,.30);transform:translateY(-1px);
+  }
+
+  @media (max-width:430px){
+    .item-grid{grid-template-columns:1fr}
+    .item-cell{align-items:center;padding:10px 11px}
+    .item-cell .tx span{font-size:11.5px}
+  }
+  @media (max-width:360px){
+    .btn{padding:12px 24px;font-size:14px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ===== 视图 1：抓周台 ===== -->
+  <section class="view on" id="view-play">
+  <!-- ===== 主视觉 ===== -->
+  <header class="hero hero-slim">
+    <div class="hero-inner">
+      <div class="hs-top">
+        <span class="hs-mark">抓周礼</span>
+        <span class="hs-sub">一岁一礼 · 一寸欢喜</span>
+      </div>
+      <div class="hs-meta">
+        <div class="name-box">
+          <label for="babyName">小名</label>
+          <input id="babyName" type="text" maxlength="8" placeholder="宝宝" autocomplete="off">
+        </div>
+        <span class="hero-date" id="heroDate"></span>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- ===== 抓周台 ===== -->
+  <section class="card" id="stageCard">
+    <div class="scene-bar">
+      <span class="sb-k">场景</span>
+      <div class="scene-tabs" id="sceneTabs"></div>
+    </div>
+    <p class="scene-tip" id="sceneTip"></p>
+
+    <div class="stage" id="stage">
+      <div class="deco"></div>
+      <div class="wheel-wrap">
+        <div class="pointer">
+          <svg width="34" height="46" viewBox="0 0 34 46">
+            <circle cx="17" cy="9" r="7" fill="#e8c07d" stroke="#8d161e" stroke-width="1.6"/>
+            <circle cx="17" cy="9" r="2.6" fill="#8d161e"/>
+            <path d="M17 44 L6 20 Q17 25 28 20 Z" fill="url(#pg)" stroke="#8d161e" stroke-width="1.6" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f6e2b8"/><stop offset="1" stop-color="#d8ab63"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <div class="wheel" id="wheel">
+          <div class="ring"></div>
+          <div class="ring-txt"></div>
+          <div class="labels" id="labels"></div>
+        </div>
+        <div class="hub">
+            <svg class="baby" id="baby" viewBox="0 0 160 176" aria-label="抓周的宝宝">
+              <!-- 地面阴影 -->
+              <ellipse cx="80" cy="166" rx="44" ry="7.5" fill="rgba(150,90,40,.14)"/>
+              <!-- 腿 -->
+              <g>
+                <ellipse cx="49" cy="147" rx="17" ry="12.5" fill="#ffe3cc" stroke="#eab99b" stroke-width="1.4" transform="rotate(-10 49 147)"/>
+                <ellipse cx="111" cy="147" rx="17" ry="12.5" fill="#ffe3cc" stroke="#eab99b" stroke-width="1.4" transform="rotate(10 111 147)"/>
+                <!-- 虎头鞋 -->
+                <path class="shoe" d="M30 150 q -4 9 6 11 h 18 q 7 -2 3 -11 z" fill="#c1272d" stroke="#8d161e" stroke-width="1.2"/>
+                <path class="shoe" d="M130 150 q 4 9 -6 11 h -18 q -7 -2 -3 -11 z" fill="#c1272d" stroke="#8d161e" stroke-width="1.2"/>
+                <circle cx="43" cy="152" r="2.4" fill="#fbeed4"/>
+                <circle cx="117" cy="152" r="2.4" fill="#fbeed4"/>
+              </g>
+              <!-- 身体 -->
+              <path d="M80 92 c -21 0 -31 12 -34 26 c -2 12 1 24 5 28 c 7 5 50 5 58 0 c 4 -5 6 -17 4 -28 c -3 -14 -12 -26 -33 -26 z"
+                    fill="#ffe3cc" stroke="#eab99b" stroke-width="1.4"/>
+              <!-- 肚兜 -->
+              <path class="outfit" d="M80 100 c -16 0 -25 8 -27 19 c -1 7 0 14 2 18 c 7 4 43 4 50 0 c 2 -4 3 -11 2 -18 c -2 -11 -11 -19 -27 -19 z"
+                    fill="#c1272d"/>
+              <path class="outfit-line" d="M80 100 c -16 0 -25 8 -27 19 c -1 7 0 14 2 18 c 7 4 43 4 50 0 c 2 -4 3 -11 2 -18 c -2 -11 -11 -19 -27 -19 z"
+                    fill="none" stroke="#e8c07d" stroke-width="2"/>
+              <text class="locktxt" x="80" y="130" text-anchor="middle" font-family="'Noto Serif SC',serif" font-size="17" font-weight="700" fill="#f6e2b8">福</text>
+              <!-- 手臂 -->
+              <path d="M50 112 q -16 10 -18 24" fill="none" stroke="#ffe3cc" stroke-width="10" stroke-linecap="round"/>
+              <path d="M110 112 q 16 10 18 24" fill="none" stroke="#ffe3cc" stroke-width="10" stroke-linecap="round"/>
+              <circle cx="32" cy="139" r="6" fill="#ffe3cc" stroke="#eab99b" stroke-width="1.2"/>
+              <circle cx="128" cy="139" r="6" fill="#ffe3cc" stroke="#eab99b" stroke-width="1.2"/>
+              <!-- 长命锁 -->
+              <path class="lockline" d="M68 96 q 12 8 24 0" fill="none" stroke="#e8c07d" stroke-width="2" stroke-linecap="round"/>
+              <circle class="lock" cx="80" cy="101" r="4.6" fill="#e8c07d" stroke="#b3863f" stroke-width="1"/>
+              <!-- 头发后层 -->
+              <circle cx="80" cy="62" r="39" fill="#4d3226"/>
+              <!-- 耳朵 -->
+              <circle cx="40" cy="64" r="8" fill="#ffe3cc" stroke="#eab99b" stroke-width="1.2"/>
+              <circle cx="120" cy="64" r="8" fill="#ffe3cc" stroke="#eab99b" stroke-width="1.2"/>
+              <!-- 脸 -->
+              <circle cx="80" cy="64" r="36" fill="#ffe9d6" stroke="#eab99b" stroke-width="1.2"/>
+              <!-- 刘海 -->
+              <path d="M45 55 q 12 -30 35 -30 q 23 0 35 30 q -10 -13 -20 -15 q -4 7 -15 7 q -11 0 -15 -7 q -10 2 -20 15 z"
+                    fill="#4d3226"/>
+              <!-- 呆毛 -->
+              <path d="M86 22 q 2 -12 11 -13 q -5 6 -4 12" fill="#4d3226" stroke="#4d3226" stroke-width="2.4" stroke-linejoin="round"/>
+              <!-- 揪揪 -->
+              <circle cx="38" cy="40" r="8.5" fill="#4d3226"/>
+              <circle cx="122" cy="40" r="8.5" fill="#4d3226"/>
+              <circle class="outfit" cx="38" cy="40" r="3" fill="#c1272d"/>
+              <circle class="outfit" cx="122" cy="40" r="3" fill="#c1272d"/>
+              <!-- 眉毛 -->
+              <path d="M62 52 q 7 -4 14 0" fill="none" stroke="#6b4a37" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M84 52 q 7 -4 14 0" fill="none" stroke="#6b4a37" stroke-width="2.2" stroke-linecap="round"/>
+              <!-- 眼睛 -->
+              <g class="eyes">
+                <ellipse cx="69" cy="66" rx="6.2" ry="7.6" fill="#3d2b22"/>
+                <ellipse cx="91" cy="66" rx="6.2" ry="7.6" fill="#3d2b22"/>
+                <circle cx="71" cy="63" r="2.1" fill="#fff"/>
+                <circle cx="93" cy="63" r="2.1" fill="#fff"/>
+              </g>
+              <!-- 腮红 -->
+              <ellipse class="blush" cx="57" cy="76" rx="7" ry="4.6" fill="#ff9d94"/>
+              <ellipse class="blush" cx="103" cy="76" rx="7" ry="4.6" fill="#ff9d94"/>
+              <!-- 鼻 / 嘴 -->
+              <ellipse cx="80" cy="73" rx="2" ry="1.6" fill="#e8a98d"/>
+              <path d="M74 81 q 6 6 12 0" fill="none" stroke="#c9705b" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+      </div>
+    </div>
+
+    <p class="stage-hint" id="stageHint"></p>
+
+    <div class="steps" id="steps">
+      <div class="step" data-s="0"><div class="dot">1</div><div class="lb">净手</div></div>
+      <div class="step" data-s="1"><div class="dot">2</div><div class="lb">新衣</div></div>
+      <div class="step" data-s="2"><div class="dot">3</div><div class="lb">祈福</div></div>
+      <div class="step" data-s="3"><div class="dot">4</div><div class="lb">抓周</div></div>
+      <div class="step" data-s="4"><div class="dot">5</div><div class="lb">解签</div></div>
+      <div class="step" data-s="5"><div class="dot">6</div><div class="lb">祝福</div></div>
+    </div>
+
+    <div class="result" id="result"></div>
+
+    <div class="panel" id="panel">
+      <div class="p-tag" id="pTag">准备 · 第一步</div>
+      <h3 id="pTitle">礼前准备</h3>
+      <p id="pDesc">准备一方桌布（红布最应景，也可换成你挑的那个场景）、温水一盆、红色新衣，以及十二样小物件。把桌布铺在桌上，让宝宝坐在中央，家人围坐两旁。</p>
+      <div class="hint" id="pHint">全程不看手机、不做提示，让宝宝自己去选——这才是抓周最珍贵的地方。</div>
+      <div class="panel-actions" id="pActions"></div>
+    </div>
+
+  </section>
+
+    <p class="view-tip">每一件小物都藏着一句祝福 · <button class="lnk" data-go="items">看十二样物件</button> ｜ <button class="lnk" data-go="flow">看抓周流程</button></p>
+  </section>
+
+  <!-- ===== 视图 2：十二样物件 ===== -->
+  <section class="view" id="view-items">
+    <div class="sub-hero">
+      <div class="sh-en">THE TWELVE · 十二样</div>
+      <h1>抓周物件</h1>
+      <p>物件不必贵重，取其寓意即可。传统以十二样为周，象征一年十二个月的圆满。</p>
+    </div>
+  <section class="card">
+    <div class="item-grid" id="itemGrid"></div>
+    <p class="fine">十二样是传统里最常见的一组。家里若有祖辈传下的小物件，也可以替换进来——寓意到了，就是好的。</p>
+  </section>
+    <div class="view-nav"><button class="btn ghost" data-go="flow">下一步 · 看抓周流程</button></div>
+  </section>
+
+  <!-- ===== 视图 3：抓周流程 ===== -->
+  <section class="view" id="view-flow">
+    <div class="sub-hero">
+      <div class="sh-en">RITUAL STEPS · 流程</div>
+      <h1>抓周流程</h1>
+      <p>古礼颇有讲究，如今可繁可简。核心只有一句：不乱、不催、不引导。</p>
+    </div>
+  <!-- ===== 流程详解 ===== -->
+  <section class="card flow-card">
+    <ol class="flow">
+      <li>
+        <div class="num">一</div>
+        <h4>净手 · 洗去尘埃</h4>
+        <p>备温水一盆，长辈抱宝宝洗手，边洗边念吉祥话：「小手洗一洗，聪明又伶俐。」取清爽干净、迎接福气之意。</p>
+      </li>
+      <li>
+        <div class="num">二</div>
+        <h4>换新衣 · 焕然一新</h4>
+        <p>换上红色新衣、虎头鞋，或戴上长命锁、银镯。红色辟邪纳吉，虎头寓意壮实无恙。</p>
+      </li>
+      <li>
+        <div class="num">三</div>
+        <h4>祭祖祈福 · 报一年平安</h4>
+        <p>长辈上香、告慰祖先，谢一年平安顺遂，为宝宝祈愿。现代家庭可简化为向祖辈敬茶、全家合影。</p>
+      </li>
+      <li>
+        <div class="num">四</div>
+        <h4>抓周 · 凭心而取</h4>
+        <p>十二样物件围成一圈，宝宝坐于中央。<em>不言语、不指点、不推让</em>，任宝宝自己去够、去摸、去抓。抓到先落到手里那件为凭；若反复抓取，以<em>第一件</em>为准。</p>
+      </li>
+      <li>
+        <div class="num">五</div>
+        <h4>解签 · 说吉祥话</h4>
+        <p>依所抓之物讲寓意，长辈说吉祥话、封红包。重点在于热热闹闹地把祝福说出来，不必当真论命。</p>
+      </li>
+      <li>
+        <div class="num">六</div>
+        <h4>分食祝福 · 礼成</h4>
+        <p>吃长寿面或周岁蛋糕，拍全家福，把抓到的物件与当日照片一起收进「抓周纪念封」，待长大再拆。</p>
+      </li>
+    </ol>
+  </section>
+
+
+  <!-- ===== 注意事项 ===== -->
+  <section class="card">
+    <div class="sec-head">
+      <h2>小心意</h2>
+      <span class="en">Good to Know</span>
+      <i class="line"></i>
+    </div>
+    <ul class="tips">
+      <li><b>挑时间：</b>选上午宝宝睡饱、吃饱、精神最好的时段，通常 20 分钟就能完成。</li>
+      <li><b>挑物件：</b>大小以宝宝一只手能握住为宜，无尖角、无小零件、不掉色，入口也安全。</li>
+      <li><b>不引导：</b>大人越起哄，宝宝越犹豫。安静看着，比什么都灵。</li>
+      <li><b>不较真：</b>抓周是祝福，不是预言。孩子的人生，比任何一件小物件都辽阔。</li>
+    </ul>
+  </section>
+
+
+  <footer>
+    <div class="dot-line"><i></i><span>周岁快乐</span><i></i></div>
+    愿你被世界温柔以待 · 愿你长成自己喜欢的样子
+  </footer>
+    <div class="view-nav"><button class="btn" data-go="play">回到抓周台</button></div>
+  </section>
+</div>
+
+<nav class="tabbar" id="tabbar">
+  <button class="tab on" data-v="play"><span class="tk">周</span>抓周</button>
+  <button class="tab" data-v="items"><span class="tk">物</span>十二样</button>
+  <button class="tab" data-v="flow"><span class="tk">礼</span>流程</button>
+</nav>
+
+<div class="confetti" id="confetti"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= 数据 ================= */
+  const ICONS = [
+    '<path d="M12 6.8C9.6 5.4 6.2 5.2 3.6 6.2V18c2.6-1 6-.8 8.4.6 2.4-1.4 5.8-1.6 8.4-.6V6.2c-2.6-1-6-.8-8.4.6z"/><path d="M12 6.8V18.6"/>',
+    '<path d="M16.5 4.2l3.3 3.3L9.4 17.9l-4.4 1.1 1.1-4.4z"/><path d="M14.3 6.4l3.3 3.3"/>',
+    '<rect x="4.6" y="11.6" width="14.8" height="8.4" rx="1.2"/><rect x="9.8" y="6" width="4.4" height="5.6" rx="1.1"/>',
+    '<rect x="4" y="5" width="16" height="14" rx="1.6"/><path d="M8 5v14M12 5v14M16 5v14"/><circle cx="8" cy="9.4" r="1.4"/><circle cx="12" cy="14.6" r="1.4"/><circle cx="16" cy="9.4" r="1.4"/>',
+    '<circle cx="12" cy="12" r="7.6"/><rect x="9.8" y="9.8" width="4.4" height="4.4" rx=".6"/>',
+    '<circle cx="12" cy="16.6" r="3.5"/><path d="M12 13.1V9.2"/><path d="M12 9.2C10.1 7.4 9.4 5.2 10 3.2c2 .6 2.9 2.6 2.5 5"/><path d="M12 9.4c2.2-.4 3.5-2 3.7-4-1.9 0-3.3 1.4-3.7 4z"/>',
+    '<path d="M8.8 20.4V9.8"/><path d="M12 20.4V7.6"/><path d="M15.2 20.4V9.8"/><path d="M8.8 9.8c-1.4-.4-2.3-1.5-2.3-2.9 1.4 0 2.3 1 2.3 2.9z"/><path d="M12 7.6c0-1.6.9-2.7 2.3-3 0 1.5-.8 2.7-2.3 3z"/><path d="M15.2 9.8c1.4 0 2.3-1.1 2.3-2.5-1.3 0-2.3 1-2.3 2.5z"/>',
+    '<path d="M12 3l2.6 2.9V14H9.4V5.9z"/><path d="M5.8 14h12.4"/><path d="M12 14v4.2"/><path d="M9.8 20.4h4.4"/>',
+    '<rect x="3.2" y="8.4" width="17.6" height="7.2" rx="1.2"/><path d="M7 8.4v3M10.2 8.4v4.2M13.4 8.4v3M16.6 8.4v4.2"/>',
+    '<path d="M3 17.6 8.2 6.2h9.4L21 17.6z"/><path d="M8.8 9.4h7.2M9.6 12.4h6.4M10.3 15.4h5.6"/>',
+    '<path d="M12 20.4c-3.7 0-6.4-2.5-6.4-6 0-4.2 3.6-7.6 6.4-9.8 2.8 2.2 6.4 5.6 6.4 9.8 0 3.5-2.7 6-6.4 6z"/><path d="M12 9.8c-1.2-1.4-.8-2.8.6-3.6"/>',
+    '<path d="M12 3.2v2.2"/><circle cx="12" cy="9.2" r="2.9"/><circle cx="12" cy="15.8" r="4.3"/>'
+  ];
+
+  const ITEMS = [
+    { ch:"书", nm:"书卷", title:"书", mean:"好学不倦",
+      desc:"一页一页翻过往，才知世界比想象更辽阔。抓书的孩子心静、好奇，喜欢追问「为什么」，日后多是读书明理、见识不凡的人。",
+      bless:"愿你手不释卷，书中自有千钟粟。" },
+    { ch:"笔", nm:"毛笔", title:"笔", mean:"妙笔生花",
+      desc:"手中有笔，心中有序。抓笔是文气之兆，孩子善于把想法说出来、写下来，长大后落笔成章，表达清楚、思路分明。",
+      bless:"愿你笔下有山河，落墨即生花。" },
+    { ch:"印", nm:"印章", title:"印章", mean:"掌印一方",
+      desc:"印者，信也。抓印的孩子多半心正、有主见，不轻易被旁人带走，长大能担事、可服众，是让人放心的那一个。",
+      bless:"愿你说话有人听，做事有人信。" },
+    { ch:"算", nm:"算盘", title:"算盘", mean:"心思玲珑",
+      desc:"算盘一响，黄金万两。抓算盘的孩子对数目、次序天生敏感，条理清楚，理家理财皆从容，是过日子的好手。",
+      bless:"愿你算得清世间账，也算得清心中愿。" },
+    { ch:"钱", nm:"铜钱", title:"铜钱", mean:"富贵盈门",
+      desc:"铜钱外圆内方，是富足，也是分寸。抓钱的孩子一生衣食少忧、财路通达，更难得的是懂得取舍，不为人情所困。",
+      bless:"愿你既富且仁，钱是底气，不是枷锁。" },
+    { ch:"葱", nm:"青葱", title:"葱", mean:"聪明伶俐",
+      desc:"葱者，聪也。青翠挺直，清亮灵动。抓葱的孩子反应快、记性好，是个一点就通的小机灵鬼，也常是家里的开心果。",
+      bless:"愿你眼里有光，心里有数。" },
+    { ch:"芹", nm:"芹菜", title:"芹", mean:"勤奋自持",
+      desc:"芹者，勤也。抓芹的孩子肯下笨功夫，不投机、不取巧；凡是认真做的事，日后都会有回响。",
+      bless:"愿你勤有所获，慢慢来，也是快。" },
+    { ch:"剑", nm:"木剑", title:"剑", mean:"侠气勇敢",
+      desc:"剑走正路，是护人的胆气。抓剑的孩子性子直、胆子大，遇事不躲、见不平会站出来，长大后多有担当。",
+      bless:"愿你手中有剑，心里有柔。" },
+    { ch:"尺", nm:"尺子", title:"尺", mean:"中正有度",
+      desc:"尺量长短，也量是非。抓尺的孩子讲道理、守规矩，公平感极强，长大多能持中而立，做事有分寸、说话有边界。",
+      bless:"愿你心中有把尺，量人也量己。" },
+    { ch:"琴", nm:"古琴", title:"琴", mean:"才艺出众",
+      desc:"琴声一动，满室春和。抓琴的孩子情感细腻、感受力强，多具艺术天分，一生懂美，也懂得如何安慰人。",
+      bless:"愿你被世界温柔以待，也有余音可赠人。" },
+    { ch:"食", nm:"寿桃", title:"食", mean:"衣食无忧",
+      desc:"抓食的孩子是有福的实在人，不折腾、不虚耗，懂得把日子过得热腾腾。一饭一蔬皆有滋味，是家里的定心丸。",
+      bless:"愿你三餐有味，四季有暖。" },
+    { ch:"葫", nm:"葫芦", title:"葫芦", mean:"福禄双全",
+      desc:"葫芦谐音「福禄」，腹中可盛良药。抓葫芦的孩子身体康健、心地慈悲，或与医道、济人一方有缘，走到哪儿都带着福气。",
+      bless:"愿你所到之处，皆是福地。" }
+  ];
+
+  const SCENES = [
+    { id:"classic", name:"红案明堂",
+      tip:"铺一方红桌布，挂两盏灯笼，案上摆十二样小物——最传统的做法，也最热闹。" },
+    { id:"home", name:"温馨客厅",
+      tip:"一块素色地毯、两盆绿植，等午后阳光斜进来，把抓周办成家里一个小小的仪式。" },
+    { id:"celadon", name:"青瓷雅集",
+      tip:"青瓷盘、素麻布、一枝花。安静一点，从容一点，也很好看。" },
+    { id:"star", name:"星空许愿",
+      tip:"关掉大灯，点起星星灯串，让宝宝在星光里挑一件属于自己的小小命运。" },
+    { id:"garden", name:"草坪野餐",
+      tip:"一块格纹野餐布铺在草地上，风一吹，连抓周都带着青草味。" }
+  ];
+
+  const STEPS = [
+    { tag:"第一礼 · 净手", title:"小手洗一洗，聪明又伶俐",
+      desc:"温水一盆，长辈一边替宝宝洗手，一边念：「小手洗一洗，聪明又伶俐；小手擦一擦，福气进家门。」古时沐浴更衣，是抓周前的第一件事。",
+      hint:"水别太烫，毛巾提前备好；宝宝不配合也没关系，意思到了就好。",
+      btn:"净手完成 · 换新衣", tap:"为宝宝净手" },
+    { tag:"第二礼 · 新衣", title:"换一身红，喜气上身",
+      desc:"换上红色新衣、虎头鞋，或为宝宝戴上长命锁。红色纳吉、虎头壮实，是最朴素也最郑重的期盼。",
+      hint:"这是拍照留念的最佳时机——宝宝刚换好衣服时，往往精神最好。",
+      btn:"穿戴齐整 · 祭祖祈福", tap:"换上新衣" },
+    { tag:"第三礼 · 祈福", title:"报一年平安，许一个愿",
+      desc:"长辈上香，或向祖辈敬茶，谢这一年平安顺遂；再为宝宝许一个愿：不求大富大贵，只愿无病无灾、平安长大。",
+      hint:"这一刻慢一点，把话真正说出来。孩子长大后会记得这份郑重。",
+      btn:"祈福完成 · 开始抓周", tap:"为宝宝祈福" },
+    { tag:"第四礼 · 抓周", title:"转盘一转，福气自来",
+      desc:"十二样物件已围成一圈，宝宝坐在中央。点一下转盘，看它停在哪里——指针所指，就是宝宝抓到的缘分。",
+      hint:"传统里是让宝宝自己伸手去抓；这里转动盘面，替宝宝先听个响儿。",
+      btn:"转动抓周盘", tap:"开始抓周", spin:true },
+    { tag:"第五礼 · 解签", title:"看看宝宝抓到了什么",
+      desc:"", hint:"抓周是祝福，不是预言。把它当作一句好听的话，替孩子收下。",
+      btn:"继续 · 分食祝福" },
+    { tag:"礼成 · 祝福", title:"周岁快乐",
+      desc:"长寿面上桌，周岁蛋糕点上蜡烛。全家合影一张，把今天抓到的物件和照片一起收进纪念封——等他长大，再拆开看。",
+      hint:"礼成之后，抱抱这个小人儿吧。一年了，你们都很了不起。",
+      btn:"再抓一次" }
+  ];
+
+  /* ================= 状态 ================= */
+  const state = { step:0, spinning:false, result:null, name:"宝宝", rot:0, muted:false };
+
+  const $ = id => document.getElementById(id);
+  const wheel = $("wheel"), labelsEl = $("labels"), baby = $("baby");
+  const panelEl = $("panel"), stageHintEl = $("stageHint");
+  const panel = { tag:$("pTag"), title:$("pTitle"), desc:$("pDesc"), hint:$("pHint"), actions:$("pActions") };
+  const resultEl = $("result");
+
+  /* ================= 音效 ================= */
+  let actx = null;
+  function tone(freq, dur, type, vol){
+    if(state.muted) return;
+    try{
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0, actx.currentTime);
+      g.gain.linearRampToValueAtTime(vol || .06, actx.currentTime + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + (dur || .25));
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + (dur || .25) + .05);
+    }catch(e){}
+  }
+  function chime(){
+    [660,880,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,.35,"sine",.055), i*110));
+  }
+
+  /* ================= 建盘 ================= */
+  function buildWheel(){
+    const n = ITEMS.length, step = 360/n;
+    let html = "";
+    ITEMS.forEach((it,i)=>{
+      const a = i*step + step/2;
+      html += '<div class="label" data-i="'+i+'" style="transform:translate(-50%,-50%) rotate('+a+'deg) translateY(calc(var(--w) * -0.388))">'
+            +   '<span class="ic"><svg viewBox="0 0 24 24">'+ICONS[i]+'</svg></span>'
+            +   '<span class="nm">'+it.nm+'</span>'
+            + '</div>';
+    });
+    labelsEl.innerHTML = html;
+  }
+
+  /* ================= 视图 ================= */
+  const VIEWS = ["play","items","flow"];
+  function goView(name, silent){
+    if(VIEWS.indexOf(name) < 0) name = "play";
+    document.querySelectorAll(".view").forEach(v=> v.classList.toggle("on", v.id === "view-" + name));
+    document.querySelectorAll(".tab").forEach(t=> t.classList.toggle("on", t.dataset.v === name));
+    if(!silent && history.replaceState) history.replaceState(null, "", "#" + name);
+    window.scrollTo(0, 0);
+  }
+
+  /* ================= 场景 ================= */
+  let sceneIdx = 0;
+  function applyScene(i){
+    sceneIdx = i;
+    const sc = SCENES[i];
+    const card = $("stageCard");
+    card.dataset.theme = sc.id;
+    document.querySelectorAll(".scene-tab").forEach((el,k)=> el.classList.toggle("on", k === i));
+    $("sceneTip").innerHTML = "<b>" + sc.name + "</b> · " + sc.tip;
+    tone(520,.08,"sine",.03);
+  }
+  function buildScenes(){
+    const box = $("sceneTabs");
+    box.innerHTML = SCENES.map((sc,i)=>
+      '<button class="scene-tab" data-i="'+i+'">'+sc.name+'</button>'
+    ).join("");
+    box.addEventListener("click", e=>{
+      const t = e.target.closest(".scene-tab");
+      if(!t) return;
+      applyScene(+t.dataset.i);
+    });
+    applyScene(0);
+  }
+
+  /* ================= 步骤渲染 ================= */
+  function renderSteps(){
+    document.querySelectorAll(".step").forEach(el=>{
+      const i = +el.dataset.s;
+      el.classList.toggle("done", i < state.step);
+      el.classList.toggle("active", i === state.step);
+    });
+  }
+
+  function goStep(n){
+    const last = STEPS.length - 1;
+    n = Math.max(0, Math.min(n, last));
+    const enteringFinal = (n === last && state.step !== last);
+    state.step = n;
+    renderSteps();
+    renderPanel();
+    if(n === 4 && state.result) showResult();   // 解签：面板让位给结果卡
+    if(n === last && state.result){             // 礼成：结果卡收起按钮，页脚收起
+      resultEl.classList.add("done");
+      if(enteringFinal){ confetti(); chime(); }
+      setTimeout(()=> panelEl.scrollIntoView({behavior:"smooth", block:"center"}), 260);
+    }
+    if(n !== last) resultEl.classList.remove("done");
+  }
+
+  function renderPanel(){
+    const s = STEPS[state.step];
+    const last = STEPS.length - 1;
+
+    // 转盘下方的引导：每一步都告诉用户"现在做什么、点哪里"
+    const sh = $("stageHint");
+    const hidePanel = (state.step === 4 && state.result);
+    if(state.spinning){
+      sh.innerHTML = '<b class="busy">转盘转动中…</b>';
+    }else if(!hidePanel && s.tap && state.step !== last){
+      sh.innerHTML = '<b>'+(s.spin?"◎ ":"▶ ")+'轻点转盘 · '+s.tap+'</b>';
+    }else{
+      sh.innerHTML = "";
+    }
+
+    // 抓周这一步给转盘加一层呼吸光，提示"现在点它"
+    $("stage").classList.toggle("ready", state.step === 3 && !state.result && !state.spinning);
+
+    // 解签这一步由结果卡承担内容，面板收起，避免同一份信息出现两遍
+    panelEl.style.display = hidePanel ? "none" : "";
+    if(hidePanel) return;
+
+    panel.tag.textContent = s.tag + " · 第 " + (state.step + 1) + " / " + STEPS.length + " 步";
+    panel.title.textContent = s.title;
+    panel.desc.textContent = s.desc || "";
+    panel.desc.style.display = s.desc ? "" : "none";
+    panel.hint.textContent = s.hint || "";
+    panel.hint.style.display = s.hint ? "" : "none";
+
+    let acts = "";
+    if(s.spin){
+      const dis = state.result || state.spinning;
+      acts = '<button class="btn" id="btnSpin" '+(dis?'disabled':'')+'>'
+           +   '<span class="ic">◎</span>'+(state.result?"已抓取":(state.spinning?"转盘转动中…":"转动抓周盘"))+'</button>';
+    }else if(state.step === last){
+      acts = '<button class="btn" id="btnAgain">再抓一次</button>'
+           + '<button class="btn ghost" id="btnFlow">看抓周流程</button>';
+    }else{
+      acts = '<button class="btn" id="btnNext">'+s.btn+'</button>';
+    }
+    panel.actions.innerHTML = acts;
+
+    const bs = $("btnSpin");
+    if(bs) bs.onclick = spin;
+    const bn = $("btnNext");
+    if(bn) bn.onclick = ()=> goStep(state.step + 1);
+    const ba = $("btnAgain");
+    if(ba) ba.onclick = reset;
+    const bf = $("btnFlow");
+    if(bf) bf.onclick = ()=> goView("flow");
+  }
+
+  /* ================= 转盘 ================= */
+  function spin(){
+    if(state.spinning || state.result) return;
+    state.spinning = true;
+    state.step = 3;           // 停在"抓周"这一步，转盘转完再进"解签"
+    renderSteps(); renderPanel();
+
+    baby.classList.remove("grab");
+    baby.classList.add("spinning");
+    tone(520,.12,"triangle",.04);
+
+    const n = ITEMS.length, seg = 360/n;
+    const k = Math.floor(Math.random()*n);
+    const center = k*seg + seg/2;
+    const jitter = (Math.random()-0.5) * (seg*0.42);
+    const turns = 5 + Math.floor(Math.random()*3);
+
+    const norm = ((state.rot % 360) + 360) % 360;
+    const need = (((-center - jitter) - norm) % 360 + 360) % 360;
+    const target = state.rot + turns*360 + need;
+
+    wheel.style.transition = "transform 4.6s cubic-bezier(.17,.72,.11,1)";
+    wheel.style.transform = "rotate(" + target + "deg)";
+    state.rot = target;
+
+    // 指针"哒哒"声
+    let ticks = 0;
+    const ticker = setInterval(()=>{ tone(1200,.03,"square",.012); if(++ticks>16) clearInterval(ticker); }, 240);
+
+    const onEnd = ()=>{
+      wheel.removeEventListener("transitionend", onEnd);
+      state.spinning = false;
+      state.result = ITEMS[k];
+      labelsEl.querySelectorAll(".label").forEach(el=>el.classList.toggle("win", +el.dataset.i === k));
+
+      baby.classList.remove("spinning");
+      baby.classList.add("grab");
+      chime();
+      sparkle();
+
+      setTimeout(()=>{
+        clearInterval(ticker);
+        goStep(4);
+      }, 820);
+    };
+    wheel.addEventListener("transitionend", onEnd);
+    // 兜底（部分环境不触发 transitionend）
+    setTimeout(()=>{ if(state.spinning) onEnd(); }, 5200);
+  }
+
+  function sparkle(){
+    const wrap = document.querySelector(".stage");
+    const rect = wrap.getBoundingClientRect();
+    for(let i=0;i<14;i++){
+      const s = document.createElement("i");
+      s.className = "spark";
+      s.style.left = (rect.width/2 + (Math.random()-.5)*60) + "px";
+      s.style.top  = (rect.height*0.18 + Math.random()*40) + "px";
+      const ang = Math.random()*Math.PI*2, d = 40 + Math.random()*60;
+      s.style.setProperty("--dx", Math.cos(ang)*d + "px");
+      s.style.setProperty("--dy", Math.sin(ang)*d + "px");
+      wrap.appendChild(s);
+      setTimeout(()=>s.remove(), 1000);
+    }
+  }
+
+  /* ================= 结果 ================= */
+  function showResult(){
+    if(!state.result) return;
+    const r = state.result;
+    const d = new Date();
+    const dateStr = d.getFullYear()+"."+String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getDate()).padStart(2,"0");
+    resultEl.innerHTML =
+      '<div class="r-top">抓 周 所 得</div>'
+      + '<div class="seal"><span>'+r.ch+'</span></div>'
+      + '<div class="r-item">'+state.name+'抓到了「'+r.title+'」</div>'
+      + '<div class="r-name">'+r.nm+' · 十二样之一</div>'
+      + '<div class="r-mean">'+r.mean+'</div>'
+      + '<p class="r-desc">'+r.desc+'</p>'
+      + '<div class="r-bless">'+r.bless+'</div>'
+      + '<div class="r-foot">'+state.name+' · 周岁抓周 · '+SCENES[sceneIdx].name+' · '+dateStr+'</div>'
+      + '<div class="r-actions">'
+      +   '<button class="btn" id="btnResultNext">继续 · 分食祝福</button>'
+      +   '<button class="btn ghost" id="btnResultAgain">再抓一次</button>'
+      + '</div>';
+    requestAnimationFrame(()=>{
+      resultEl.classList.add("show");
+      const n1 = $("btnResultNext"), n2 = $("btnResultAgain");
+      if(n1) n1.onclick = ()=> goStep(5);
+      if(n2) n2.onclick = reset;
+      resultEl.scrollIntoView({behavior:"smooth", block:"center"});
+    });
+  }
+
+  /* ================= 撒花 ================= */
+  function confetti(){
+    const box = $("confetti");
+    const colors = ["#c22a30","#d8ab63","#f2dcaa","#a8202a","#e8b04b","#f6e2b8"];
+    for(let i=0;i<54;i++){
+      const p = document.createElement("i");
+      p.style.left = Math.random()*100 + "vw";
+      p.style.background = colors[Math.floor(Math.random()*colors.length)];
+      p.style.animationDuration = (2.2 + Math.random()*2) + "s";
+      p.style.animationDelay = (Math.random()*1.2) + "s";
+      p.style.width = (5 + Math.random()*6) + "px";
+      p.style.height = (8 + Math.random()*10) + "px";
+      p.style.opacity = .9;
+      box.appendChild(p);
+    }
+    setTimeout(()=>{ box.innerHTML = ""; }, 6000);
+  }
+
+  /* ================= 重置 ================= */
+  function reset(){
+    state.step = 0; state.result = null; state.spinning = false;
+    labelsEl.querySelectorAll(".label").forEach(el=>el.classList.remove("win"));
+    resultEl.classList.remove("show","done");
+    resultEl.innerHTML = "";
+    panelEl.style.display = "";
+    baby.classList.remove("grab","spinning");
+    wheel.style.transition = "transform .8s ease";
+    wheel.style.transform = "rotate(0deg)";
+    state.rot = 0;
+    renderSteps(); renderPanel();
+    document.querySelector(".stage").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+
+  /* ================= 初始化 ================= */
+  function init(){
+    buildWheel();
+    buildScenes();
+
+    // 点转盘：开场 / 抓周
+    const stageEl = $("stage");
+    const stageTap = ()=>{
+      if(state.spinning) return;
+      if(state.step === 3 && !state.result){ spin(); return; }   // 抓周步：点转盘就转
+      if(state.step === STEPS.length - 1) return;                // 礼成后不再推进
+      goStep(state.step + 1);
+    };
+    stageEl.addEventListener("click", stageTap);
+    $("stageHint").addEventListener("click", stageTap);
+
+    // 视图切换
+    document.querySelectorAll("[data-go]").forEach(el=>{
+      el.addEventListener("click", ()=> goView(el.dataset.go));
+    });
+    document.getElementById("tabbar").addEventListener("click", e=>{
+      const t = e.target.closest(".tab");
+      if(t) goView(t.dataset.v);
+    });
+    window.addEventListener("hashchange", ()=> goView((location.hash||"").replace("#",""), true));
+    goView((location.hash||"").replace("#","") || "play", true);
+
+    renderSteps();
+    renderPanel();
+
+    // 日期
+    const d = new Date();
+    const wd = ["日","一","二","三","四","五","六"][d.getDay()];
+    $("heroDate").textContent = d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日 · 星期"+wd;
+
+    // 名字
+    const inp = $("babyName");
+    inp.addEventListener("input", ()=>{
+      const v = inp.value.trim();
+      state.name = v || "宝宝";
+      $("stageLead").textContent = "十二样小物绕成一圈，"+state.name+"坐在中央。转盘一转，福气自来。";
+      if(state.result) showResult();
+    });
+
+    // 物品表
+    $("itemGrid").innerHTML = ITEMS.map(it=>
+      '<div class="item-cell"><div class="ch">'+it.ch+'</div>'
+      + '<div class="tx"><strong>'+it.nm+' · '+it.mean+'</strong>'
+      + '<span>'+it.desc.replace(/^/,"") + '</span></div></div>'
+    ).join("");
+
+    // 步骤条：点已完成的步骤可回看
+    document.querySelectorAll(".step").forEach(el=>{
+      el.addEventListener("click", ()=>{
+        const s = +el.dataset.s;
+        if(s > state.step) return;              // 不能跳过还没做的礼
+        if(s > 4 && !state.result) return;
+        goStep(s);
+      });
+    });
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init);
+  }else{
+    init();
+  }
+})();
+</script>
+</body>
+</html>

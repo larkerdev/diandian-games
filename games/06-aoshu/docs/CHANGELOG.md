@@ -2,6 +2,21 @@
 
 本项目所有重要变更均记录于此，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [2.0.0] - 2026-12-19
+
+### 新增
+
+- **组合模块**（`combination.html`，约 70 KB）：逻辑推理、数字谜与竖式、数独与填数、最值问题、操作与策略，5 专题 75 题。
+- **综合卷**（`comprehensive.html`，约 234 KB）：661 题池，每轮 10 题、限时 10 分钟，交卷后逐题回顾。
+- 单模块题量由 6 模块合计 661 题增至 7 模块合计 **736 题**。
+
+### 变更
+
+- 模块导航 `index.html` 换为八模块新版：`URLS` 全部改为本地相对路径（calc / number-theory / geometry / travel / application / counting / combination / comprehensive），`MODULES` 八项全部标记已上线。
+- `combination.html` / `comprehensive.html` 的 `HUB_URL` 由豆包线上 hub 改为 `index.html`，与其余六个模块一致，本地闭环。
+- 导航页移除原「线上版」豆包应用外链，合集变为**零外部请求**。
+- `project.json` 名称改为「奥数闯关 · 八大模块」，files 增至 9 项，统计更新为 8 模块 / 736 题 / 661 题池。
+
 ## [1.0.0] - 2026-12-16
 
 ### 归集到集合项目「点点的游戏和学习」

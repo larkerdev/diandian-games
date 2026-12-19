@@ -251,6 +251,40 @@
     line-height:1.75;text-align:center;
   }
 
+  /* ===== 自然拼读 ===== */
+  .phintrolead{
+    font-size:12.5px;color:#6b7290;line-height:1.75;
+    background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:4px;
+    box-shadow:0 4px 14px rgba(88,102,180,.07);
+  }
+  .phstage{
+    display:flex;align-items:baseline;gap:8px;margin:16px 4px 8px;
+  }
+  .phstage b{font-size:13.5px;color:#4a55c9;font-weight:800}
+  .phstage span{font-size:11px;color:#9aa2bd}
+  .pcard{min-height:clamp(250px,40vh,360px)}
+  .pcard .pmain{
+    font-size:clamp(34px,5.4vh,46px);font-weight:800;color:#3d47a8;letter-spacing:1px;margin-top:4px;
+  }
+  .pcard .psp{
+    font-size:15px;color:#8b93b0;letter-spacing:2px;margin-top:6px;
+  }
+  .pcard .ptip{
+    font-size:12.5px;color:#5f6786;line-height:1.75;margin-top:10px;padding:0 4px;
+  }
+  .pwords{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:14px;width:100%;max-width:100%}
+  .pw{
+    display:flex;flex-direction:column;align-items:center;gap:1px;
+    padding:9px 12px;border-radius:15px;border:0;background:#f3f5fe;
+    font-family:inherit;cursor:pointer;flex:0 0 auto;
+  }
+  .pw:active{background:#e8ecfc}
+  .pw .pwe{font-size:20px;line-height:1.1}
+  .pw b{font-size:13.5px;color:#3d47a8;font-weight:700}
+  .pw em{font-style:normal;font-size:10px;color:#9aa2c2}
+  .pw i{font-style:normal;font-size:10.5px;color:#8b93b0}
+  .pw.ploc{background:#ebe8ff}
+
   /* ===== 使用说明 ===== */
   .doc{display:flex;flex-direction:column;gap:12px;padding-bottom:8px;text-align:left}
   .dcard{
@@ -418,6 +452,7 @@
 <nav class="tabbar hide" id="tabbar">
   <button data-tab="books" class="on"><i>📚</i><span>课本</span></button>
   <button data-tab="themes"><i>🎨</i><span>主题</span></button>
+  <button data-tab="phonics"><i>🔤</i><span>拼读</span></button>
   <button data-tab="me"><i>👤</i><span>我的</span></button>
 </nav>
 
@@ -429,21 +464,22 @@
   /* 音标（美式 IPA，由 CMU 发音词典转换） */
   var IPA = {
     'afternoon':'ˌæftərˈnuːn','always':'ˈɔːˌlweɪz','ambulance':'ˈæmbjələns','america':'əˈmerəkə','angry':'ˈæŋɡri',
-    'answer':'ˈænsər','apple':'ˈæpəl','arm':'ˈɑːrm','aunt':'ˈænt','autumn':'ˈɔːtəm','avocado':'ˌævəˈkɑːdoʊ',
-    'baby':'ˈbeɪbi','badminton':'ˈbæˌdmɪntən','bag':'ˈbæɡ','ball':'ˈbɔːl','banana':'bəˈnænə',
-    'basketball':'ˈbæskəˌtbɔːl','bathroom':'ˈbæˌθruːm','beach':'ˈbiːtʃ','bear':'ˈber','bed':'ˈbed',
-    'bedroom':'ˈbeˌdruːm','bee':'ˈbiː','beef':'ˈbiːf','big':'ˈbɪɡ','bike':'ˈbaɪk','bird':'ˈbɜːrd',
+    'answer':'ˈænsər','ant':'ˈænt','apple':'ˈæpəl','arm':'ˈɑːrm','aunt':'ˈænt','autumn':'ˈɔːtəm',
+    'avocado':'ˌævəˈkɑːdoʊ','baby':'ˈbeɪbi','badminton':'ˈbæˌdmɪntən','bag':'ˈbæɡ','ball':'ˈbɔːl',
+    'banana':'bəˈnænə','basketball':'ˈbæskəˌtbɔːl','bathroom':'ˈbæˌθruːm','beach':'ˈbiːtʃ','bear':'ˈber',
+    'bed':'ˈbed','bedroom':'ˈbeˌdruːm','bee':'ˈbiː','beef':'ˈbiːf','big':'ˈbɪɡ','bike':'ˈbaɪk','bird':'ˈbɜːrd',
     'birthday':'ˈbɜːrˌθdeɪ','black':'ˈblæk','blue':'ˈbluː','blueberry':'ˈbluːˌberi','boat':'ˈboʊt','bone':'ˈboʊn',
-    'book':'ˈbʊk','bookstore':'ˈbʊˌkstɔːr','boy':'ˈbɔɪ','brain':'ˈbreɪn','bread':'ˈbred','brother':'ˈbrʌðər',
-    'brown':'ˈbraʊn','bus':'ˈbʌs','busy':'ˈbɪzi','butterfly':'ˈbʌtərˌflaɪ','buy':'ˈbaɪ','bye':'ˈbaɪ',
-    'cake':'ˈkeɪk','camel':'ˈkæməl','candy':'ˈkændi','canoe':'kəˈnuː','canteen':'kæˈntiːn','car':'ˈkɑːr',
-    'carrot':'ˈkærət','cat':'ˈkæt','chair':'ˈtʃer','cheap':'ˈtʃiːp','cheese':'ˈtʃiːz','cherry':'ˈtʃeri',
-    'chicken':'ˈtʃɪkən','china':'ˈtʃaɪnə','chinese':'tʃaɪˈniːz','chocolate':'ˈtʃɔːklət','cinema':'ˈsɪnəmə',
-    'city':'ˈsɪti','classroom':'ˈklæˌsruːm','clean':'ˈkliːn','clever':'ˈklevər','clock':'ˈklɑːk','cloud':'ˈklaʊd',
-    'cloudy':'ˈklaʊdi','coat':'ˈkoʊt','coconut':'ˈkoʊkəˌnʌt','coffee':'ˈkɑːfi','cold':'ˈkoʊld',
-    'computer':'kəˈmpjuːtər','cook':'ˈkʊk','cookie':'ˈkʊki','corn':'ˈkɔːrn','country':'ˈkʌntri','cousin':'ˈkʌzən',
-    'cow':'ˈkaʊ','crab':'ˈkræb','crayon':'ˈkreɪˌɑːn','crocodile':'ˈkrɑːkəˌdaɪl','crossing':'ˈkrɔːsɪŋ',
-    'cycling':'ˈsaɪkəlɪŋ','dad':'ˈdæd','dance':'ˈdæns','daughter':'ˈdɔːtər','deer':'ˈdɪr','desert':'ˈdezərt',
+    'book':'ˈbʊk','bookstore':'ˈbʊˌkstɔːr','box':'ˈbɑːks','boy':'ˈbɔɪ','brain':'ˈbreɪn','bread':'ˈbred',
+    'brother':'ˈbrʌðər','brown':'ˈbraʊn','bug':'ˈbʌɡ','bus':'ˈbʌs','busy':'ˈbɪzi','butterfly':'ˈbʌtərˌflaɪ',
+    'buy':'ˈbaɪ','bye':'ˈbaɪ','cake':'ˈkeɪk','camel':'ˈkæməl','candy':'ˈkændi','canoe':'kəˈnuː',
+    'canteen':'kæˈntiːn','car':'ˈkɑːr','carrot':'ˈkærət','cat':'ˈkæt','chair':'ˈtʃer','cheap':'ˈtʃiːp',
+    'cheese':'ˈtʃiːz','cherry':'ˈtʃeri','chick':'ˈtʃɪk','chicken':'ˈtʃɪkən','china':'ˈtʃaɪnə',
+    'chinese':'tʃaɪˈniːz','chocolate':'ˈtʃɔːklət','cinema':'ˈsɪnəmə','city':'ˈsɪti','classroom':'ˈklæˌsruːm',
+    'clean':'ˈkliːn','clever':'ˈklevər','clock':'ˈklɑːk','cloud':'ˈklaʊd','cloudy':'ˈklaʊdi','coat':'ˈkoʊt',
+    'coconut':'ˈkoʊkəˌnʌt','coffee':'ˈkɑːfi','cold':'ˈkoʊld','computer':'kəˈmpjuːtər','cook':'ˈkʊk',
+    'cookie':'ˈkʊki','corn':'ˈkɔːrn','country':'ˈkʌntri','cousin':'ˈkʌzən','cow':'ˈkaʊ','crab':'ˈkræb',
+    'crayon':'ˈkreɪˌɑːn','crocodile':'ˈkrɑːkəˌdaɪl','crossing':'ˈkrɔːsɪŋ','cup':'ˈkʌp','cycling':'ˈsaɪkəlɪŋ',
+    'dad':'ˈdæd','dance':'ˈdæns','daughter':'ˈdɔːtər','day':'ˈdeɪ','deer':'ˈdɪr','desert':'ˈdezərt',
     'desk':'ˈdesk','difficult':'ˈdɪfəkəlt','dinosaur':'ˈdaɪnəˌsɔːr','dirty':'ˈdɜːrti','doctor':'ˈdɑːktər',
     'dog':'ˈdɔːɡ','dolphin':'ˈdɑːlfən','door':'ˈdɔːr','draw':'ˈdrɔː','dream':'ˈdriːm','duck':'ˈdʌk','ear':'ˈiːr',
     'early':'ˈɜːrli','easy':'ˈiːzi','egg':'ˈeɡ','eight':'ˈeɪt','eighteen':'eɪˈtiːn','elbow':'ˈeˌlboʊ',
@@ -451,62 +487,1803 @@
     'eraser':'ɪˈreɪsər','evening':'ˈiːvnɪŋ','expensive':'ɪˈkspensɪv','eye':'ˈaɪ','face':'ˈfeɪs',
     'family':'ˈfæməli','fan':'ˈfæn','farmer':'ˈfɑːrmər','father':'ˈfɑːðər','ferry':'ˈferi','fifteen':'fɪˈftiːn',
     'fifty':'ˈfɪfti','finger':'ˈfɪŋɡər','finish':'ˈfɪnɪʃ','fire':'ˈfaɪər','fish':'ˈfɪʃ','five':'ˈfaɪv',
-    'floor':'ˈflɔːr','flower':'ˈflaʊər','foot':'ˈfʊt','football':'ˈfʊˌtbɔːl','forest':'ˈfɔːrəst',
+    'floor':'ˈflɔːr','flower':'ˈflaʊər','food':'ˈfuːd','foot':'ˈfʊt','football':'ˈfʊˌtbɔːl','forest':'ˈfɔːrəst',
     'forty':'ˈfɔːrti','four':'ˈfɔːr','fourteen':'ˈfɔːˈrtiːn','fox':'ˈfɑːks','friend':'ˈfrend',
     'friendly':'ˈfrendli','frog':'ˈfrɑːɡ','funny':'ˈfʌni','future':'ˈfjuːtʃər','giraffe':'dʒərˈæf',
-    'girl':'ˈɡɜːrl','glasses':'ˈɡlæsəz','glue':'ˈɡluː','gold':'ˈɡoʊld','good':'ˈɡʊd','grandma':'ˈɡrændmɑː',
-    'grandpa':'ˈɡræˌndpɑː','grape':'ˈɡreɪp','grass':'ˈɡræs','gray':'ˈɡreɪ','green':'ˈɡriːn','guitar':'ɡɪˈtɑːr',
-    'gym':'ˈdʒɪm','hair':'ˈher','hamburger':'ˈhæmbərɡər','hand':'ˈhænd','happy':'ˈhæpi','hat':'ˈhæt',
-    'head':'ˈhed','heart':'ˈhɑːrt','heavier':'ˈheviər','helicopter':'ˈhelɪˌkɑːptər','hello':'həˈloʊ',
-    'help':'ˈhelp','hi':'ˈhaɪ','hippo':'ˈhɪpoʊ','hobby':'ˈhɑːbi','holiday':'ˈhɑːləˌdeɪ','home':'ˈhoʊm',
-    'homework':'ˈhoʊˌmwɜːrk','honey':'ˈhʌni','hope':'ˈhoʊp','horse':'ˈhɔːrs','hospital':'ˈhɑːˌspɪtəl',
-    'hot':'ˈhɑːt','hundred':'ˈhʌndrəd','hungry':'ˈhʌŋɡri','husband':'ˈhʌzbənd','ice':'ˈaɪs',
-    'important':'ˌɪˈmpɔːrtənt','internet':'ˈɪntərˌnet','invite':'ˌɪˈnvaɪt','jet':'ˈdʒet','juice':'ˈdʒuːs',
-    'jump':'ˈdʒʌmp','kangaroo':'ˌkæŋɡərˈuː','key':'ˈkiː','kind':'ˈkaɪnd','kitchen':'ˈkɪtʃən','kite':'ˈkaɪt',
-    'kiwi':'ˈkiːwi','knee':'ˈniː','koala':'koʊˈɑːlə','lake':'ˈleɪk','language':'ˈlæŋɡwədʒ','late':'ˈleɪt',
-    'leaf':'ˈliːf','left':'ˈleft','leg':'ˈleɡ','lemon':'ˈlemən','lesson':'ˈlesən','letter':'ˈletər',
-    'library':'ˈlaɪbreˌriː','light':'ˈlaɪt','lion':'ˈlaɪən','lip':'ˈlɪp','mango':'ˈmæŋɡoʊ','map':'ˈmæp',
+    'girl':'ˈɡɜːrl','glasses':'ˈɡlæsəz','glue':'ˈɡluː','goat':'ˈɡoʊt','gold':'ˈɡoʊld','good':'ˈɡʊd',
+    'grandma':'ˈɡrændmɑː','grandpa':'ˈɡræˌndpɑː','grape':'ˈɡreɪp','grass':'ˈɡræs','gray':'ˈɡreɪ','green':'ˈɡriːn',
+    'guitar':'ɡɪˈtɑːr','gym':'ˈdʒɪm','hair':'ˈher','hamburger':'ˈhæmbərɡər','hand':'ˈhænd','happy':'ˈhæpi',
+    'hat':'ˈhæt','head':'ˈhed','heart':'ˈhɑːrt','heavier':'ˈheviər','helicopter':'ˈhelɪˌkɑːptər','hello':'həˈloʊ',
+    'help':'ˈhelp','hen':'ˈhen','hi':'ˈhaɪ','hippo':'ˈhɪpoʊ','hobby':'ˈhɑːbi','holiday':'ˈhɑːləˌdeɪ',
+    'home':'ˈhoʊm','homework':'ˈhoʊˌmwɜːrk','honey':'ˈhʌni','hope':'ˈhoʊp','horse':'ˈhɔːrs',
+    'hospital':'ˈhɑːˌspɪtəl','hot':'ˈhɑːt','hundred':'ˈhʌndrəd','hungry':'ˈhʌŋɡri','husband':'ˈhʌzbənd',
+    'ice':'ˈaɪs','important':'ˌɪˈmpɔːrtənt','internet':'ˈɪntərˌnet','invite':'ˌɪˈnvaɪt','jam':'ˈdʒæm',
+    'jeep':'ˈdʒiːp','jet':'ˈdʒet','juice':'ˈdʒuːs','jump':'ˈdʒʌmp','kangaroo':'ˌkæŋɡərˈuː','key':'ˈkiː',
+    'kind':'ˈkaɪnd','king':'ˈkɪŋ','kitchen':'ˈkɪtʃən','kite':'ˈkaɪt','kiwi':'ˈkiːwi','knee':'ˈniː',
+    'koala':'koʊˈɑːlə','lake':'ˈleɪk','language':'ˈlæŋɡwədʒ','late':'ˈleɪt','leaf':'ˈliːf','left':'ˈleft',
+    'leg':'ˈleɡ','lemon':'ˈlemən','lesson':'ˈlesən','letter':'ˈletər','library':'ˈlaɪbreˌriː','light':'ˈlaɪt',
+    'lion':'ˈlaɪən','lip':'ˈlɪp','long':'ˈlɔːŋ','lunch':'ˈlʌntʃ','mango':'ˈmæŋɡoʊ','map':'ˈmæp',
     'market':'ˈmɑːrkət','meat':'ˈmiːt','melon':'ˈmelən','milk':'ˈmɪlk','mom':'ˈmɑːm','money':'ˈmʌni',
-    'monkey':'ˈmʌŋki','moon':'ˈmuːn','morning':'ˈmɔːrnɪŋ','mother':'ˈmʌðər','motorcycle':'ˈmoʊtərˌsaɪkəl',
-    'mountain':'ˈmaʊntən','mouse':'ˈmaʊs','mouth':'ˈmaʊθ','mum':'ˈmʌm','museum':'mjuˈziːəm','name':'ˈneɪm',
-    'neck':'ˈnek','never':'ˈnevər','night':'ˈnaɪt','nine':'ˈnaɪn','nineteen':'ˈnaɪˈntiːn','noodle':'ˈnuːdəl',
-    'nose':'ˈnoʊz','notebook':'ˈnoʊˌtbʊk','nurse':'ˈnɜːrs','often':'ˈɔːfən','old':'ˈoʊld','olive':'ˈɑːləv',
-    'one':'ˈwʌn','onion':'ˈʌnjən','orange':'ˈɔːrəndʒ','owl':'ˈaʊl','panda':'ˈpændə','parents':'ˈperənts',
-    'park':'ˈpɑːrk','party':'ˈpɑːrti','peach':'ˈpiːtʃ','pear':'ˈper','pen':'ˈpen','pencil':'ˈpensəl',
-    'penguin':'ˈpeŋɡwən','pet':'ˈpet','phone':'ˈfoʊn','piano':'piˈænoʊ','picture':'ˈpɪktʃər','pig':'ˈpɪɡ',
-    'pineapple':'ˈpaɪˌnæpəl','pink':'ˈpɪŋk','pizza':'ˈpiːtsə','plane':'ˈpleɪn','play':'ˈpleɪ',
-    'playground':'ˈpleɪˌɡraʊnd','polite':'pəˈlaɪt','potato':'pəˈteɪˌtoʊ','practise':'ˈpræktɪs',
-    'present':'ˈprezənt','purple':'ˈpɜːrpəl','question':'ˈkwestʃən','quiet':'ˈkwaɪət','rabbit':'ˈræbət',
-    'rain':'ˈreɪn','rainbow':'ˈreɪˌnboʊ','rainy':'ˈreɪni','read':'ˈred','red':'ˈred','rice':'ˈraɪs',
-    'right':'ˈraɪt','river':'ˈrɪvər','robot':'ˈroʊˌbɑːt','rock':'ˈrɑːk','rocket':'ˈrɑːkət','ruler':'ˈruːlər',
-    'run':'ˈrʌn','sad':'ˈsæd','salad':'ˈsæləd','salt':'ˈsɔːlt','sand':'ˈsænd','sandwich':'ˈsændwɪtʃ',
-    'school':'ˈskuːl','schoolbag':'ˈskuːlˌbæɡ','science':'ˈsaɪəns','scissors':'ˈsɪzərz','scooter':'ˈskuːtər',
-    'sea':'ˈsiː','season':'ˈsiːzən','sell':'ˈsel','seven':'ˈsevən','seventeen':'ˈsevəˈntiːn','shark':'ˈʃɑːrk',
-    'sheep':'ˈʃiːp','ship':'ˈʃɪp','shoes':'ˈʃuːz','shop':'ˈʃɑːp','shorter':'ˈʃɔːrtər','shoulder':'ˈʃoʊldər',
-    'shy':'ˈʃaɪ','silver':'ˈsɪlvər','sing':'ˈsɪŋ','sister':'ˈsɪstər','six':'ˈsɪks','sixteen':'sɪˈkstiːn',
-    'skateboard':'ˈskeɪˌtbɔːrd','sky':'ˈskaɪ','sled':'ˈsled','small':'ˈsmɔːl','snake':'ˈsneɪk','snow':'ˈsnoʊ',
-    'sofa':'ˈsoʊfə','sometimes':'səˈmtaɪmz','son':'ˈsʌn','song':'ˈsɔːŋ','soup':'ˈsuːp','speak':'ˈspiːk',
-    'spring':'ˈsprɪŋ','squirrel':'ˈskwɜːrəl','star':'ˈstɑːr','storm':'ˈstɔːrm','straight':'ˈstreɪt',
-    'strawberry':'ˈstrɔːˌberi','street':'ˈstriːt','strict':'ˈstrɪkt','strong':'ˈstrɔːŋ','stronger':'ˈstrɔːŋər',
-    'student':'ˈstuːdənt','study':'ˈstʌdi','subway':'ˈsʌˌbweɪ','summer':'ˈsʌmər','sun':'ˈsʌn','sunny':'ˈsʌni',
-    'swim':'ˈswɪm','taller':'ˈtɔːlər','taxi':'ˈtæksi','tea':'ˈtiː','teacher':'ˈtiːtʃər','ten':'ˈten',
-    'thinner':'ˈθɪnər','thirsty':'ˈθɜːrsti','thirteen':'ˈθɜːrˈtiːn','thirty':'ˈθɜːrˌdiː','three':'ˈθriː',
-    'thumb':'ˈθʌm','thunder':'ˈθʌndər','ticket':'ˈtɪkət','tidy':'ˈtaɪdi','tiger':'ˈtaɪɡər','tired':'ˈtaɪərd',
-    'today':'təˈdeɪ','toe':'ˈtoʊ','tomato':'təˈmeɪˌtoʊ','tomorrow':'təˈmɑːˌroʊ','tongue':'ˈtʌŋ','tooth':'ˈtuːθ',
-    'toy':'ˈtɔɪ','tractor':'ˈtræktər','traffic':'ˈtræfɪk','train':'ˈtreɪn','travel':'ˈtrævəl','tree':'ˈtriː',
-    'truck':'ˈtrʌk','turtle':'ˈtɜːrtəl','twelve':'ˈtwelv','twenty':'ˈtwenti','twin':'ˈtwɪn','two':'ˈtuː',
-    'uncle':'ˈʌŋkəl','uniform':'ˈjuːnəˌfɔːrm','van':'ˈvæn','village':'ˈvɪlədʒ','violin':'vaɪəˈlɪn',
-    'visit':'ˈvɪzɪt','volcano':'vɑːˈlkeɪnoʊ','wall':'ˈwɔːl','warm':'ˈwɔːrm','wash':'ˈwɑːʃ','water':'ˈwɔːtər',
-    'watermelon':'ˈwɔːtərˌmelən','weather':'ˈweðər','weekend':'ˈwiːˌkend','whale':'ˈweɪl','white':'ˈwaɪt',
-    'wife':'ˈwaɪf','wind':'ˈwaɪnd','window':'ˈwɪndoʊ','windy':'ˈwɪndi','winter':'ˈwɪntər','wolf':'ˈwʊlf',
-    'world':'ˈwɜːrld','write':'ˈraɪt','yellow':'ˈjeloʊ','yesterday':'ˈjestərˌdeɪ','young':'ˈjʌŋ',
-    'younger':'ˈjʌŋɡər','zebra':'ˈziːbrə','zoo':'ˈzuː',
+    'monkey':'ˈmʌŋki','moon':'ˈmuːn','mop':'ˈmɑːp','morning':'ˈmɔːrnɪŋ','mother':'ˈmʌðər',
+    'motorcycle':'ˈmoʊtərˌsaɪkəl','mountain':'ˈmaʊntən','mouse':'ˈmaʊs','mouth':'ˈmaʊθ','mum':'ˈmʌm',
+    'museum':'mjuˈziːəm','name':'ˈneɪm','neck':'ˈnek','net':'ˈnet','never':'ˈnevər','night':'ˈnaɪt',
+    'nine':'ˈnaɪn','nineteen':'ˈnaɪˈntiːn','noodle':'ˈnuːdəl','nose':'ˈnoʊz','notebook':'ˈnoʊˌtbʊk',
+    'nurse':'ˈnɜːrs','nut':'ˈnʌt','often':'ˈɔːfən','old':'ˈoʊld','olive':'ˈɑːləv','one':'ˈwʌn','onion':'ˈʌnjən',
+    'orange':'ˈɔːrəndʒ','owl':'ˈaʊl','panda':'ˈpændə','parents':'ˈperənts','park':'ˈpɑːrk','party':'ˈpɑːrti',
+    'peach':'ˈpiːtʃ','pear':'ˈper','pen':'ˈpen','pencil':'ˈpensəl','penguin':'ˈpeŋɡwən','pet':'ˈpet',
+    'phone':'ˈfoʊn','piano':'piˈænoʊ','picture':'ˈpɪktʃər','pig':'ˈpɪɡ','pineapple':'ˈpaɪˌnæpəl','pink':'ˈpɪŋk',
+    'pizza':'ˈpiːtsə','plane':'ˈpleɪn','play':'ˈpleɪ','playground':'ˈpleɪˌɡraʊnd','polite':'pəˈlaɪt',
+    'potato':'pəˈteɪˌtoʊ','practise':'ˈpræktɪs','present':'ˈprezənt','purple':'ˈpɜːrpəl','queen':'ˈkwiːn',
+    'question':'ˈkwestʃən','quick':'ˈkwɪk','quiet':'ˈkwaɪət','rabbit':'ˈræbət','rain':'ˈreɪn',
+    'rainbow':'ˈreɪˌnboʊ','rainy':'ˈreɪni','read':'ˈred','red':'ˈred','rice':'ˈraɪs','right':'ˈraɪt',
+    'ring':'ˈrɪŋ','river':'ˈrɪvər','road':'ˈroʊd','robot':'ˈroʊˌbɑːt','rock':'ˈrɑːk','rocket':'ˈrɑːkət',
+    'ruler':'ˈruːlər','run':'ˈrʌn','sad':'ˈsæd','salad':'ˈsæləd','salt':'ˈsɔːlt','sand':'ˈsænd',
+    'sandwich':'ˈsændwɪtʃ','school':'ˈskuːl','schoolbag':'ˈskuːlˌbæɡ','science':'ˈsaɪəns','scissors':'ˈsɪzərz',
+    'scooter':'ˈskuːtər','sea':'ˈsiː','season':'ˈsiːzən','see':'ˈsiː','sell':'ˈsel','seven':'ˈsevən',
+    'seventeen':'ˈsevəˈntiːn','shark':'ˈʃɑːrk','sheep':'ˈʃiːp','ship':'ˈʃɪp','shoe':'ˈʃuː','shoes':'ˈʃuːz',
+    'shop':'ˈʃɑːp','short':'ˈʃɔːrt','shorter':'ˈʃɔːrtər','shoulder':'ˈʃoʊldər','shy':'ˈʃaɪ','silver':'ˈsɪlvər',
+    'sing':'ˈsɪŋ','sister':'ˈsɪstər','sit':'ˈsɪt','six':'ˈsɪks','sixteen':'sɪˈkstiːn','skateboard':'ˈskeɪˌtbɔːrd',
+    'sky':'ˈskaɪ','sled':'ˈsled','small':'ˈsmɔːl','snake':'ˈsneɪk','snow':'ˈsnoʊ','sock':'ˈsɑːk','sofa':'ˈsoʊfə',
+    'sometimes':'səˈmtaɪmz','son':'ˈsʌn','song':'ˈsɔːŋ','soup':'ˈsuːp','speak':'ˈspiːk','spring':'ˈsprɪŋ',
+    'squirrel':'ˈskwɜːrəl','star':'ˈstɑːr','storm':'ˈstɔːrm','straight':'ˈstreɪt','strawberry':'ˈstrɔːˌberi',
+    'street':'ˈstriːt','strict':'ˈstrɪkt','strong':'ˈstrɔːŋ','stronger':'ˈstrɔːŋər','student':'ˈstuːdənt',
+    'study':'ˈstʌdi','subway':'ˈsʌˌbweɪ','summer':'ˈsʌmər','sun':'ˈsʌn','sunny':'ˈsʌni','swim':'ˈswɪm',
+    'taller':'ˈtɔːlər','taxi':'ˈtæksi','tea':'ˈtiː','teacher':'ˈtiːtʃər','ten':'ˈten','that':'ˈðæt',
+    'think':'ˈθɪŋk','thinner':'ˈθɪnər','thirsty':'ˈθɜːrsti','thirteen':'ˈθɜːrˈtiːn','thirty':'ˈθɜːrˌdiː',
+    'this':'ˈðɪs','three':'ˈθriː','thumb':'ˈθʌm','thunder':'ˈθʌndər','ticket':'ˈtɪkət','tidy':'ˈtaɪdi',
+    'tiger':'ˈtaɪɡər','tired':'ˈtaɪərd','today':'təˈdeɪ','toe':'ˈtoʊ','tomato':'təˈmeɪˌtoʊ',
+    'tomorrow':'təˈmɑːˌroʊ','tongue':'ˈtʌŋ','tooth':'ˈtuːθ','top':'ˈtɑːp','toy':'ˈtɔɪ','tractor':'ˈtræktər',
+    'traffic':'ˈtræfɪk','train':'ˈtreɪn','travel':'ˈtrævəl','tree':'ˈtriː','truck':'ˈtrʌk','turtle':'ˈtɜːrtəl',
+    'twelve':'ˈtwelv','twenty':'ˈtwenti','twin':'ˈtwɪn','two':'ˈtuː','uncle':'ˈʌŋkəl','uniform':'ˈjuːnəˌfɔːrm',
+    'van':'ˈvæn','village':'ˈvɪlədʒ','violin':'vaɪəˈlɪn','visit':'ˈvɪzɪt','volcano':'vɑːˈlkeɪnoʊ','wall':'ˈwɔːl',
+    'warm':'ˈwɔːrm','wash':'ˈwɑːʃ','watch':'ˈwɑːtʃ','water':'ˈwɔːtər','watermelon':'ˈwɔːtərˌmelən',
+    'weather':'ˈweðər','weekend':'ˈwiːˌkend','whale':'ˈweɪl','what':'ˈwʌt','wheel':'ˈwiːl','when':'ˈwen',
+    'white':'ˈwaɪt','wife':'ˈwaɪf','wind':'ˈwaɪnd','window':'ˈwɪndoʊ','windy':'ˈwɪndi','winter':'ˈwɪntər',
+    'wolf':'ˈwʊlf','world':'ˈwɜːrld','write':'ˈraɪt','yellow':'ˈjeloʊ','yes':'ˈjes','yesterday':'ˈjestərˌdeɪ',
+    'yogurt':'ˈjoʊɡərt','young':'ˈjʌŋ','younger':'ˈjʌŋɡər','zebra':'ˈziːbrə','zero':'ˈzɪroʊ','zoo':'ˈzuː',
   };
   function ipaOf(w){ return IPA[String(w||'').toLowerCase()] || ''; }
   function ipaHTML(w){
     var p = ipaOf(w);
     if (!p) return '';
     return '<div class="ipa">/' + esc(p) + '/</div>';
+  }
+
+
+  /* ================= 自然拼读课程 ================= */
+  var PHONICS = [
+ {
+  "id": "p-alpha",
+  "stage": "第 1 步 · 字母音",
+  "name": "26 个字母音",
+  "icon": "🔤",
+  "sub": "每个字母怎么读",
+  "cards": [
+   {
+    "m": "A a",
+    "s": "/æ/",
+    "t": "嘴巴张大，短促的「艾」",
+    "w": [
+     {
+      "w": "apple",
+      "zh": "苹果",
+      "e": "🍎"
+     },
+     {
+      "w": "ant",
+      "zh": "蚂蚁",
+      "e": "🐜"
+     },
+     {
+      "w": "cat",
+      "zh": "猫",
+      "e": "🐱"
+     }
+    ]
+   },
+   {
+    "m": "B b",
+    "s": "/b/",
+    "t": "双唇一碰就松开，不送气",
+    "w": [
+     {
+      "w": "ball",
+      "zh": "球",
+      "e": "⚽"
+     },
+     {
+      "w": "bag",
+      "zh": "书包",
+      "e": "🎒"
+     },
+     {
+      "w": "bee",
+      "zh": "蜜蜂",
+      "e": "🐝"
+     }
+    ]
+   },
+   {
+    "m": "C c",
+    "s": "/k/",
+    "t": "舌根顶住上颚再放开，像轻咳",
+    "w": [
+     {
+      "w": "cat",
+      "zh": "猫",
+      "e": "🐱"
+     },
+     {
+      "w": "cup",
+      "zh": "杯子",
+      "e": "🥤"
+     },
+     {
+      "w": "car",
+      "zh": "小汽车",
+      "e": "🚗"
+     }
+    ]
+   },
+   {
+    "m": "D d",
+    "s": "/d/",
+    "t": "舌尖抵住上牙床再放开",
+    "w": [
+     {
+      "w": "dog",
+      "zh": "狗",
+      "e": "🐶"
+     },
+     {
+      "w": "duck",
+      "zh": "鸭子",
+      "e": "🦆"
+     },
+     {
+      "w": "door",
+      "zh": "门",
+      "e": "🚪"
+     }
+    ]
+   },
+   {
+    "m": "E e",
+    "s": "/e/",
+    "t": "嘴巴半开，短促的「诶」",
+    "w": [
+     {
+      "w": "egg",
+      "zh": "鸡蛋",
+      "e": "🥚"
+     },
+     {
+      "w": "bed",
+      "zh": "床",
+      "e": "🛏️"
+     },
+     {
+      "w": "pen",
+      "zh": "钢笔",
+      "e": "🖊️"
+     }
+    ]
+   },
+   {
+    "m": "F f",
+    "s": "/f/",
+    "t": "上牙轻咬下唇，吹气不振动",
+    "w": [
+     {
+      "w": "fish",
+      "zh": "鱼",
+      "e": "🐟"
+     },
+     {
+      "w": "five",
+      "zh": "五",
+      "e": "5️⃣"
+     },
+     {
+      "w": "face",
+      "zh": "脸",
+      "e": "😊"
+     }
+    ]
+   },
+   {
+    "m": "G g",
+    "s": "/ɡ/",
+    "t": "舌根顶住再放开，声带振动",
+    "w": [
+     {
+      "w": "goat",
+      "zh": "山羊",
+      "e": "🐐"
+     },
+     {
+      "w": "girl",
+      "zh": "女孩",
+      "e": "👧"
+     },
+     {
+      "w": "bag",
+      "zh": "书包",
+      "e": "🎒"
+     }
+    ]
+   },
+   {
+    "m": "H h",
+    "s": "/h/",
+    "t": "像对着手哈气",
+    "w": [
+     {
+      "w": "hat",
+      "zh": "帽子",
+      "e": "🎩"
+     },
+     {
+      "w": "hand",
+      "zh": "手",
+      "e": "✋"
+     },
+     {
+      "w": "horse",
+      "zh": "马",
+      "e": "🐴"
+     }
+    ]
+   },
+   {
+    "m": "I i",
+    "s": "/ɪ/",
+    "t": "短促的「衣」，不要拖长",
+    "w": [
+     {
+      "w": "pig",
+      "zh": "猪",
+      "e": "🐷"
+     },
+     {
+      "w": "six",
+      "zh": "六",
+      "e": "6️⃣"
+     },
+     {
+      "w": "fish",
+      "zh": "鱼",
+      "e": "🐟"
+     }
+    ]
+   },
+   {
+    "m": "J j",
+    "s": "/dʒ/",
+    "t": "「知」的浊音",
+    "w": [
+     {
+      "w": "jam",
+      "zh": "果酱",
+      "e": "🍯"
+     },
+     {
+      "w": "juice",
+      "zh": "果汁",
+      "e": "🧃"
+     },
+     {
+      "w": "jeep",
+      "zh": "吉普车",
+      "e": "🚙"
+     }
+    ]
+   },
+   {
+    "m": "K k",
+    "s": "/k/",
+    "t": "和 c 同音，舌根送气",
+    "w": [
+     {
+      "w": "key",
+      "zh": "钥匙",
+      "e": "🔑"
+     },
+     {
+      "w": "kite",
+      "zh": "风筝",
+      "e": "🪁"
+     },
+     {
+      "w": "king",
+      "zh": "国王",
+      "e": "🤴"
+     }
+    ]
+   },
+   {
+    "m": "L l",
+    "s": "/l/",
+    "t": "舌尖抵上牙床，声音从舌两侧出",
+    "w": [
+     {
+      "w": "lion",
+      "zh": "狮子",
+      "e": "🦁"
+     },
+     {
+      "w": "leg",
+      "zh": "腿",
+      "e": "🦵"
+     },
+     {
+      "w": "milk",
+      "zh": "牛奶",
+      "e": "🥛"
+     }
+    ]
+   },
+   {
+    "m": "M m",
+    "s": "/m/",
+    "t": "双唇闭合，鼻音",
+    "w": [
+     {
+      "w": "moon",
+      "zh": "月亮",
+      "e": "🌙"
+     },
+     {
+      "w": "map",
+      "zh": "地图",
+      "e": "🗺️"
+     },
+     {
+      "w": "mum",
+      "zh": "妈妈",
+      "e": "👩"
+     }
+    ]
+   },
+   {
+    "m": "N n",
+    "s": "/n/",
+    "t": "舌尖抵上牙床，鼻音",
+    "w": [
+     {
+      "w": "nose",
+      "zh": "鼻子",
+      "e": "👃"
+     },
+     {
+      "w": "net",
+      "zh": "网",
+      "e": "🥅"
+     },
+     {
+      "w": "nine",
+      "zh": "九",
+      "e": "9️⃣"
+     }
+    ]
+   },
+   {
+    "m": "O o",
+    "s": "/ɑ/",
+    "t": "嘴巴张大，短促的「奥」",
+    "w": [
+     {
+      "w": "dog",
+      "zh": "狗",
+      "e": "🐶"
+     },
+     {
+      "w": "box",
+      "zh": "盒子",
+      "e": "📦"
+     },
+     {
+      "w": "hot",
+      "zh": "热的",
+      "e": "🔥"
+     }
+    ]
+   },
+   {
+    "m": "P p",
+    "s": "/p/",
+    "t": "双唇一碰，送气不振动",
+    "w": [
+     {
+      "w": "pig",
+      "zh": "猪",
+      "e": "🐷"
+     },
+     {
+      "w": "pen",
+      "zh": "钢笔",
+      "e": "🖊️"
+     },
+     {
+      "w": "apple",
+      "zh": "苹果",
+      "e": "🍎"
+     }
+    ]
+   },
+   {
+    "m": "Q q",
+    "s": "/kw/",
+    "t": "q 后面总跟 u，读「kw」",
+    "w": [
+     {
+      "w": "queen",
+      "zh": "女王",
+      "e": "👑"
+     },
+     {
+      "w": "quick",
+      "zh": "快的",
+      "e": "⚡"
+     },
+     {
+      "w": "quiet",
+      "zh": "安静的",
+      "e": "🤫"
+     }
+    ]
+   },
+   {
+    "m": "R r",
+    "s": "/r/",
+    "t": "舌尖卷起，不要碰上颚",
+    "w": [
+     {
+      "w": "rabbit",
+      "zh": "兔子",
+      "e": "🐰"
+     },
+     {
+      "w": "red",
+      "zh": "红色",
+      "e": "🔴"
+     },
+     {
+      "w": "rain",
+      "zh": "雨",
+      "e": "🌧️"
+     }
+    ]
+   },
+   {
+    "m": "S s",
+    "s": "/s/",
+    "t": "像蛇吐信，不振动",
+    "w": [
+     {
+      "w": "sun",
+      "zh": "太阳",
+      "e": "☀️"
+     },
+     {
+      "w": "six",
+      "zh": "六",
+      "e": "6️⃣"
+     },
+     {
+      "w": "bus",
+      "zh": "公共汽车",
+      "e": "🚌"
+     }
+    ]
+   },
+   {
+    "m": "T t",
+    "s": "/t/",
+    "t": "舌尖抵上牙床，送气",
+    "w": [
+     {
+      "w": "tiger",
+      "zh": "老虎",
+      "e": "🐯"
+     },
+     {
+      "w": "ten",
+      "zh": "十",
+      "e": "🔟"
+     },
+     {
+      "w": "cat",
+      "zh": "猫",
+      "e": "🐱"
+     }
+    ]
+   },
+   {
+    "m": "U u",
+    "s": "/ʌ/",
+    "t": "短促的「啊」，嘴放松",
+    "w": [
+     {
+      "w": "sun",
+      "zh": "太阳",
+      "e": "☀️"
+     },
+     {
+      "w": "bus",
+      "zh": "公共汽车",
+      "e": "🚌"
+     },
+     {
+      "w": "cup",
+      "zh": "杯子",
+      "e": "🥤"
+     }
+    ]
+   },
+   {
+    "m": "V v",
+    "s": "/v/",
+    "t": "上牙咬下唇，声带振动",
+    "w": [
+     {
+      "w": "van",
+      "zh": "货车",
+      "e": "🚐"
+     },
+     {
+      "w": "five",
+      "zh": "五",
+      "e": "5️⃣"
+     },
+     {
+      "w": "seven",
+      "zh": "七",
+      "e": "7️⃣"
+     }
+    ]
+   },
+   {
+    "m": "W w",
+    "s": "/w/",
+    "t": "嘴唇收圆再放开",
+    "w": [
+     {
+      "w": "water",
+      "zh": "水",
+      "e": "💧"
+     },
+     {
+      "w": "window",
+      "zh": "窗户",
+      "e": "🪟"
+     },
+     {
+      "w": "watch",
+      "zh": "手表",
+      "e": "⌚"
+     }
+    ]
+   },
+   {
+    "m": "X x",
+    "s": "/ks/",
+    "t": "k 和 s 连着读",
+    "w": [
+     {
+      "w": "box",
+      "zh": "盒子",
+      "e": "📦"
+     },
+     {
+      "w": "six",
+      "zh": "六",
+      "e": "6️⃣"
+     },
+     {
+      "w": "fox",
+      "zh": "狐狸",
+      "e": "🦊"
+     }
+    ]
+   },
+   {
+    "m": "Y y",
+    "s": "/j/",
+    "t": "像「耶」的开头",
+    "w": [
+     {
+      "w": "yellow",
+      "zh": "黄色",
+      "e": "💛"
+     },
+     {
+      "w": "yes",
+      "zh": "是",
+      "e": "✅"
+     },
+     {
+      "w": "yogurt",
+      "zh": "酸奶",
+      "e": "🥣"
+     }
+    ]
+   },
+   {
+    "m": "Z z",
+    "s": "/z/",
+    "t": "像蜜蜂嗡嗡，声带振动",
+    "w": [
+     {
+      "w": "zoo",
+      "zh": "动物园",
+      "e": "🦓"
+     },
+     {
+      "w": "zebra",
+      "zh": "斑马",
+      "e": "🦓"
+     },
+     {
+      "w": "zero",
+      "zh": "零",
+      "e": "0️⃣"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "p-a",
+  "stage": "第 2 步 · 短元音",
+  "name": "元音 a",
+  "icon": "🍎",
+  "sub": "/æ/ 拼读练习",
+  "cards": [
+   {
+    "m": "cat",
+    "s": "/æ/",
+    "t": "a 在词中间发短音 /æ/，嘴巴张大约两指宽｜试着连读：cat",
+    "w": [
+     {
+      "w": "cat",
+      "zh": "猫",
+      "e": "🐱"
+     }
+    ],
+    "sp": "c · a · t"
+   },
+   {
+    "m": "hat",
+    "s": "/æ/",
+    "t": "a 在词中间发短音 /æ/，嘴巴张大约两指宽｜试着连读：hat",
+    "w": [
+     {
+      "w": "hat",
+      "zh": "帽子",
+      "e": "🎩"
+     }
+    ],
+    "sp": "h · a · t"
+   },
+   {
+    "m": "bag",
+    "s": "/æ/",
+    "t": "a 在词中间发短音 /æ/，嘴巴张大约两指宽｜试着连读：bag",
+    "w": [
+     {
+      "w": "bag",
+      "zh": "书包",
+      "e": "🎒"
+     }
+    ],
+    "sp": "b · a · g"
+   },
+   {
+    "m": "map",
+    "s": "/æ/",
+    "t": "a 在词中间发短音 /æ/，嘴巴张大约两指宽｜试着连读：map",
+    "w": [
+     {
+      "w": "map",
+      "zh": "地图",
+      "e": "🗺️"
+     }
+    ],
+    "sp": "m · a · p"
+   },
+   {
+    "m": "fan",
+    "s": "/æ/",
+    "t": "a 在词中间发短音 /æ/，嘴巴张大约两指宽｜试着连读：fan",
+    "w": [
+     {
+      "w": "fan",
+      "zh": "风扇",
+      "e": "🌀"
+     }
+    ],
+    "sp": "f · a · n"
+   },
+   {
+    "m": "jam",
+    "s": "/æ/",
+    "t": "a 在词中间发短音 /æ/，嘴巴张大约两指宽｜试着连读：jam",
+    "w": [
+     {
+      "w": "jam",
+      "zh": "果酱",
+      "e": "🍯"
+     }
+    ],
+    "sp": "j · a · m"
+   }
+  ]
+ },
+ {
+  "id": "p-e",
+  "stage": "第 2 步 · 短元音",
+  "name": "元音 e",
+  "icon": "🥚",
+  "sub": "/e/ 拼读练习",
+  "cards": [
+   {
+    "m": "pen",
+    "s": "/e/",
+    "t": "e 发短音 /e/，嘴巴半开、嘴角向两边｜试着连读：pen",
+    "w": [
+     {
+      "w": "pen",
+      "zh": "钢笔",
+      "e": "🖊️"
+     }
+    ],
+    "sp": "p · e · n"
+   },
+   {
+    "m": "red",
+    "s": "/e/",
+    "t": "e 发短音 /e/，嘴巴半开、嘴角向两边｜试着连读：red",
+    "w": [
+     {
+      "w": "red",
+      "zh": "红色",
+      "e": "🔴"
+     }
+    ],
+    "sp": "r · e · d"
+   },
+   {
+    "m": "bed",
+    "s": "/e/",
+    "t": "e 发短音 /e/，嘴巴半开、嘴角向两边｜试着连读：bed",
+    "w": [
+     {
+      "w": "bed",
+      "zh": "床",
+      "e": "🛏️"
+     }
+    ],
+    "sp": "b · e · d"
+   },
+   {
+    "m": "ten",
+    "s": "/e/",
+    "t": "e 发短音 /e/，嘴巴半开、嘴角向两边｜试着连读：ten",
+    "w": [
+     {
+      "w": "ten",
+      "zh": "十",
+      "e": "🔟"
+     }
+    ],
+    "sp": "t · e · n"
+   },
+   {
+    "m": "hen",
+    "s": "/e/",
+    "t": "e 发短音 /e/，嘴巴半开、嘴角向两边｜试着连读：hen",
+    "w": [
+     {
+      "w": "hen",
+      "zh": "母鸡",
+      "e": "🐔"
+     }
+    ],
+    "sp": "h · e · n"
+   },
+   {
+    "m": "net",
+    "s": "/e/",
+    "t": "e 发短音 /e/，嘴巴半开、嘴角向两边｜试着连读：net",
+    "w": [
+     {
+      "w": "net",
+      "zh": "网",
+      "e": "🥅"
+     }
+    ],
+    "sp": "n · e · t"
+   }
+  ]
+ },
+ {
+  "id": "p-i",
+  "stage": "第 2 步 · 短元音",
+  "name": "元音 i",
+  "icon": "🐷",
+  "sub": "/ɪ/ 拼读练习",
+  "cards": [
+   {
+    "m": "pig",
+    "s": "/ɪ/",
+    "t": "i 发短音 /ɪ/，短促的「衣」，不要拖长｜试着连读：pig",
+    "w": [
+     {
+      "w": "pig",
+      "zh": "猪",
+      "e": "🐷"
+     }
+    ],
+    "sp": "p · i · g"
+   },
+   {
+    "m": "six",
+    "s": "/ɪ/",
+    "t": "i 发短音 /ɪ/，短促的「衣」，不要拖长｜试着连读：six",
+    "w": [
+     {
+      "w": "six",
+      "zh": "六",
+      "e": "6️⃣"
+     }
+    ],
+    "sp": "s · i · x"
+   },
+   {
+    "m": "big",
+    "s": "/ɪ/",
+    "t": "i 发短音 /ɪ/，短促的「衣」，不要拖长｜试着连读：big",
+    "w": [
+     {
+      "w": "big",
+      "zh": "大的",
+      "e": "🐘"
+     }
+    ],
+    "sp": "b · i · g"
+   },
+   {
+    "m": "sit",
+    "s": "/ɪ/",
+    "t": "i 发短音 /ɪ/，短促的「衣」，不要拖长｜试着连读：sit",
+    "w": [
+     {
+      "w": "sit",
+      "zh": "坐",
+      "e": "🪑"
+     }
+    ],
+    "sp": "s · i · t"
+   },
+   {
+    "m": "fish",
+    "s": "/ɪ/",
+    "t": "i 发短音 /ɪ/，短促的「衣」，不要拖长｜试着连读：fish",
+    "w": [
+     {
+      "w": "fish",
+      "zh": "鱼",
+      "e": "🐟"
+     }
+    ],
+    "sp": "f · i · s · h"
+   },
+   {
+    "m": "milk",
+    "s": "/ɪ/",
+    "t": "i 发短音 /ɪ/，短促的「衣」，不要拖长｜试着连读：milk",
+    "w": [
+     {
+      "w": "milk",
+      "zh": "牛奶",
+      "e": "🥛"
+     }
+    ],
+    "sp": "m · i · l · k"
+   }
+  ]
+ },
+ {
+  "id": "p-o",
+  "stage": "第 2 步 · 短元音",
+  "name": "元音 o",
+  "icon": "🐶",
+  "sub": "/ɑ/ 拼读练习",
+  "cards": [
+   {
+    "m": "dog",
+    "s": "/ɑ/",
+    "t": "o 发短音 /ɑ/，嘴巴张大、舌位靠后｜试着连读：dog",
+    "w": [
+     {
+      "w": "dog",
+      "zh": "狗",
+      "e": "🐶"
+     }
+    ],
+    "sp": "d · o · g"
+   },
+   {
+    "m": "box",
+    "s": "/ɑ/",
+    "t": "o 发短音 /ɑ/，嘴巴张大、舌位靠后｜试着连读：box",
+    "w": [
+     {
+      "w": "box",
+      "zh": "盒子",
+      "e": "📦"
+     }
+    ],
+    "sp": "b · o · x"
+   },
+   {
+    "m": "hot",
+    "s": "/ɑ/",
+    "t": "o 发短音 /ɑ/，嘴巴张大、舌位靠后｜试着连读：hot",
+    "w": [
+     {
+      "w": "hot",
+      "zh": "热的",
+      "e": "🔥"
+     }
+    ],
+    "sp": "h · o · t"
+   },
+   {
+    "m": "mop",
+    "s": "/ɑ/",
+    "t": "o 发短音 /ɑ/，嘴巴张大、舌位靠后｜试着连读：mop",
+    "w": [
+     {
+      "w": "mop",
+      "zh": "拖把",
+      "e": "🧹"
+     }
+    ],
+    "sp": "m · o · p"
+   },
+   {
+    "m": "fox",
+    "s": "/ɑ/",
+    "t": "o 发短音 /ɑ/，嘴巴张大、舌位靠后｜试着连读：fox",
+    "w": [
+     {
+      "w": "fox",
+      "zh": "狐狸",
+      "e": "🦊"
+     }
+    ],
+    "sp": "f · o · x"
+   },
+   {
+    "m": "top",
+    "s": "/ɑ/",
+    "t": "o 发短音 /ɑ/，嘴巴张大、舌位靠后｜试着连读：top",
+    "w": [
+     {
+      "w": "top",
+      "zh": "顶部",
+      "e": "⬆️"
+     }
+    ],
+    "sp": "t · o · p"
+   }
+  ]
+ },
+ {
+  "id": "p-u",
+  "stage": "第 2 步 · 短元音",
+  "name": "元音 u",
+  "icon": "☀️",
+  "sub": "/ʌ/ 拼读练习",
+  "cards": [
+   {
+    "m": "sun",
+    "s": "/ʌ/",
+    "t": "u 发短音 /ʌ/，短促放松的「啊」｜试着连读：sun",
+    "w": [
+     {
+      "w": "sun",
+      "zh": "太阳",
+      "e": "☀️"
+     }
+    ],
+    "sp": "s · u · n"
+   },
+   {
+    "m": "bus",
+    "s": "/ʌ/",
+    "t": "u 发短音 /ʌ/，短促放松的「啊」｜试着连读：bus",
+    "w": [
+     {
+      "w": "bus",
+      "zh": "公共汽车",
+      "e": "🚌"
+     }
+    ],
+    "sp": "b · u · s"
+   },
+   {
+    "m": "cup",
+    "s": "/ʌ/",
+    "t": "u 发短音 /ʌ/，短促放松的「啊」｜试着连读：cup",
+    "w": [
+     {
+      "w": "cup",
+      "zh": "杯子",
+      "e": "🥤"
+     }
+    ],
+    "sp": "c · u · p"
+   },
+   {
+    "m": "run",
+    "s": "/ʌ/",
+    "t": "u 发短音 /ʌ/，短促放松的「啊」｜试着连读：run",
+    "w": [
+     {
+      "w": "run",
+      "zh": "跑",
+      "e": "🏃"
+     }
+    ],
+    "sp": "r · u · n"
+   },
+   {
+    "m": "bug",
+    "s": "/ʌ/",
+    "t": "u 发短音 /ʌ/，短促放松的「啊」｜试着连读：bug",
+    "w": [
+     {
+      "w": "bug",
+      "zh": "小虫",
+      "e": "🐛"
+     }
+    ],
+    "sp": "b · u · g"
+   },
+   {
+    "m": "nut",
+    "s": "/ʌ/",
+    "t": "u 发短音 /ʌ/，短促放松的「啊」｜试着连读：nut",
+    "w": [
+     {
+      "w": "nut",
+      "zh": "坚果",
+      "e": "🥜"
+     }
+    ],
+    "sp": "n · u · t"
+   }
+  ]
+ },
+ {
+  "id": "p-sh",
+  "stage": "第 3 步 · 辅音组合",
+  "name": "sh 组合",
+  "icon": "🐚",
+  "sub": "/ʃ/",
+  "cards": [
+   {
+    "m": "ship",
+    "s": "/ʃ/",
+    "t": "sh 像让别人安静时的「嘘」",
+    "w": [
+     {
+      "w": "ship",
+      "zh": "轮船",
+      "e": "🚢"
+     }
+    ],
+    "sp": "s · h · i · p"
+   },
+   {
+    "m": "shop",
+    "s": "/ʃ/",
+    "t": "sh 像让别人安静时的「嘘」",
+    "w": [
+     {
+      "w": "shop",
+      "zh": "商店",
+      "e": "🏪"
+     }
+    ],
+    "sp": "s · h · o · p"
+   },
+   {
+    "m": "fish",
+    "s": "/ʃ/",
+    "t": "sh 像让别人安静时的「嘘」",
+    "w": [
+     {
+      "w": "fish",
+      "zh": "鱼",
+      "e": "🐟"
+     }
+    ],
+    "sp": "f · i · s · h"
+   },
+   {
+    "m": "sheep",
+    "s": "/ʃ/",
+    "t": "sh 像让别人安静时的「嘘」",
+    "w": [
+     {
+      "w": "sheep",
+      "zh": "绵羊",
+      "e": "🐑"
+     }
+    ],
+    "sp": "s · h · e · e · p"
+   },
+   {
+    "m": "shoe",
+    "s": "/ʃ/",
+    "t": "sh 像让别人安静时的「嘘」",
+    "w": [
+     {
+      "w": "shoe",
+      "zh": "鞋",
+      "e": "👟"
+     }
+    ],
+    "sp": "s · h · o · e"
+   }
+  ]
+ },
+ {
+  "id": "p-ch",
+  "stage": "第 3 步 · 辅音组合",
+  "name": "ch 组合",
+  "icon": "🧀",
+  "sub": "/tʃ/",
+  "cards": [
+   {
+    "m": "chair",
+    "s": "/tʃ/",
+    "t": "ch 是「吃」的开头，舌尖先抵上牙床",
+    "w": [
+     {
+      "w": "chair",
+      "zh": "椅子",
+      "e": "🪑"
+     }
+    ],
+    "sp": "c · h · a · i · r"
+   },
+   {
+    "m": "cheese",
+    "s": "/tʃ/",
+    "t": "ch 是「吃」的开头，舌尖先抵上牙床",
+    "w": [
+     {
+      "w": "cheese",
+      "zh": "奶酪",
+      "e": "🧀"
+     }
+    ],
+    "sp": "c · h · e · e · s · e"
+   },
+   {
+    "m": "lunch",
+    "s": "/tʃ/",
+    "t": "ch 是「吃」的开头，舌尖先抵上牙床",
+    "w": [
+     {
+      "w": "lunch",
+      "zh": "午餐",
+      "e": "🍱"
+     }
+    ],
+    "sp": "l · u · n · c · h"
+   },
+   {
+    "m": "chick",
+    "s": "/tʃ/",
+    "t": "ch 是「吃」的开头，舌尖先抵上牙床",
+    "w": [
+     {
+      "w": "chick",
+      "zh": "小鸡",
+      "e": "🐤"
+     }
+    ],
+    "sp": "c · h · i · c · k"
+   }
+  ]
+ },
+ {
+  "id": "p-th",
+  "stage": "第 3 步 · 辅音组合",
+  "name": "th 组合",
+  "icon": "3️⃣",
+  "sub": "/θ/",
+  "cards": [
+   {
+    "m": "three",
+    "s": "/θ/",
+    "t": "th 有两种读法：/θ/ 清音（three）、/ð/ 浊音（this）",
+    "w": [
+     {
+      "w": "three",
+      "zh": "三",
+      "e": "3️⃣"
+     }
+    ],
+    "sp": "t · h · r · e · e"
+   },
+   {
+    "m": "think",
+    "s": "/θ/",
+    "t": "th 有两种读法：/θ/ 清音（three）、/ð/ 浊音（this）",
+    "w": [
+     {
+      "w": "think",
+      "zh": "想",
+      "e": "🤔"
+     }
+    ],
+    "sp": "t · h · i · n · k"
+   },
+   {
+    "m": "mouth",
+    "s": "/θ/",
+    "t": "th 有两种读法：/θ/ 清音（three）、/ð/ 浊音（this）",
+    "w": [
+     {
+      "w": "mouth",
+      "zh": "嘴",
+      "e": "👄"
+     }
+    ],
+    "sp": "m · o · u · t · h"
+   },
+   {
+    "m": "this",
+    "s": "/θ/",
+    "t": "th 有两种读法：/θ/ 清音（three）、/ð/ 浊音（this）",
+    "w": [
+     {
+      "w": "this",
+      "zh": "这个",
+      "e": "👉"
+     }
+    ],
+    "sp": "t · h · i · s"
+   },
+   {
+    "m": "that",
+    "s": "/θ/",
+    "t": "th 有两种读法：/θ/ 清音（three）、/ð/ 浊音（this）",
+    "w": [
+     {
+      "w": "that",
+      "zh": "那个",
+      "e": "👈"
+     }
+    ],
+    "sp": "t · h · a · t"
+   }
+  ]
+ },
+ {
+  "id": "p-wh",
+  "stage": "第 3 步 · 辅音组合",
+  "name": "wh 组合",
+  "icon": "❓",
+  "sub": "/w/",
+  "cards": [
+   {
+    "m": "what",
+    "s": "/w/",
+    "t": "wh 里的 h 不发音，只读 /w/",
+    "w": [
+     {
+      "w": "what",
+      "zh": "什么",
+      "e": "❓"
+     }
+    ],
+    "sp": "w · h · a · t"
+   },
+   {
+    "m": "when",
+    "s": "/w/",
+    "t": "wh 里的 h 不发音，只读 /w/",
+    "w": [
+     {
+      "w": "when",
+      "zh": "什么时候",
+      "e": "⏰"
+     }
+    ],
+    "sp": "w · h · e · n"
+   },
+   {
+    "m": "white",
+    "s": "/w/",
+    "t": "wh 里的 h 不发音，只读 /w/",
+    "w": [
+     {
+      "w": "white",
+      "zh": "白色",
+      "e": "⚪"
+     }
+    ],
+    "sp": "w · h · i · t · e"
+   },
+   {
+    "m": "wheel",
+    "s": "/w/",
+    "t": "wh 里的 h 不发音，只读 /w/",
+    "w": [
+     {
+      "w": "wheel",
+      "zh": "轮子",
+      "e": "🛞"
+     }
+    ],
+    "sp": "w · h · e · e · l"
+   }
+  ]
+ },
+ {
+  "id": "p-ck",
+  "stage": "第 3 步 · 辅音组合",
+  "name": "ck 组合",
+  "icon": "🦆",
+  "sub": "/k/",
+  "cards": [
+   {
+    "m": "duck",
+    "s": "/k/",
+    "t": "ck 在词尾，k 只算一个音，读 /k/",
+    "w": [
+     {
+      "w": "duck",
+      "zh": "鸭子",
+      "e": "🦆"
+     }
+    ],
+    "sp": "d · u · c · k"
+   },
+   {
+    "m": "clock",
+    "s": "/k/",
+    "t": "ck 在词尾，k 只算一个音，读 /k/",
+    "w": [
+     {
+      "w": "clock",
+      "zh": "钟",
+      "e": "🕐"
+     }
+    ],
+    "sp": "c · l · o · c · k"
+   },
+   {
+    "m": "black",
+    "s": "/k/",
+    "t": "ck 在词尾，k 只算一个音，读 /k/",
+    "w": [
+     {
+      "w": "black",
+      "zh": "黑色",
+      "e": "⚫"
+     }
+    ],
+    "sp": "b · l · a · c · k"
+   },
+   {
+    "m": "sock",
+    "s": "/k/",
+    "t": "ck 在词尾，k 只算一个音，读 /k/",
+    "w": [
+     {
+      "w": "sock",
+      "zh": "袜子",
+      "e": "🧦"
+     }
+    ],
+    "sp": "s · o · c · k"
+   }
+  ]
+ },
+ {
+  "id": "p-ng",
+  "stage": "第 3 步 · 辅音组合",
+  "name": "ng 组合",
+  "icon": "👑",
+  "sub": "/ŋ/",
+  "cards": [
+   {
+    "m": "sing",
+    "s": "/ŋ/",
+    "t": "ng 是鼻音，舌根顶住上颚，像「嗯」的尾音",
+    "w": [
+     {
+      "w": "sing",
+      "zh": "唱歌",
+      "e": "🎤"
+     }
+    ],
+    "sp": "s · i · n · g"
+   },
+   {
+    "m": "king",
+    "s": "/ŋ/",
+    "t": "ng 是鼻音，舌根顶住上颚，像「嗯」的尾音",
+    "w": [
+     {
+      "w": "king",
+      "zh": "国王",
+      "e": "🤴"
+     }
+    ],
+    "sp": "k · i · n · g"
+   },
+   {
+    "m": "long",
+    "s": "/ŋ/",
+    "t": "ng 是鼻音，舌根顶住上颚，像「嗯」的尾音",
+    "w": [
+     {
+      "w": "long",
+      "zh": "长的",
+      "e": "📏"
+     }
+    ],
+    "sp": "l · o · n · g"
+   },
+   {
+    "m": "ring",
+    "s": "/ŋ/",
+    "t": "ng 是鼻音，舌根顶住上颚，像「嗯」的尾音",
+    "w": [
+     {
+      "w": "ring",
+      "zh": "戒指",
+      "e": "💍"
+     }
+    ],
+    "sp": "r · i · n · g"
+   }
+  ]
+ },
+ {
+  "id": "p-ai",
+  "stage": "第 4 步 · 元音组合",
+  "name": "ai / ay",
+  "icon": "🌧️",
+  "sub": "/eɪ/",
+  "cards": [
+   {
+    "m": "rain",
+    "s": "/eɪ/",
+    "t": "ai 在词中、ay 在词尾，都读 /eɪ/",
+    "w": [
+     {
+      "w": "rain",
+      "zh": "雨",
+      "e": "🌧️"
+     }
+    ],
+    "sp": "r · a · i · n"
+   },
+   {
+    "m": "train",
+    "s": "/eɪ/",
+    "t": "ai 在词中、ay 在词尾，都读 /eɪ/",
+    "w": [
+     {
+      "w": "train",
+      "zh": "火车",
+      "e": "🚆"
+     }
+    ],
+    "sp": "t · r · a · i · n"
+   },
+   {
+    "m": "play",
+    "s": "/eɪ/",
+    "t": "ai 在词中、ay 在词尾，都读 /eɪ/",
+    "w": [
+     {
+      "w": "play",
+      "zh": "玩",
+      "e": "🛝"
+     }
+    ],
+    "sp": "p · l · a · y"
+   },
+   {
+    "m": "day",
+    "s": "/eɪ/",
+    "t": "ai 在词中、ay 在词尾，都读 /eɪ/",
+    "w": [
+     {
+      "w": "day",
+      "zh": "白天",
+      "e": "☀️"
+     }
+    ],
+    "sp": "d · a · y"
+   }
+  ]
+ },
+ {
+  "id": "p-ee",
+  "stage": "第 4 步 · 元音组合",
+  "name": "ee / ea",
+  "icon": "🌳",
+  "sub": "/iː/",
+  "cards": [
+   {
+    "m": "see",
+    "s": "/iː/",
+    "t": "ee 和 ea 大多读长音 /iː/，声音拖长",
+    "w": [
+     {
+      "w": "see",
+      "zh": "看见",
+      "e": "👀"
+     }
+    ],
+    "sp": "s · e · e"
+   },
+   {
+    "m": "tree",
+    "s": "/iː/",
+    "t": "ee 和 ea 大多读长音 /iː/，声音拖长",
+    "w": [
+     {
+      "w": "tree",
+      "zh": "树",
+      "e": "🌳"
+     }
+    ],
+    "sp": "t · r · e · e"
+   },
+   {
+    "m": "tea",
+    "s": "/iː/",
+    "t": "ee 和 ea 大多读长音 /iː/，声音拖长",
+    "w": [
+     {
+      "w": "tea",
+      "zh": "茶",
+      "e": "🍵"
+     }
+    ],
+    "sp": "t · e · a"
+   },
+   {
+    "m": "read",
+    "s": "/iː/",
+    "t": "ee 和 ea 大多读长音 /iː/，声音拖长",
+    "w": [
+     {
+      "w": "read",
+      "zh": "读",
+      "e": "📖"
+     }
+    ],
+    "sp": "r · e · a · d"
+   }
+  ]
+ },
+ {
+  "id": "p-oo",
+  "stage": "第 4 步 · 元音组合",
+  "name": "oo",
+  "icon": "🌙",
+  "sub": "/uː/",
+  "cards": [
+   {
+    "m": "moon",
+    "s": "/uː/",
+    "t": "oo 常读长音 /uː/，嘴唇收圆",
+    "w": [
+     {
+      "w": "moon",
+      "zh": "月亮",
+      "e": "🌙"
+     }
+    ],
+    "sp": "m · o · o · n"
+   },
+   {
+    "m": "food",
+    "s": "/uː/",
+    "t": "oo 常读长音 /uː/，嘴唇收圆",
+    "w": [
+     {
+      "w": "food",
+      "zh": "食物",
+      "e": "🍚"
+     }
+    ],
+    "sp": "f · o · o · d"
+   },
+   {
+    "m": "school",
+    "s": "/uː/",
+    "t": "oo 常读长音 /uː/，嘴唇收圆",
+    "w": [
+     {
+      "w": "school",
+      "zh": "学校",
+      "e": "🏫"
+     }
+    ],
+    "sp": "s · c · h · o · o · l"
+   },
+   {
+    "m": "zoo",
+    "s": "/uː/",
+    "t": "oo 常读长音 /uː/，嘴唇收圆",
+    "w": [
+     {
+      "w": "zoo",
+      "zh": "动物园",
+      "e": "🦓"
+     }
+    ],
+    "sp": "z · o · o"
+   }
+  ]
+ },
+ {
+  "id": "p-oa",
+  "stage": "第 4 步 · 元音组合",
+  "name": "oa",
+  "icon": "🚤",
+  "sub": "/oʊ/",
+  "cards": [
+   {
+    "m": "boat",
+    "s": "/oʊ/",
+    "t": "oa 读 /oʊ/，嘴唇从圆到更圆",
+    "w": [
+     {
+      "w": "boat",
+      "zh": "小船",
+      "e": "🚤"
+     }
+    ],
+    "sp": "b · o · a · t"
+   },
+   {
+    "m": "coat",
+    "s": "/oʊ/",
+    "t": "oa 读 /oʊ/，嘴唇从圆到更圆",
+    "w": [
+     {
+      "w": "coat",
+      "zh": "外套",
+      "e": "🧥"
+     }
+    ],
+    "sp": "c · o · a · t"
+   },
+   {
+    "m": "goat",
+    "s": "/oʊ/",
+    "t": "oa 读 /oʊ/，嘴唇从圆到更圆",
+    "w": [
+     {
+      "w": "goat",
+      "zh": "山羊",
+      "e": "🐐"
+     }
+    ],
+    "sp": "g · o · a · t"
+   },
+   {
+    "m": "road",
+    "s": "/oʊ/",
+    "t": "oa 读 /oʊ/，嘴唇从圆到更圆",
+    "w": [
+     {
+      "w": "road",
+      "zh": "路",
+      "e": "🛣️"
+     }
+    ],
+    "sp": "r · o · a · d"
+   }
+  ]
+ },
+ {
+  "id": "p-ar",
+  "stage": "第 4 步 · 元音组合",
+  "name": "ar / or",
+  "icon": "⭐",
+  "sub": "/ɑːr/",
+  "cards": [
+   {
+    "m": "car",
+    "s": "/ɑːr/",
+    "t": "ar 读 /ɑːr/，or 读 /ɔːr/，都要卷舌",
+    "w": [
+     {
+      "w": "car",
+      "zh": "小汽车",
+      "e": "🚗"
+     }
+    ],
+    "sp": "c · a · r"
+   },
+   {
+    "m": "star",
+    "s": "/ɑːr/",
+    "t": "ar 读 /ɑːr/，or 读 /ɔːr/，都要卷舌",
+    "w": [
+     {
+      "w": "star",
+      "zh": "星星",
+      "e": "⭐"
+     }
+    ],
+    "sp": "s · t · a · r"
+   },
+   {
+    "m": "park",
+    "s": "/ɑːr/",
+    "t": "ar 读 /ɑːr/，or 读 /ɔːr/，都要卷舌",
+    "w": [
+     {
+      "w": "park",
+      "zh": "公园",
+      "e": "🏞️"
+     }
+    ],
+    "sp": "p · a · r · k"
+   },
+   {
+    "m": "horse",
+    "s": "/ɑːr/",
+    "t": "ar 读 /ɑːr/，or 读 /ɔːr/，都要卷舌",
+    "w": [
+     {
+      "w": "horse",
+      "zh": "马",
+      "e": "🐴"
+     }
+    ],
+    "sp": "h · o · r · s · e"
+   },
+   {
+    "m": "short",
+    "s": "/ɑːr/",
+    "t": "ar 读 /ɑːr/，or 读 /ɔːr/，都要卷舌",
+    "w": [
+     {
+      "w": "short",
+      "zh": "矮的",
+      "e": "📏"
+     }
+    ],
+    "sp": "s · h · o · r · t"
+   }
+  ]
+ }
+];
+  function phLesson(id){ for (var i=0;i<PHONICS.length;i++) if (PHONICS[i].id===id) return PHONICS[i]; return null; }
+  function phWords(les){
+    var seen={}, out=[];
+    les.cards.forEach(function(c){ c.w.forEach(function(o){ if(seen[o.w]) return; seen[o.w]=1; out.push({en:o.w, zh:o.zh, emoji:o.e, cat:les.id}); }); });
+    return out;
   }
 
   var CATS = [
@@ -969,6 +2746,7 @@
         SFX.tap();
         if (t === 'books') showBooks();
         else if (t === 'themes') showThemes();
+        else if (t === 'phonics') showPhonics();
         else showMe();
       });
     });
@@ -1120,7 +2898,202 @@
 
   function backToTab() {
     if (S.lastTab === 'themes') showThemes();
+    else if (S.lastTab === 'phonics') showPhonics();
     else showBooks();
+  }
+
+  /* ================= 自然拼读 ================= */
+  function showPhonics() {
+    stopSpeak();
+    CUR = 'phonics';
+    S.catId = null;
+    S.lastTab = 'phonics';
+    setTab(true, 'phonics');
+    topTitle.textContent = '自然拼读';
+    topMeta.textContent = '';
+    btnBack.classList.add('hidden');
+
+    var html = ''
+      + '<div class="phintrolead">从 26 个字母的本音开始，一步步学会把字母「拼读」成单词：字母音 → 短元音 → 辅音组合 → 元音组合。每课先学再看，学完可以练一关拼写。</div>';
+
+    var lastStage = '';
+    PHONICS.forEach(function (les) {
+      if (les.stage !== lastStage) {
+        if (lastStage) html += '</div>';
+        var cnt = PHONICS.filter(function (x) { return x.stage === les.stage; }).length;
+        html += '<div class="phstage"><b>' + les.stage + '</b><span>' + cnt + ' 课</span></div><div class="grid">';
+        lastStage = les.stage;
+      }
+      var words = phWords(les);
+      var pb = save.best[les.id];
+      html += ''
+        + '<button class="cat pcat" data-cat="' + les.id + '">'
+        + '  <span class="emoji">' + les.icon + '</span>'
+        + '  <span class="name">' + les.name + '</span>'
+        + '  <span class="sub">' + les.cards.length + ' 张卡片 · ' + words.length + ' 个例词</span>'
+        + '  <span class="stars">' + (pb
+          ? starsOf(pb.stars) + ' <em style="font-style:normal;color:#9aa2bd;font-size:11px">' + pb.score + '分</em>'
+          : '<em style="font-style:normal;color:#c9cfe3;font-size:11px">还没学过</em>') + '</span>'
+        + '</button>';
+    });
+    if (lastStage) html += '</div>';
+    view.innerHTML = html;
+
+    view.querySelectorAll('.cat').forEach(function (el) {
+      el.addEventListener('click', function () {
+        SFX.tap();
+        var les = phLesson(el.getAttribute('data-cat'));
+        if (les) openPhonicsLesson(les);
+      });
+    });
+  }
+
+  function openPhonicsLesson(les) {
+    S.phLessons = les;
+    S.phIdx = 0;
+    renderPhonicsCard();
+  }
+
+  function renderPhonicsCard() {
+    stopSpeak();
+    var les = S.phLessons;
+    if (!les) { showPhonics(); return; }
+    CUR = 'phonics-study';
+    S.lastTab = 'phonics';
+    setTab(false);
+    btnBack.classList.remove('hidden');
+    var c = les.cards[S.phIdx];
+    var total = les.cards.length;
+    var pct = Math.round(((S.phIdx + 1) / total) * 100);
+
+    // 单词卡：展示本课全部例词，当前词高亮；字母卡：展示该字母的例词
+    var chipList = [];
+    if (c.sp) {
+      var seenW = {};
+      les.cards.forEach(function (cc) {
+        if (!cc.sp) return;
+        cc.w.forEach(function (o) { if (!seenW[o.w]) { seenW[o.w] = 1; chipList.push(o); } });
+      });
+    } else {
+      chipList = c.w;
+    }
+    var chips = '';
+    chipList.forEach(function (o) {
+      chips += ''
+        + '<button class="pw' + (o.w === c.m ? ' ploc' : '') + '" data-w="' + esc(o.w) + '">'
+        + '  <span class="pwe">' + o.e + '</span>'
+        + '  <b>' + esc(o.w) + '</b>'
+        + (ipaOf(o.w) ? '<em>/' + esc(ipaOf(o.w)) + '/</em>' : '')
+        + '  <i>' + esc(o.zh) + '</i>'
+        + '</button>';
+    });
+
+    var head;
+    if (c.sp) {
+      head = ''
+        + '    <div class="pmain">' + esc(c.m) + '</div>'
+        + '    <div class="psp">' + esc(c.sp) + '</div>'
+        + (ipaOf(c.m) ? '<div class="ipa">/' + esc(ipaOf(c.m)) + '/</div>' : '')
+        + '    <div class="ptip">' + (c.s ? '目标音 ' + esc(c.s) + '｜' : '') + esc(c.t) + '</div>';
+    } else {
+      head = ''
+        + '    <div class="pmain">' + esc(c.m) + '</div>'
+        + (c.s ? '<div class="ipa">' + esc(c.s) + '</div>' : '')
+        + '    <div class="ptip">' + esc(c.t) + '</div>';
+    }
+
+    view.innerHTML = ''
+      + '<div class="study">'
+      + '  <div class="progress"><i style="width:' + pct + '%"></i></div>'
+      + '  <div class="card pcard">'
+      + '    <button class="spk" id="btnPhSpeak" aria-label="听发音">🔊</button>'
+      + head
+      + '    <div class="pwords">' + chips + '</div>'
+      + '  </div>'
+      + '  <p class="hintline">点单词听发音 ｜ 左右滑动也能翻页</p>'
+      + '  <div class="actions">'
+      + '    <button class="btn" id="btnPhPrev"' + (S.phIdx === 0 ? ' disabled' : '') + '>← 上一个</button>'
+      + '    <button class="btn primary" id="btnPhNext">' + (S.phIdx === total - 1 ? '学完了 →' : '下一个 →') + '</button>'
+      + '  </div>'
+      + '</div>';
+
+    topTitle.textContent = les.name;
+    topMeta.textContent = (S.phIdx + 1) + ' / ' + total;
+
+    var goPrev = function () {
+      if (S.phIdx <= 0) return;
+      SFX.back();
+      S.phIdx--;
+      renderPhonicsCard();
+    };
+    var goNext = function () {
+      SFX.tap();
+      if (S.phIdx < total - 1) {
+        S.phIdx++;
+        renderPhonicsCard();
+      } else {
+        renderPhonicsDone();
+      }
+    };
+
+    document.getElementById('btnPhSpeak').addEventListener('click', function () {
+      SFX.tap();
+      speak(c.w[0].w);
+    });
+    view.querySelectorAll('.pw').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (Date.now() - (S.swipeAt || 0) < 400) return;
+        SFX.tap();
+        speak(b.getAttribute('data-w'));
+      });
+    });
+    view.querySelector('.pcard').addEventListener('click', function (e) {
+      if (e.target.closest('.spk') || e.target.closest('.pw')) return;
+      if (Date.now() - (S.swipeAt || 0) < 400) return;
+      speak(c.w[0].w);
+    });
+    document.getElementById('btnPhPrev').addEventListener('click', goPrev);
+    document.getElementById('btnPhNext').addEventListener('click', goNext);
+
+    bindSwipe(view.querySelector('.study'), goNext, goPrev);
+
+    setTimeout(function () { speak(c.w[0].w); }, 260);
+  }
+
+  function renderPhonicsDone() {
+    stopSpeak();
+    var les = S.phLessons;
+    var n = phWords(les).length;
+    view.innerHTML = ''
+      + '<div class="result">'
+      + '  <div class="big">🔤</div>'
+      + '  <h2>' + esc(les.name) + ' 学完了</h2>'
+      + '  <div style="font-size:12.5px;color:#6b7290;line-height:1.7;margin-top:2px">'
+      + '    这一课有 ' + n + ' 个例词。想再看一遍，还是拼一拼试试？'
+      + '  </div>'
+      + '  <div class="row" style="margin-top:26px">'
+      + '    <button class="btn" id="btnPhAgain">再看一遍</button>'
+      + '    <button class="btn primary" id="btnPhQuiz">拼一拼 →</button>'
+      + '  </div>'
+      + '</div>';
+    topMeta.textContent = '';
+    document.getElementById('btnPhAgain').addEventListener('click', function () {
+      SFX.tap();
+      S.phIdx = 0;
+      renderPhonicsCard();
+    });
+    document.getElementById('btnPhQuiz').addEventListener('click', function () {
+      SFX.tap();
+      startPhonicsPractice(les);
+    });
+  }
+
+  function startPhonicsPractice(les) {
+    var q = shuffle(phWords(les));
+    q = q.slice(0, Math.min(8, q.length));
+    S.lastTab = 'phonics';
+    beginRound(q, les.id, les.name + ' 练习', '拼读', false);
   }
 
   /* ================= 我的 ================= */  /* ================= 我的 ================= */
@@ -1238,7 +3211,7 @@
     CUR = 'help';
     setTab(false);
     topTitle.textContent = '使用说明';
-    topMeta.textContent = 'v3 · 共 ' + ALL_WORDS.length + ' 个单词';
+    topMeta.textContent = 'v4 · ' + ALL_WORDS.length + ' 词 + ' + PHONICS.length + ' 节拼读';
     btnBack.classList.remove('hidden');
 
     view.innerHTML = ''
@@ -1253,7 +3226,7 @@
       + '<div class="dcard">'
       + '  <h4>🕹️ 怎么玩</h4>'
       + '  <ol>'
-      + '    <li>底部选 <span class="key">📚 课本</span> 或 <span class="key">🎨 主题</span>，点一个年级／分类。</li>'
+      + '    <li>底部四个页签：<span class="key">📚 课本</span>、<span class="key">🎨 主题</span>、<span class="key">🔤 拼读</span>、<span class="key">👤 我的</span>。前三个是玩法入口，点一个年级／分类／课程开始。</li>'
       + '    <li>选 <span class="key">🎮 闯关模式</span> 或 <span class="key">📖 学习模式</span>，开始这一关。</li>'
       + '    <li>依次点击字母块填入空格。填满后自动判定：绿色是拼对，红色抖动就要重拼。</li>'
       + '    <li>点最后一个已填的字母可以撤回一格；也可以用键盘直接打字。</li>'
@@ -1273,6 +3246,18 @@
       + '  <p><b>课本</b>：分人教版和外研社版，各 6 个年级，每个年级 24 个词。版本在课本页右上角下拉切换。</p>'
       + '  <p><b>主题</b>：水果、动物、颜色、数字、身体、学校、食物、交通、自然、家庭 10 个分类，另有 <b class="hl">混合挑战</b> 从全部单词里随机出题。</p>'
       + '  <p>「我的」里的三项统计（累计答题、一次拼对率、获得星星）按所有分类累计。</p>'
+      + '</div>'
+
+      + '<div class="dcard">'
+      + '  <h4>🔤 自然拼读怎么学</h4>'
+      + '  <p>「拼读」页是单独的一条学习线，按 4 步走：<b>字母音 → 短元音 → 辅音组合 → 元音组合</b>，共 17 课、100 多张卡片。</p>'
+      + '  <ul>'
+      + '    <li><b>第 1 步 字母音</b>：26 个字母各读什么（a 读 /æ/、b 读 /b/），每个字母配 3 个例词。</li>'
+      + '    <li><b>第 2 步 短元音</b>：a e i o u 五课，把 c-a-t 这样一个个音拼起来读成 cat。</li>'
+      + '    <li><b>第 3 步 辅音组合</b>：sh、ch、th、wh、ck、ng，两个辅音合起来发一个音。</li>'
+      + '    <li><b>第 4 步 元音组合</b>：ai/ay、ee/ea、oo、oa、ar/or 这些字母组合的固定读法。</li>'
+      + '  </ul>'
+      + '  <p>每课先看卡片（大字母 → 拆分 c · a · t → 音标 → 例词），可以左右滑动翻页、点例词听发音。学完可以选 <b class="hl">再看一遍</b> 或 <b class="hl">拼一拼</b>，拼一拼会拿这一课的例词出一关拼写题。</p>'
       + '</div>'
 
       + '<div class="dcard">'
@@ -1551,7 +3536,7 @@
     if (!el) return;
     var sx = 0, sy = 0, dx = 0, down = false, moved = false, pid = null;
 
-    function card() { return el.querySelector('.studycard'); }
+    function card() { return el.querySelector('.studycard') || el.querySelector('.pcard'); }
 
     el.addEventListener('pointerdown', function (e) {
       if (e.button !== 0) return;
@@ -1992,7 +3977,12 @@
       + '</div>';
 
     document.getElementById('btnHome').addEventListener('click', function () { SFX.tap(); backToTab(); });
-    document.getElementById('btnAgain').addEventListener('click', function () { SFX.tap(); startGame(S.catId, false); });
+    document.getElementById('btnAgain').addEventListener('click', function () {
+      SFX.tap();
+      var pl = phLesson(S.catId);
+      if (pl) startPhonicsPractice(pl);
+      else startGame(S.catId, false);
+    });
   }
 
   /* ================= 键盘 ================= */

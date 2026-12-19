@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>昆虫王国守卫战</title>
+<style>
+/* ============ 基础 ============ */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#bfe6f7;color:#22301c;min-height:100vh;
+  background-image:
+    radial-gradient(circle at 84% 8%,#fff6c9 0 62px,rgba(255,246,201,0) 63px),
+    linear-gradient(180deg,#a9dcf5 0%,#cdeafd 38%,#eaf9e2 100%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 40px;position:relative;z-index:2}
+/* 草坡 */
+.ground{position:fixed;left:0;right:0;bottom:0;height:130px;z-index:0;pointer-events:none;
+  background:radial-gradient(120% 100% at 50% 100%,#8fd66a 0 60%,rgba(143,214,106,0) 61%),
+             radial-gradient(90% 100% at 20% 100%,#7bc95a 0 55%,rgba(123,201,90,0) 56%),
+             radial-gradient(90% 100% at 85% 100%,#7bc95a 0 55%,rgba(123,201,90,0) 56%);}
+.cloud{position:fixed;background:#fff;border-radius:50%;opacity:.85;z-index:0;pointer-events:none;filter:blur(.2px)}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.c1{width:90px;height:42px;top:60px;left:-40px;animation:drift 42s linear infinite}
+.c1::before{width:52px;height:52px;top:-24px;left:14px}
+.c1::after{width:40px;height:40px;top:-16px;left:52px}
+.c2{width:70px;height:34px;top:140px;right:-30px;animation:drift 58s linear infinite reverse}
+.c2::before{width:44px;height:44px;top:-20px;left:10px}
+@keyframes drift{0%{transform:translateX(0)}100%{transform:translateX(130vw)}}
+
+/* ============ 通用组件 ============ */
+.card{background:#fffdf6;border:3px solid #22301c;border-radius:22px;box-shadow:6px 6px 0 rgba(34,48,28,.16);padding:16px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:3px solid #22301c;border-radius:18px;background:#ffd75e;color:#22301c;
+  font-size:18px;font-weight:800;padding:14px 18px;cursor:pointer;line-height:1.2;
+  box-shadow:0 5px 0 #b8891a;transition:transform .08s,box-shadow .08s;font-family:inherit;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b8891a}
+.btn.green{background:#72d572;box-shadow:0 5px 0 #3f9a45}
+.btn.green:active{box-shadow:0 1px 0 #3f9a45}
+.btn.blue{background:#78c8ff;box-shadow:0 5px 0 #3a86b8}
+.btn.blue:active{box-shadow:0 1px 0 #3a86b8}
+.btn.ghost{background:#fff;box-shadow:0 5px 0 #cfd6c8}
+.btn.ghost:active{box-shadow:0 1px 0 #cfd6c8}
+.btn.sm{font-size:15px;padding:10px 14px;border-radius:14px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.center{text-align:center}
+
+/* ============ 首页 ============ */
+.brand{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+.brand .logo{width:62px;height:62px;border-radius:20px;background:#ffe27a;border:3px solid #22301c;display:grid;place-items:center;font-size:32px;box-shadow:4px 4px 0 rgba(34,48,28,.2);flex:0 0 auto}
+.brand h1{margin:0;font-size:24px;letter-spacing:1px}
+.brand p{margin:4px 0 0;font-size:13px;color:#4c5c42;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#fffdf6;border:3px solid #22301c;border-radius:18px;padding:10px 8px;text-align:center;box-shadow:4px 4px 0 rgba(34,48,28,.14)}
+.stat b{display:block;font-size:22px;line-height:1.1}
+.stat span{font-size:12px;color:#5c6b50;font-weight:700}
+.resume{display:flex;align-items:center;gap:12px;background:#eaffd9;border-color:#2f6a2f;margin-bottom:14px}
+.resume .t{flex:1;font-size:14px;font-weight:800;line-height:1.5}
+.resume .t small{display:block;font-weight:600;color:#4c5c42}
+
+.maptitle{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}
+.maptitle h2{font-size:16px;margin:0}
+.maptitle span{font-size:12px;color:#5c6b50;font-weight:700}
+.map{display:flex;flex-direction:column;gap:10px}
+.node{display:flex;align-items:center;gap:12px;background:#fffdf6;border:3px solid #22301c;border-radius:20px;padding:12px;box-shadow:4px 4px 0 rgba(34,48,28,.14);cursor:pointer;position:relative;transition:transform .1s}
+.node:active{transform:translateY(2px)}
+.node.locked{opacity:.62;background:#eef1e7;cursor:not-allowed}
+.node .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;border:3px solid #22301c;flex:0 0 auto;background:#ffe9a8}
+.node .info{flex:1;min-width:0}
+.node .info h3{margin:0;font-size:16px;display:flex;align-items:center;gap:6px}
+.node .info p{margin:3px 0 6px;font-size:12px;color:#5c6b50;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:10px;border-radius:99px;background:#e3e8dc;border:2px solid #22301c;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#7bdc63,#3fb54a);width:0}
+.node .badge{position:absolute;right:10px;top:-10px;font-size:20px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+.node .stars{font-size:11px;color:#b06a00;font-weight:800;letter-spacing:1px}
+
+.bossnode{margin-top:14px;border-radius:22px;border:3px solid #22301c;padding:14px;display:flex;gap:12px;align-items:center;
+  background:repeating-linear-gradient(135deg,#3a3f36 0 14px,#33382f 14px 28px);color:#f4f1e4;box-shadow:6px 6px 0 rgba(0,0,0,.22)}
+.bossnode.unlocked{background:repeating-linear-gradient(135deg,#5b1f2e 0 14px,#4a1825 14px 28px)}
+.bossnode .bico{width:56px;height:56px;border-radius:16px;border:3px solid #f4f1e4;display:grid;place-items:center;font-size:28px;background:rgba(255,255,255,.12)}
+.bossnode .binfo{flex:1}
+.bossnode h3{margin:0;font-size:17px}
+.bossnode p{margin:4px 0 0;font-size:12px;opacity:.85;font-weight:600;line-height:1.5}
+.homeacts{display:flex;gap:10px;margin-top:16px}
+.homeacts .btn{flex:1;font-size:15px;padding:12px}
+.tabs{display:flex;gap:6px;background:#e6efda;border:3px solid #22301c;border-radius:16px;padding:5px;margin-bottom:12px;box-shadow:3px 3px 0 rgba(34,48,28,.12)}
+.tabs button{flex:1;border:0;background:transparent;font-family:inherit;font-size:14px;font-weight:800;padding:9px 6px;border-radius:11px;color:#55654a;cursor:pointer}
+.tabs button.on{background:#fffdf6;color:#22301c;box-shadow:0 2px 0 rgba(34,48,28,.16)}
+
+/* ============ 王国地图（真实地图） ============ */
+.mapwrap{position:relative;width:100%;aspect-ratio:3/5;min-height:460px;border:3px solid #22301c;border-radius:24px;overflow:hidden;
+  box-shadow:6px 6px 0 rgba(34,48,28,.16);
+  background:linear-gradient(180deg,#bfe8fb 0%,#d5efc9 42%,#bfe89a 72%,#a6df7d 100%)}
+.mapwrap svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mapwrap .deco{position:absolute;transform:translate(-50%,-50%);font-size:26px;opacity:.55;pointer-events:none;filter:saturate(.9)}
+.mnode{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;width:92px;font-family:inherit}
+.mnode .disc{width:58px;height:58px;border-radius:50%;border:3px solid #22301c;background:#ffe9a8;
+  display:grid;place-items:center;font-size:26px;box-shadow:0 5px 0 rgba(34,48,28,.28);position:relative}
+.mnode .nm{font-size:11px;font-weight:800;background:#fffdf6;border:2px solid #22301c;border-radius:99px;
+  padding:1px 8px;white-space:nowrap;box-shadow:0 2px 0 rgba(34,48,28,.2)}
+.mnode .tag{font-size:10px;font-weight:800;color:#43533a;background:rgba(255,255,255,.72);border-radius:99px;padding:1px 6px;white-space:nowrap}
+.mnode.locked{opacity:.78}
+.mnode.locked .disc{background:#e2e7d9;color:#6b7a60}
+.mnode.locked .tag{color:#7b8a6c}
+.mnode.cleared .disc{background:#9ee87d;box-shadow:0 5px 0 rgba(63,154,69,.4)}
+.mnode .crown{position:absolute;left:50%;top:-20px;font-size:19px;transform:translateX(-50%) rotate(10deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.mnode.bossnode2 .disc{width:66px;height:66px;font-size:30px;background:repeating-linear-gradient(135deg,#5b1f2e 0 10px,#4a1825 10px 20px);border-color:#1c1414;
+  box-shadow:0 5px 0 rgba(28,20,20,.5),0 0 18px rgba(255,90,90,.5)}
+.mnode.bossnode2 .nm{background:#3a1218;color:#ffe9a8;border-color:#1c1414}
+.mnode.bossnode2 .tag{background:rgba(58,18,24,.9);color:#ffb9a8}
+.mapfoot{display:flex;justify-content:space-around;font-size:11px;font-weight:800;color:#5c6b50;margin:8px 0 2px}
+
+/* ============ 武器库 ============ */
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wcard{text-align:left;font-family:inherit;cursor:pointer;background:#fffdf6;border:3px solid #22301c;border-radius:18px;
+  padding:12px 10px;box-shadow:4px 4px 0 rgba(34,48,28,.14);color:#22301c;position:relative;transition:transform .08s}
+.wcard:active{transform:translateY(3px)}
+.wcard .wi{width:44px;height:44px;border-radius:14px;border:3px solid #22301c;background:#ffe9a8;display:grid;place-items:center;font-size:22px;margin-bottom:8px}
+.wcard b{display:block;font-size:14px;line-height:1.3}
+.wcard small{display:block;font-size:11px;font-weight:700;color:#5c6b50;margin-top:4px}
+.wcard .pill{display:inline-block;margin-top:7px;font-size:10px;font-weight:800;background:#eaffd9;border:2px solid #2f6a2f;border-radius:99px;padding:1px 8px;color:#2f6a2f}
+.wcard.locked{background:#eef1e7;border-color:#7b8a6c;box-shadow:4px 4px 0 rgba(34,48,28,.08)}
+.wcard.locked .wi{background:#dfe5d6;color:#6b7a60}
+.wcard.locked b{color:#5c6b50}
+.wcard.locked .pill{background:#e2e7d9;border-color:#8a957e;color:#6b7a60}
+
+/* ============ 弹层 ============ */
+.mask{position:fixed;inset:0;background:rgba(20,28,16,.55);z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:0;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{width:100%;max-width:720px;background:#fffdf6;border:3px solid #22301c;border-bottom:0;border-radius:24px 24px 0 0;
+  padding:18px 16px 26px;box-shadow:0 -8px 24px rgba(0,0,0,.25);animation:up .25s}
+@keyframes up{from{transform:translateY(40px)}to{transform:translateY(0)}}
+.sheet .handle{width:44px;height:5px;border-radius:99px;background:#dfe5d6;margin:0 auto 12px}
+.sheet h3{margin:0 0 4px;font-size:19px;display:flex;align-items:center;gap:8px}
+.sheet .from{font-size:12px;font-weight:800;color:#5c6b50;margin-bottom:10px}
+.sheet p{font-size:13.5px;line-height:1.75;font-weight:600;color:#3d4a34;margin:8px 0}
+.sheet .kbox{background:#f4f8ec;border:2px dashed #8a957e;border-radius:14px;padding:10px 12px;font-size:12.5px;font-weight:700;color:#43533a;line-height:1.7}
+.sheet .close{width:100%;margin-top:14px}
+
+/* ============ 答题 ============ */
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.qhead .back{width:40px;height:40px;border-radius:12px;border:3px solid #22301c;background:#fffdf6;display:grid;place-items:center;font-size:18px;cursor:pointer;flex:0 0 auto}
+.qhead .title{flex:1}
+.qhead .title h2{margin:0;font-size:17px}
+.qhead .title p{margin:2px 0 0;font-size:12px;color:#5c6b50;font-weight:700}
+.hearts{font-size:16px;letter-spacing:1px;flex:0 0 auto}
+.scorebox{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.scorebox .sc{font-size:14px;font-weight:800;white-space:nowrap}
+.scorebox .bar{flex:1}
+
+.stage{position:relative;display:flex;gap:12px;align-items:center;background:linear-gradient(180deg,#fff7d6,#ffeec2);border:3px solid #22301c;border-radius:22px;padding:12px;box-shadow:5px 5px 0 rgba(34,48,28,.15);overflow:hidden}
+.stage.boss{background:linear-gradient(180deg,#ffd9d9,#ffc2c2)}
+.stage .bugbox{width:110px;flex:0 0 110px;position:relative}
+.stage .bugbox svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 0 rgba(0,0,0,.08))}
+.stage .pestinfo{flex:1;min-width:0}
+.stage .pestinfo h3{margin:0;font-size:16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.stage .pestinfo .lv{font-size:10px;background:#22301c;color:#ffd75e;border-radius:99px;padding:2px 7px;font-weight:800}
+.stage .pestinfo p{margin:5px 0 0;font-size:12px;color:#4c5c42;line-height:1.55;font-weight:600}
+.stage .pestinfo .pw{margin-top:6px;font-size:11px;color:#a34a00;font-weight:800}
+.dmg{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-size:22px;font-weight:900;color:#e0362c;opacity:0;pointer-events:none;text-shadow:0 2px 0 #fff}
+.shake{animation:shk .4s}
+@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-2deg)}40%{transform:translateX(7px) rotate(2deg)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+.qcard{margin-top:12px;background:#fffdf6;border:3px solid #22301c;border-radius:22px;padding:14px;box-shadow:5px 5px 0 rgba(34,48,28,.15)}
+.qno{font-size:12px;font-weight:800;color:#7b8a6c;margin-bottom:6px}
+.qtext{font-size:18px;font-weight:800;line-height:1.55;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:10px;padding:14px 14px;border:3px solid #22301c;border-radius:18px;background:#fff;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #d8ddcf;transition:transform .08s,background .15s;text-align:left;font-family:inherit;color:#22301c;line-height:1.4}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 #d8ddcf}
+.opt .k{width:30px;height:30px;border-radius:50%;background:#eef2e8;border:2px solid #22301c;display:grid;place-items:center;font-size:14px;font-weight:900;flex:0 0 auto}
+.opt.right{background:#d8f8cd;border-color:#2f7a35;box-shadow:0 4px 0 #2f7a35}
+.opt.right .k{background:#72d572}
+.opt.wrong{background:#ffe1de;border-color:#c23a30;box-shadow:0 4px 0 #c23a30;animation:shk .4s}
+.opt.wrong .k{background:#ff9b90}
+.opt.dim{opacity:.55}
+.opt .mark{margin-left:auto;font-size:19px;flex:0 0 auto}
+.opt,.btn{touch-action:manipulation}
+.actbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,253,246,.98);
+  border-top:3px solid #22301c;padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(0,0,0,.12)}
+.actbar .inner{max-width:720px;margin:0 auto;display:flex;gap:10px}
+.actbar .btn{flex:1;font-size:16px;padding:13px 12px}
+body.hasbar{padding-bottom:104px}
+
+.fb{margin-top:12px;border:3px solid #22301c;border-radius:20px;padding:12px 14px;box-shadow:5px 5px 0 rgba(34,48,28,.14);animation:pop .25s}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.fb.ok{background:#e6ffe0;border-color:#2f7a35}
+.fb.bad{background:#fff3e0;border-color:#c07a1a}
+.fb h4{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:6px}
+.fb p{margin:0;font-size:13px;line-height:1.6;font-weight:600;color:#3d4a34}
+.fb .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.fb .acts .btn{flex:1;font-size:15px;padding:11px 12px}
+
+/* ============ 结算 ============ */
+.result{padding:8px 0}
+.trophy{font-size:76px;line-height:1;animation:bounce .8s infinite alternate;text-align:center}
+@keyframes bounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-10px) scale(1.06)}}
+.result h2{text-align:center;margin:8px 0 4px;font-size:24px}
+.result .sub{text-align:center;color:#5c6b50;font-size:13px;font-weight:700;margin-bottom:16px}
+.reward{display:flex;gap:10px;margin:12px 0}
+.reward .r{flex:1;background:#fffdf6;border:3px solid #22301c;border-radius:18px;padding:12px 10px;text-align:center;box-shadow:4px 4px 0 rgba(34,48,28,.14)}
+.reward .r .e{font-size:30px}
+.reward .r b{display:block;font-size:14px;margin-top:4px}
+.reward .r small{display:block;font-size:11px;color:#5c6b50;font-weight:700;margin-top:2px;line-height:1.4}
+
+/* ============ BOSS ============ */
+.bossstage{position:relative;border:4px solid #1c1414;border-radius:24px;background:radial-gradient(circle at 50% 30%,#6d2433,#2c1016 70%);padding:16px;overflow:hidden;box-shadow:6px 6px 0 rgba(0,0,0,.3)}
+.bossstage .aura{position:absolute;inset:-30%;background:radial-gradient(circle,rgba(255,90,90,.28),transparent 62%);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(.94);opacity:.6}50%{transform:scale(1.06);opacity:1}}
+.bossstage .stagewrap{position:relative;display:grid;place-items:center}
+.bossstage .stagewrap svg{width:190px;height:auto;filter:drop-shadow(0 0 18px rgba(255,80,80,.5))}
+.armorbar{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.armorbar i{width:26px;height:10px;border-radius:99px;background:#ff8f6b;border:2px solid #1c1414}
+.armorbar i.broken{background:#4b4040}
+.layerinfo{text-align:center;color:#ffd7c2;font-size:12px;font-weight:800;margin-top:8px;letter-spacing:.5px}
+
+/* ============ 攻略 ============ */
+.guide h2{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.guide h3{font-size:15px;margin:18px 0 8px;padding-left:10px;border-left:5px solid #72d572;line-height:1.3}
+.guide p,.guide li{font-size:13px;line-height:1.75;font-weight:600;color:#3d4a34}
+.guide ul{padding-left:20px;margin:6px 0}
+.guide table{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}
+.guide th,.guide td{border:2px solid #22301c;padding:7px 6px;text-align:left;vertical-align:top}
+.guide th{background:#eaffd9;font-size:12px}
+.guide td b{color:#2f6a2f}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0;border-radius:12px}
+.tablewrap table{min-width:0;margin:0;table-layout:fixed}
+.guide td{word-break:break-word}
+.guide h2{margin-top:4px}
+.guide p{margin:8px 0}
+.tipbox{background:#eaffd9;border:3px solid #2f6a2f;border-radius:16px;padding:10px 12px;font-size:12.5px;font-weight:700;line-height:1.7;margin:10px 0}
+
+/* ============ 杂项 ============ */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#22301c;color:#fff;font-size:13px;font-weight:700;padding:11px 18px;border-radius:99px;opacity:0;transition:.25s;z-index:50;pointer-events:none;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;font-size:11px;color:#6b7a60;font-weight:700;margin-top:18px;line-height:1.7}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@supports not (aspect-ratio: 3 / 5){ .mapwrap{height:600px} }
+
+/* ============ 关卡开场动画 ============ */
+.cutscene{position:relative}
+.cutbox{position:relative;border:3px solid #22301c;border-radius:22px;overflow:hidden;box-shadow:6px 6px 0 rgba(34,48,28,.18);background:#dff3ff}
+.cutstage{position:relative;aspect-ratio:16/9;min-height:180px;overflow:hidden}
+.cutstage svg.art{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cutbugs{position:absolute;inset:0;pointer-events:none}
+.cutbugs .b{position:absolute;width:64px}
+.cutbugs .b svg{width:100%;height:auto;display:block;filter:drop-shadow(0 4px 0 rgba(0,0,0,.1))}
+.cutbugs .b1{left:16%;bottom:14%;animation:buzz 2.6s ease-in-out infinite}
+.cutbugs .b2{right:14%;bottom:24%;width:52px;animation:buzz 3.1s ease-in-out infinite .25s}
+.cutbugs .b3{left:44%;bottom:46%;width:42px;animation:buzz 2.2s ease-in-out infinite .55s}
+.cutcap{padding:11px 14px 3px;font-size:13.5px;font-weight:700;line-height:1.65;color:#3d4a34;min-height:48px;background:#fffdf6}
+.cutbar{position:absolute;left:0;right:0;top:0;padding:7px 12px;display:flex;justify-content:space-between;align-items:center;z-index:4;
+  background:linear-gradient(180deg,rgba(255,253,246,.95),rgba(255,253,246,0))}
+.cutbar b{font-size:12px;letter-spacing:.5px}
+.cutacts{display:flex;gap:10px;margin-top:12px}
+.cutacts .btn{flex:1}
+@keyframes buzz{0%,100%{transform:translate(0,0) rotate(-4deg)}25%{transform:translate(7px,-9px) rotate(3deg)}50%{transform:translate(-3px,-15px) rotate(-2deg)}75%{transform:translate(-9px,-5px) rotate(4deg)}}
+@keyframes curl{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+@keyframes curl2{0%,100%{transform:rotate(0)}50%{transform:rotate(6deg)}}
+@keyframes dotpulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.35)}}
+@keyframes growline{0%{stroke-dashoffset:40}60%,100%{stroke-dashoffset:0}}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+@keyframes climb{0%{transform:translateY(16px);opacity:0}30%{opacity:1}100%{transform:translateY(-16px);opacity:.9}}
+@keyframes falldown{0%{transform:translateY(-4px);opacity:0}20%{opacity:1}100%{transform:translateY(26px);opacity:0}}
+@keyframes drawtunnel{0%{stroke-dashoffset:120}70%,100%{stroke-dashoffset:0}}
+@keyframes glowpulse{0%,100%{opacity:.25;transform:scale(.96)}50%{opacity:.75;transform:scale(1.04)}}
+@keyframes ripple{0%{transform:scaleX(.6);opacity:.8}100%{transform:scaleX(1.15);opacity:0}}
+@keyframes spinpetal{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@keyframes marchin{0%{transform:translateX(-28px);opacity:0}100%{transform:translateX(0);opacity:1}}
+
+</style>
+</head>
+<body>
+<div class="ground"></div>
+<div class="cloud c1"></div>
+<div class="cloud c2"></div>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   昆虫王国守卫战 · 单机版
+   规则：6 关，每关随机害虫、随机益虫选项、10 分通关得奖杯（不叠加）
+        集齐 6 张益虫收藏卡 → 解锁"神秘的BOSS"（六关害虫合体）
+        答题自动存档，随时退出，下次直接接着闯
+   ===================================================================== */
+
+/* ---------------------- 存档 ---------------------- */
+var SAVE_KEY = 'insect_kingdom_v1';
+var MEM = null;
+function blank(){
+  return {
+    scores:[0,0,0,0,0,0], cleared:[0,0,0,0,0,0], cards:[0,0,0,0,0,0],
+    bossCleared:false, bossLayer:0, sound:true, cur:null, seen:0, right:0, wrong:0
+  };
+}
+function sanitize(o){
+  var b = blank();
+  for(var k in o){ if(o[k]!==undefined) b[k]=o[k]; }
+  ['scores','cleared','cards'].forEach(function(key){
+    if(!Array.isArray(b[key]) || b[key].length !== 6) b[key] = [0,0,0,0,0,0];
+  });
+  var c = b.cur;
+  var ok = c && Array.isArray(c.qs) && c.qs.length > 0 && c.qs.every(function(q){
+    return q && typeof q.q === 'string' && Array.isArray(q.opts) && q.opts.length === 3;
+  });
+  if(!ok){ b.cur = null; }
+  else {
+    if(typeof c.qi !== 'number' || c.qi < 0 || c.qi >= c.qs.length) c.qi = 0;
+    if(typeof c.score !== 'number') c.score = 0;
+    if(typeof c.target !== 'number' || c.target < 10) c.target = 10;
+    if(typeof c.shields !== 'number' || c.shields <= 0) c.shields = c.boss ? 6 : 5;
+    if(typeof c.layer !== 'number') c.layer = 0;
+    if(typeof c.got !== 'number') c.got = 0;
+    if(typeof c.level !== 'number' || c.level < 1 || c.level > 6) c.level = 1;
+    if(typeof c.locked !== 'boolean') c.locked = false;
+  }
+  return b;
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return MEM || blank();
+    return sanitize(JSON.parse(raw));
+  }catch(e){ return MEM || blank(); }
+}
+function save(){
+  MEM = S;
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
+}
+var S = load();
+
+/* ---------------------- 昆虫插画 ---------------------- */
+function eyes(x1,x2,y,r){
+  return '<ellipse cx="'+x1+'" cy="'+y+'" rx="'+r+'" ry="'+(r*1.12)+'" fill="#fff" stroke="#22301c" stroke-width="3"/>'+
+         '<ellipse cx="'+x2+'" cy="'+y+'" rx="'+r+'" ry="'+(r*1.12)+'" fill="#fff" stroke="#22301c" stroke-width="3"/>'+
+         '<circle cx="'+(x1+3)+'" cy="'+(y+3)+'" r="'+(r*0.46)+'" fill="#22301c"/>'+
+         '<circle cx="'+(x2+3)+'" cy="'+(y+3)+'" r="'+(r*0.46)+'" fill="#22301c"/>'+
+         '<circle cx="'+(x1-1)+'" cy="'+(y-2)+'" r="'+(r*0.17)+'" fill="#fff"/>'+
+         '<circle cx="'+(x2-1)+'" cy="'+(y-2)+'" r="'+(r*0.17)+'" fill="#fff"/>';
+}
+function legs(c, y1, y2, x){
+  x = x || 46;
+  var out = '';
+  [[y1,26],[y1+22,14],[y1+40,24]].forEach(function(p,i){
+    var yy = p[0], dx = p[1];
+    out += '<path d="M '+(100-x)+' '+yy+' q -'+(dx+10)+' 8 -'+(dx+14)+' 22" stroke="'+c+'" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    out += '<path d="M '+(100+x)+' '+yy+' q '+(dx+10)+' 8 '+(dx+14)+' 22" stroke="'+c+'" stroke-width="5" fill="none" stroke-linecap="round"/>';
+  });
+  return out;
+}
+function bugSVG(kind,color,accent,extra){
+  var c = color, a = accent || '#4c5c42', dark = '#22301c';
+  var svg = '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">';
+  svg += '<ellipse cx="100" cy="182" rx="46" ry="9" fill="rgba(0,0,0,.13)"/>';
+  if(kind==='aphid'){
+    svg += legs(a,110,0,38);
+    svg += '<path d="M78 74 q -12 -22 -4 -34" stroke="'+a+'" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    svg += '<path d="M122 74 q 12 -22 4 -34" stroke="'+a+'" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    svg += '<ellipse cx="100" cy="132" rx="46" ry="46" fill="'+c+'" stroke="'+dark+'" stroke-width="3"/>';
+    svg += '<path d="M100 88 q 0 44 0 88" stroke="'+a+'" stroke-width="2" opacity=".35"/>';
+    svg += '<path d="M70 172 l -8 12 M130 172 l 8 12" stroke="'+a+'" stroke-width="5" stroke-linecap="round"/>';
+    svg += '<circle cx="100" cy="76" r="30" fill="'+c+'" stroke="'+dark+'" stroke-width="3"/>';
+    svg += eyes(90,110,78,9);
+    svg += '<path d="M92 100 q 8 6 16 0" stroke="'+dark+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  } else if(kind==='locust'){
+    svg += '<path d="M60 120 q -30 30 -34 56" stroke="'+a+'" stroke-width="8" fill="none" stroke-linecap="round"/>';
+    svg += '<path d="M140 120 q 30 30 34 56" stroke="'+a+'" stroke-width="8" fill="none" stroke-linecap="round"/>';
+    svg += legs(a,100,0,30);
+    svg += '<ellipse cx="100" cy="130" rx="34" ry="52" fill="'+c+'" stroke="'+dark+'" stroke-width="3" transform="rotate(-8 100 130)"/>';
+    svg += '<path d="M100 84 q 0 46 0 92" stroke="'+a+'" stroke-width="2" opacity=".35" transform="rotate(-8 100 130)"/>';
+    svg += '<path d="M72 76 q -22 -6 -30 10" stroke="'+a+'" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    svg += '<path d="M128 76 q 22 -6 30 10" stroke="'+a+'" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    svg += '<circle cx="100" cy="68" r="30" fill="'+c+'" stroke="'+dark+'" stroke-width="3"/>';
+    svg += eyes(90,110,68,9);
+    svg += '<path d="M88 92 q 12 8 24 0" stroke="'+dark+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  } else if(kind==='stinkbug'){
+    svg += legs('#5a6b3a',112,0,36);
+    svg += '<path d="M100 56 L146 100 L134 168 L100 182 L66 168 L54 100 Z" fill="'+c+'" stroke="'+dark+'" stroke-width="3.5"/>';
+    svg += '<path d="M100 70 L100 176" stroke="'+a+'" stroke-width="2" opacity=".4"/>';
+    svg += '<path d="M62 104 L138 104 M66 134 L134 134" stroke="'+a+'" stroke-width="2" opacity=".3"/>';
+    svg += '<path d="M84 58 q -16 -18 -8 -30 M116 58 q 16 -18 8 -30" stroke="'+a+'" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    svg += '<circle cx="100" cy="62" r="24" fill="'+c+'" stroke="'+dark+'" stroke-width="3"/>';
+    svg += eyes(91,109,62,7.5);
+    svg += '<path d="M100 176 l -10 8 M100 176 l 10 8" stroke="'+dark+'" stroke-width="3" stroke-linecap="round"/>';
+  } else if(kind==='caterpillar'){
+    svg += '<path d="M46 150 q 20 -10 40 0 M154 150 q -20 -10 -40 0" stroke="'+a+'" stroke-width="4" fill="none"/>';
+    var segs = [[52,146],[76,140],[100,136],[124,140],[144,148]];
+    segs.forEach(function(p,i){
+      svg += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(i===4?24:20)+'" fill="'+(i%2? c : color)+'" stroke="'+dark+'" stroke-width="3"/>';
+      if(i===4){ svg += eyes(136,152,146,8); }
+      else { svg += '<path d="M'+p[0]+' '+(p[1]-14)+' q 0 28 0 0" stroke="'+a+'" stroke-width="0"/>'; }
+    });
+    svg += '<path d="M144 126 q 8 -18 18 -24 M158 128 q 14 -10 24 -8" stroke="'+a+'" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    [[58,160],[78,156],[100,152],[122,156]].forEach(function(p){
+      svg += '<path d="M'+p[0]+' '+p[1]+' l -2 16 M'+p[0]+' '+p[1]+' l 6 15" stroke="'+dark+'" stroke-width="3" stroke-linecap="round"/>';
+    });
+  } else if(kind==='beetle'){
+    svg += legs(a,110,0,40);
+    svg += '<ellipse cx="100" cy="128" rx="46" ry="50" fill="'+c+'" stroke="'+dark+'" stroke-width="3.5"/>';
+    svg += '<path d="M100 82 L100 178" stroke="'+dark+'" stroke-width="3"/>';
+    svg += '<circle cx="82" cy="116" r="7" fill="'+a+'" opacity=".55"/><circle cx="118" cy="116" r="7" fill="'+a+'" opacity=".55"/>';
+    svg += '<circle cx="82" cy="148" r="7" fill="'+a+'" opacity=".55"/><circle cx="118" cy="148" r="7" fill="'+a+'" opacity=".55"/>';
+    svg += '<path d="M78 62 q -10 -24 -20 -30 M122 62 q 10 -24 20 -30" stroke="'+a+'" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    svg += '<circle cx="100" cy="68" r="26" fill="'+c+'" stroke="'+dark+'" stroke-width="3"/>';
+    svg += eyes(90,110,68,8);
+    svg += '<path d="M88 62 q -6 -14 -16 -18 M112 62 q 6 -14 16 -18" stroke="'+a+'" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  } else if(kind==='fly'){
+    svg += legs(a,118,0,34);
+    svg += '<ellipse cx="72" cy="106" rx="30" ry="16" fill="#e8f4ff" stroke="'+dark+'" stroke-width="2.5" opacity=".9" transform="rotate(-22 72 106)"/>';
+    svg += '<ellipse cx="128" cy="106" rx="30" ry="16" fill="#e8f4ff" stroke="'+dark+'" stroke-width="2.5" opacity=".9" transform="rotate(22 128 106)"/>';
+    svg += '<ellipse cx="100" cy="132" rx="34" ry="40" fill="'+c+'" stroke="'+dark+'" stroke-width="3"/>';
+    svg += '<circle cx="100" cy="80" r="28" fill="'+c+'" stroke="'+dark+'" stroke-width="3"/>';
+    svg += '<ellipse cx="88" cy="78" rx="12" ry="14" fill="#ff6b6b" stroke="'+dark+'" stroke-width="2.5"/>';
+    svg += '<ellipse cx="112" cy="78" rx="12" ry="14" fill="#ff6b6b" stroke="'+dark+'" stroke-width="2.5"/>';
+    svg += '<circle cx="88" cy="80" r="4" fill="'+dark+'"/><circle cx="112" cy="80" r="4" fill="'+dark+'"/>';
+    svg += '<path d="M94 96 q 6 5 12 0" stroke="'+dark+'" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+    svg += '<path d="M100 132 l 0 14" stroke="'+dark+'" stroke-width="3"/>';
+  } else if(kind==='planthopper'){
+    svg += '<path d="M62 118 q -26 30 -28 56 M138 118 q 26 30 28 56" stroke="'+a+'" stroke-width="7" fill="none" stroke-linecap="round"/>';
+    svg += '<path d="M74 96 L126 96 L112 168 L88 168 Z" fill="'+c+'" stroke="'+dark+'" stroke-width="3" transform="rotate(-6 100 130)"/>';
+    svg += '<path d="M100 96 L100 166" stroke="'+a+'" stroke-width="2" opacity=".4"/>';
+    svg += '<circle cx="100" cy="80" r="22" fill="'+c+'" stroke="'+dark+'" stroke-width="3"/>';
+    svg += eyes(92,108,80,7);
+    svg += '<path d="M86 68 q -8 -18 -18 -22 M114 68 q 8 -18 18 -22" stroke="'+a+'" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  } else if(kind==='mosquito'){
+    svg += '<path d="M60 108 q -30 6 -40 30 M58 128 q -28 12 -34 36 M142 108 q 30 6 40 30 M144 128 q 28 12 34 36" stroke="'+a+'" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    svg += legs(a,116,0,30);
+    svg += '<ellipse cx="100" cy="132" rx="24" ry="42" fill="'+c+'" stroke="'+dark+'" stroke-width="3"/>';
+    svg += '<path d="M86 104 q -14 -18 -22 -20 M114 104 q 14 -18 22 -20" stroke="'+a+'" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    svg += '<circle cx="100" cy="82" r="24" fill="'+c+'" stroke="'+dark+'" stroke-width="3"/>';
+    svg += eyes(92,108,82,7);
+    svg += '<path d="M100 104 l 0 26" stroke="'+dark+'" stroke-width="4" stroke-linecap="round"/>';
+    svg += '<path d="M100 130 l 0 22" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 4"/>';
+  } else if(kind==='thrips'){
+    svg += legs(a,110,0,26);
+    svg += '<ellipse cx="100" cy="132" rx="20" ry="46" fill="'+c+'" stroke="'+dark+'" stroke-width="3"/>';
+    svg += '<path d="M100 88 q 0 46 0 88" stroke="'+a+'" stroke-width="2" opacity=".35"/>';
+    svg += '<circle cx="100" cy="78" r="20" fill="'+c+'" stroke="'+dark+'" stroke-width="3"/>';
+    svg += eyes(93,107,78,6);
+    svg += '<path d="M88 64 q -8 -16 -18 -18 M112 64 q 8 -16 18 -18" stroke="'+a+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  } else if(kind==='termite'){
+    svg += legs(a,118,0,34);
+    svg += '<ellipse cx="100" cy="142" rx="28" ry="40" fill="'+c+'" stroke="'+dark+'" stroke-width="3"/>';
+    svg += '<path d="M100 106 L100 180" stroke="'+a+'" stroke-width="2" opacity=".35"/>';
+    svg += '<circle cx="100" cy="86" r="32" fill="'+c+'" stroke="'+dark+'" stroke-width="3.5"/>';
+    svg += eyes(90,110,86,8);
+    svg += '<path d="M76 76 q -14 -10 -22 -2 M124 76 q 14 -10 22 -2" stroke="'+a+'" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    svg += '<path d="M90 104 q 10 8 20 0" stroke="'+dark+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  } else if(kind==='boss'){
+    var layers = (extra && extra.layers!==undefined) ? extra.layers : 6;
+    svg += '<path d="M50 120 q -34 6 -46 34 M52 142 q -30 12 -34 30 M150 120 q 34 6 46 34 M148 142 q 30 12 34 30" stroke="#3a0f18" stroke-width="8" fill="none" stroke-linecap="round"/>';
+    svg += '<path d="M66 108 q -20 -22 -12 -40 M134 108 q 20 -22 12 -40" stroke="#4a0d18" stroke-width="7" fill="none" stroke-linecap="round"/>';
+    svg += '<path d="M100 44 l 10 16 18 -6 -6 18 16 10 -16 10 6 18 -18 -6 -10 16 -10 -16 -18 6 6 -18 -16 -10 16 -10 -6 -18 18 6 z" fill="#ffd34d" stroke="#22301c" stroke-width="3"/>';
+    for(var i2=0;i2<layers;i2++){
+      var off = i2*7;
+      var op = (0.9 - i2*0.08).toFixed(2);
+      svg += '<path d="M'+(44+off)+' 176 a 56 56 0 0 1 0 -110" stroke="#ff8a6b" stroke-width="5" fill="none" opacity="'+op+'"/>';
+      svg += '<path d="M'+(156-off)+' 176 a 56 56 0 0 0 0 -110" stroke="#ff8a6b" stroke-width="5" fill="none" opacity="'+op+'"/>';
+    }
+    svg += '<ellipse cx="100" cy="130" rx="52" ry="52" fill="#7a1b2b" stroke="#150a0c" stroke-width="4"/>';
+    svg += '<ellipse cx="100" cy="122" rx="34" ry="34" fill="#a82736" stroke="#150a0c" stroke-width="3"/>';
+    svg += '<ellipse cx="86" cy="112" rx="13" ry="15" fill="#ffe9a8" stroke="#150a0c" stroke-width="2.5"/>';
+    svg += '<ellipse cx="114" cy="112" rx="13" ry="15" fill="#ffe9a8" stroke="#150a0c" stroke-width="2.5"/>';
+    svg += '<circle cx="88" cy="114" r="6" fill="#c1000f"/><circle cx="112" cy="114" r="6" fill="#c1000f"/>';
+    svg += '<path d="M82 146 q 18 14 36 0" stroke="#150a0c" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    svg += '<path d="M92 146 l 4 10 M104 147 l 4 10" stroke="#fff" stroke-width="4" stroke-linecap="round"/>';
+  } else {
+    svg += legs(a,110,0,36);
+    svg += '<ellipse cx="100" cy="130" rx="42" ry="44" fill="'+c+'" stroke="'+dark+'" stroke-width="3"/>';
+    svg += '<circle cx="100" cy="78" r="26" fill="'+c+'" stroke="'+dark+'" stroke-width="3"/>';
+    svg += eyes(90,110,78,8);
+  }
+  svg += '</svg>';
+  return svg;
+}
+
+/* ---------------------- 关卡数据 ---------------------- */
+var LEVELS = [
+  { id:1, name:'菜地防线', icon:'🥬', short:'蚜虫成群啃嫩叶',
+    pests:[
+      {name:'蚜虫军团',kind:'aphid',color:'#a8e063',accent:'#4e9b32',power:1,desc:'密密麻麻趴在嫩叶背面，用针管一样的嘴吸汁液'},
+      {name:'蝗虫小队',kind:'locust',color:'#cfdc5a',accent:'#6f8a1f',power:2,desc:'后腿一蹬能跳半米远，啃叶子像剪刀'},
+      {name:'地老虎幼虫',kind:'caterpillar',color:'#c9bda0',accent:'#7d6f4d',power:2,desc:'白天躲在土里，夜里爬出来咬断菜苗'}
+    ],
+    weapon:'范围清洁喷雾', weaponDesc:'一喷一大片，成群小虫当场散开',
+    card:'瓢虫护田卡', cardIcon:'🐞', cardText:'瓢虫一天能吃掉上百只蚜虫',
+    tip:'蚜虫的四大天敌：瓢虫、草蛉、食蚜蝇、寄生蜂。'},
+  { id:2, name:'果园林', icon:'🍎', short:'硬化蝽象吸果汁',
+    pests:[
+      {name:'硬化蝽象',kind:'stinkbug',color:'#9aa86a',accent:'#5a6b3a',power:3,desc:'背上硬壳像盔甲，被碰一下就放臭气，用尖嘴刺吸果汁'},
+      {name:'贪吃毛虫',kind:'caterpillar',color:'#b7d96a',accent:'#5f7a2a',power:2,desc:'一天能吃掉好几片叶子，越长越胖'},
+      {name:'蛀果甲虫',kind:'beetle',color:'#8a6b4a',accent:'#4a3a25',power:3,desc:'钻进果子里吃果肉，果子会烂掉'}
+    ],
+    weapon:'裂壳穿针', weaponDesc:'顺着裂痕穿透硬化壳，直击藏在里面的害虫',
+    card:'步甲追击卡', cardIcon:'🪲', cardText:'步甲在地面追捕钻土的害虫，是果园巡逻兵',
+    tip:'硬壳害虫打不动？先找裂痕，再用穿透型的招。'},
+  { id:3, name:'稻田水渠', icon:'🌾', short:'稻飞虱聚在稻茎',
+    pests:[
+      {name:'稻飞虱群',kind:'planthopper',color:'#c8b98a',accent:'#7a6b3a',power:3,desc:'成群挤在稻茎上吸汁液，稻子会一片片倒伏'},
+      {name:'毒蚊',kind:'mosquito',color:'#7d8a99',accent:'#3f4a55',power:2,desc:'只有雌蚊吸血，飞来飞去还会传播疾病'},
+      {name:'潜叶小虫',kind:'fly',color:'#d9d2b0',accent:'#8b7f4e',power:1,desc:'幼虫在叶片里钻出白色的隧道'}
+    ],
+    weapon:'根除钻头', weaponDesc:'钻进泥土和稻根，把藏在下面的毒源连根清掉',
+    card:'水龟虫潜行卡', cardIcon:'🛶', cardText:'水龟虫生活在水中，是水田里的捕食高手',
+    tip:'稻飞虱怕水田里的蜘蛛、水龟虫，也怕稻田养鸭。'},
+  { id:4, name:'花田蜜园', icon:'🌻', short:'蓟马躲进花瓣缝',
+    pests:[
+      {name:'蓟马盗贼',kind:'thrips',color:'#e0c86a',accent:'#8a7320',power:3,desc:'细长得像一根小针，专躲花瓣和嫩芽缝里吸汁'},
+      {name:'花蚜',kind:'aphid',color:'#f0a8c8',accent:'#b0567f',power:2,desc:'聚在花苞上，花还没开就被吸蔫了'},
+      {name:'啃花甲虫',kind:'beetle',color:'#c98a4a',accent:'#7a4a1a',power:3,desc:'把花瓣啃出一个个缺口'}
+    ],
+    weapon:'蜜香诱捕网', weaponDesc:'用花香把害虫引过来，一网罩住',
+    card:'蜜蜂传粉卡', cardIcon:'🐝', cardText:'蜜蜂跳 8 字舞告诉同伴蜜源方向，顺便帮花传粉',
+    tip:'花田打药要避开开花授粉的时间，别误伤蜜蜂。'},
+  { id:5, name:'森林边缘', icon:'🌲', short:'白蚁蛀空树干',
+    pests:[
+      {name:'白蚁工兵',kind:'termite',color:'#e6dcc0',accent:'#a89a7a',power:4,desc:'在木头里挖出密密麻麻的通道，树看着好好的，里面已经空了'},
+      {name:'蛀干天牛',kind:'beetle',color:'#4a4a4a',accent:'#1f1f1f',power:4,desc:'幼虫在树干里啃出长长的蛀道，树会枯死'},
+      {name:'树皮蝽象',kind:'stinkbug',color:'#7a6a4a',accent:'#4a3a25',power:3,desc:'贴在树皮上吸树汁，还会放臭气'}
+    ],
+    weapon:'木纹探测锤', weaponDesc:'敲一敲就知道哪里是空的，专打藏在木头里的害虫',
+    card:'螳螂刀锋卡', cardIcon:'🦗', cardText:'螳螂举着镰刀一样的前足，靠复眼锁定猎物',
+    tip:'白蚁在野外是分解者，进了房子才是大害虫。'},
+  { id:6, name:'王国城墙', icon:'🏰', short:'强化害虫总攻',
+    pests:[
+      {name:'强化蝽象王',kind:'stinkbug',color:'#6a7a4a',accent:'#3a4a20',power:5,desc:'壳比普通蝽象厚三倍，缝隙里还藏着毒卵'},
+      {name:'混编害虫军',kind:'locust',color:'#9aa84a',accent:'#5a6a1a',power:5,desc:'蝗虫、蚜虫、飞虱混在一起往城墙冲'},
+      {name:'巨型白蚁后',kind:'termite',color:'#f0e6cc',accent:'#b0a080',power:5,desc:'躲在城墙地基里不停产卵，越打越多'}
+    ],
+    weapon:'王国联合护盾', weaponDesc:'把前六关学到的本事合起来，挡住最后的总攻',
+    card:'蜻蜓巡航卡', cardIcon:'🦋', cardText:'蜻蜓两对翅膀能各自扇动，飞得又快又稳',
+    tip:'最后一关会混进前面几关的知识点，别急，一题一题来。'}
+];
+
+var GENERIC_LEVEL = 6;
+
+/* ---------------------- 题库 ---------------------- */
+/* q:题干  o:三个选项  a:正确项下标  why:科普 */
+var BANK = {
+1:[
+ {q:'菜叶背面爬满绿色小虫，吸汁液把叶子吸卷了，它是谁？',o:['蚜虫','瓢虫','蜜蜂'],a:0,why:'蚜虫用针一样的口器插进植物里吸汁液，被吸过的叶子会卷起来。'},
+ {q:'哪种益虫的幼虫叫"蚜狮"，专门吃蚜虫？',o:['草蛉','蝴蝶','蝉'],a:0,why:'草蛉的幼虫叫蚜狮，一对大颚像钳子，一只幼虫能吃掉几百只蚜虫。'},
+ {q:'一只七星瓢虫一天大约能吃掉多少只蚜虫？',o:['一只','几十只','一百多只'],a:2,why:'七星瓢虫是"活农药"，一天能吃一百多只蚜虫。'},
+ {q:'寄生蜂是怎么对付害虫的？',o:['把卵产在害虫卵或身体里','用嘴把叶子咬掉','把害虫搬走'],a:0,why:'寄生蜂把卵产在害虫卵或幼虫体内，小蜂孵化后就把害虫吃掉了。'},
+ {q:'蝗虫成群飞来把庄稼啃光，它属于？',o:['害虫','益虫','不是昆虫'],a:0,why:'蝗虫有咀嚼式口器，成群时能把一大片庄稼吃光，是著名害虫。'},
+ {q:'昆虫的身体分成哪几部分？',o:['头、胸、腹','头、尾','前、中、后'],a:0,why:'昆虫身体分头、胸、腹三部分，这是判断昆虫的重要标准。'},
+ {q:'昆虫一共有几条腿？',o:['4 条','6 条','8 条'],a:1,why:'昆虫都有 6 条腿，长在胸部，所以昆虫也叫"六足动物"。'},
+ {q:'蜘蛛有 8 条腿，所以它？',o:['不是昆虫，是蛛形动物','是昆虫','是甲虫'],a:0,why:'蜘蛛 8 条腿、身体分两段，属于蛛形纲，不是昆虫。'},
+ {q:'瓢虫是益虫还是害虫？',o:['益虫，因为它吃蚜虫','害虫，因为它吃叶子','都不是'],a:0,why:'大多数瓢虫吃蚜虫、介壳虫，是菜地和果园的好帮手。'},
+ {q:'菜地里的蚜虫最喜欢躲在哪里？',o:['嫩叶背面和嫩芽上','土里','枯枝上'],a:0,why:'嫩叶背面又嫩又避光，蚜虫最喜欢聚在那里吸汁液。'},
+ {q:'菜地里喷农药太多，最可能发生什么？',o:['害虫的天敌也被一起杀死','菜长得更快','蚜虫会变少再也不会来'],a:0,why:'农药不分好坏，天敌被杀光后，剩下的害虫反而更容易爆发。'}
+],
+2:[
+ {q:'蝽象被碰到会放臭气，它伤害果实主要靠什么？',o:['用尖嘴刺吸果汁','用牙咬断树枝','把果子搬走'],a:0,why:'蝽象是刺吸式口器，把嘴插进果实里吸汁，果子会留下斑点、长歪。'},
+ {q:'蝽象背上有一层硬壳打不动，哪种益虫能在地面追击钻土的害虫？',o:['步甲','蜜蜂','蝴蝶'],a:0,why:'步甲是地栖甲虫，跑得快、会钻土，白天躲在石块落叶下，是果园巡逻兵。'},
+ {q:'跳蛛不结网，它靠什么抓虫？',o:['突然跳起来扑住','吐丝把虫缠住','挖坑等下陷'],a:0,why:'跳蛛视力特别好，悄悄靠近后一跃扑住猎物，所以叫"跳"蛛。'},
+ {q:'寄生蜂把卵产进毛虫身体里，卵孵化后会怎样？',o:['吃掉毛虫身体','帮毛虫长大','变成毛虫'],a:0,why:'寄生蜂幼虫在毛虫体内取食，毛虫会慢慢死掉，这是天然的生物防治。'},
+ {q:'果园里蚜虫变多了，哪种昆虫的数量通常也会跟着变多？',o:['瓢虫','蜗牛','蚯蚓'],a:0,why:'食物多了天敌就多，蚜虫一多，吃蚜虫的瓢虫也会繁殖起来。'},
+ {q:'果园里的害虫被天敌大量捕食后，农民用的农药会？',o:['减少','增加','完全不变'],a:0,why:'保护好天敌，农药就能少用，果子更安全，成本也更低。'},
+ {q:'步甲白天一般藏在哪里？',o:['石块、落叶下的潮湿地','树顶的嫩叶上','花朵正中央'],a:0,why:'步甲怕干怕热，白天躲在阴湿的地方，晚上出来捕食。'},
+ {q:'昆虫头上的触角主要用来做什么？',o:['感知气味和触碰','走路','听声音'],a:0,why:'触角是昆虫的"鼻子和手"，能闻气味、探路、找同伴。'},
+ {q:'蝴蝶的幼虫大多吃什么？',o:['植物的叶子','花蜜','露水'],a:0,why:'蝴蝶幼虫大多啃叶子（这时算害虫），长大变成蝴蝶后才帮花传粉。'},
+ {q:'螳螂举着的前足像什么？',o:['一把镰刀','小铲子','吸管'],a:0,why:'螳螂的前足带刺，像折叠的镰刀，捕猎时"咔"地夹住猎物。'},
+ {q:'一只蜘蛛一天能吃掉多少只小虫？',o:['许多只','一只','一只都不吃'],a:0,why:'蜘蛛是纯肉食的捕食者，一只能管住一大片小虫。'}
+],
+3:[
+ {q:'稻田里的稻飞虱挤在稻茎上做什么？',o:['吸稻子的汁液','吃稻叶','采蜜'],a:0,why:'稻飞虱用刺吸式口器吸汁，稻子被吸多了会一片片倒伏。'},
+ {q:'生活在水里、会捕食小虫的甲虫是？',o:['水龟虫','瓢虫','萤火虫'],a:0,why:'水龟虫生活在池塘和水田，是水里的捕食者，连小蝌蚪都敢吃。'},
+ {q:'蜻蜓小时候生活在哪里？',o:['水里','树上','土里'],a:0,why:'蜻蜓幼虫叫水虿，在水里长好几年，要蜕皮后才爬到岸上变蜻蜓。'},
+ {q:'蜻蜓成虫最擅长捕食什么？',o:['飞行的蚊子和小虫','稻谷','水草'],a:0,why:'蜻蜓是空中猎手，能在飞行中一把抓住蚊子，命中率很高。'},
+ {q:'蚊子里面，吸血的是哪一种？',o:['雌蚊','雄蚊','都吸血'],a:0,why:'只有雌蚊吸血，因为它需要血里的营养来产卵；雄蚊只喝花蜜和汁液。'},
+ {q:'在水田边结网的蜘蛛，它属于？',o:['蛛形动物，不是昆虫','昆虫','甲虫'],a:0,why:'蜘蛛 8 条腿、没有触角，属于蛛形动物，不是昆虫。'},
+ {q:'水虿（蜻蜓幼虫）靠什么抓猎物？',o:['能突然弹出的下唇','长长的舌头','吐丝'],a:0,why:'水虿有一个像弹簧的面罩式下唇，靠近猎物时"啪"地弹出去夹住。'},
+ {q:'稻田里养鱼、养鸭有什么好处？',o:['吃掉害虫还能肥田','只是为了好看','让水稻长得更高'],a:0,why:'鱼和鸭会吃掉水里的害虫、杂草，粪便还能肥田，这叫生态种养。'},
+ {q:'下面哪个是稻飞虱的天敌？',o:['蜘蛛','蜗牛','蚯蚓'],a:0,why:'蜘蛛、青蛙、寄生蜂都是稻飞虱的天敌，保护它们就少用农药。'},
+ {q:'青蛙在稻田里吃害虫，它算昆虫吗？',o:['不算，它是两栖动物','算昆虫','算甲虫'],a:0,why:'青蛙有脊椎、会用肺呼吸，是两栖动物，不是昆虫。'},
+ {q:'蜻蜓点水，其实是在做什么？',o:['产卵','喝水','洗澡'],a:0,why:'蜻蜓把卵产在水里，幼虫水虿就在水中长大，这叫"蜻蜓点水"。'}
+],
+4:[
+ {q:'蜜蜂停在花上，主要是在做什么？',o:['采花蜜花粉，顺便帮花传粉','吃花瓣','睡觉'],a:0,why:'蜜蜂采蜜时身上沾满花粉，从一朵花飞到另一朵，就帮植物完成了传粉。'},
+ {q:'蜜蜂用什么方式告诉同伴蜜源在哪个方向？',o:['跳"8 字舞"','大声叫','拍翅膀喊话'],a:0,why:'蜜蜂用 8 字舞的角度和摆动时间，告诉同伴花的方向和距离。'},
+ {q:'花里的小害虫蓟马最爱躲在哪里？',o:['花瓣和嫩芽的缝隙里','土里','树根下'],a:0,why:'蓟马身体细长，正好能钻进花瓣缝隙里吸汁，很难发现。'},
+ {q:'蜜蜂蜇人之后通常会怎样？',o:['蜇针留在皮肤上，自己会死','一点事都没有','还能再蜇一次'],a:0,why:'蜜蜂的蜇针带倒钩，蜇人后会连内脏一起被带走，所以它自己也会死。'},
+ {q:'蜜蜂有几对翅膀？',o:['2 对','1 对','3 对'],a:0,why:'昆虫一般有 2 对翅膀，长在胸部；苍蝇蚊子只有 1 对，另一对退化成平衡棒。'},
+ {q:'蝴蝶和蜜蜂对花田最大的帮助是什么？',o:['传粉，让花能结果','吃掉花瓣','松土'],a:0,why:'没有传粉，很多果树和蔬菜就结不出果实，所以它们是花田的大功臣。'},
+ {q:'食蚜蝇长得像蜜蜂，它的幼虫吃什么？',o:['蚜虫','花蜜','树叶'],a:0,why:'食蚜蝇幼虫是捕蚜高手，一只幼虫能吃掉几百只蚜虫，成虫才访花。'},
+ {q:'花田打农药，最应该避开什么时候？',o:['花开授粉、蜜蜂采蜜的时候','半夜','下雨之后'],a:0,why:'开花时打药最容易误伤蜜蜂和蝴蝶，最好在花前或傍晚进行。'},
+ {q:'蜜蜂属于哪一类？',o:['益虫','害虫','既不是益虫也不是害虫'],a:0,why:'蜜蜂传粉又产蜜，是最典型的益虫之一。'},
+ {q:'昆虫的复眼由很多小眼组成，有什么好处？',o:['视野更大，能察觉快速移动','会变色','能发光'],a:0,why:'复眼由成百上千个小眼组成，视野特别广，还能看清快速移动的东西。'},
+ {q:'一朵南瓜花早上开、中午就合上，蜜蜂来晚了会怎样？',o:['采不到蜜，花也错过了传粉','花会自己结果','没关系'],a:0,why:'很多花只在特定时间开放，蜜蜂要按时出勤，花才能顺利授粉结果。'}
+],
+5:[
+ {q:'白蚁会啃食木头，它属于？',o:['害虫','益虫','鸟类'],a:0,why:'白蚁蛀食木材，会毁坏房屋和果树，但要记住它在野外也是分解者。'},
+ {q:'天牛的幼虫躲在哪里啃树干？',o:['树干内部蛀出的通道里','树叶正面','土壤表层'],a:0,why:'天牛幼虫在树干里钻出长长的蛀道，树表面看不出，里面已经空了。'},
+ {q:'森林里枯枝落叶主要靠谁分解，把养分还给土壤？',o:['白蚁、真菌等分解者','蜜蜂','蝴蝶'],a:0,why:'分解者把枯木落叶变成肥料，所以白蚁在森林里有它的作用，进屋才成害。'},
+ {q:'螳螂靠什么发现并锁定猎物？',o:['能转动的头和复眼','闻气味','听声音'],a:0,why:'螳螂的脖子能转近 180 度，复眼锁定猎物，出手只要 0.1 秒。'},
+ {q:'竹节虫长得像一根树枝，这种本领叫？',o:['拟态','变色','搬家'],a:0,why:'拟态就是长得像环境里的东西，让天敌找不到它。'},
+ {q:'枯叶蝶停着的时候像一片枯叶，这样做是为了？',o:['躲避天敌','更好看','吸收阳光'],a:0,why:'拟态是保命的本事，天敌飞过时根本看不出它是蝴蝶。'},
+ {q:'萤火虫发光主要是为了？',o:['在夜里吸引同伴','照亮路','烤热身体'],a:0,why:'萤火虫的光是"打招呼"的信号，用来找同伴、求偶，这叫生物发光。'},
+ {q:'啄木鸟敲树干找虫吃，它是昆虫吗？',o:['不是，它是鸟','是昆虫','是甲虫'],a:0,why:'啄木鸟有羽毛、有喙、会下蛋，是鸟类，却也是森林里的"捉虫医生"。'},
+ {q:'天牛成虫头上两根长长的触角像什么？',o:['两根鞭子','翅膀','吸管'],a:0,why:'天牛触角特别长，有的超过身体长度，是它感知气味的重要器官。'},
+ {q:'白蚁的巢一般建在哪里？',o:['木头里或土里','树叶尖上','水面上'],a:0,why:'白蚁怕光怕干，巢建在木头内部或土里，外面会用泥巴糊成通道。'},
+ {q:'森林里枯木被清走后，靠枯木生活的甲虫会怎样？',o:['失去家园，数量变少','变得更多','没有影响'],a:0,why:'很多甲虫、真菌靠枯木生活，适当留一些枯木，森林才更健康。'}
+],
+6:[
+ {q:'蝴蝶的一生要经过哪四个阶段？',o:['卵→幼虫→蛹→成虫','卵→幼虫→成虫','卵→蛹→成虫'],a:0,why:'经过蛹这个阶段叫完全变态，蝴蝶、甲虫、蜜蜂、苍蝇都是这样。'},
+ {q:'蝗虫长大过程中没有"蛹"这个阶段，这叫？',o:['不完全变态','完全变态','不变态'],a:0,why:'蝗虫是卵→若虫→成虫，若虫长得像小号成虫，这叫不完全变态。'},
+ {q:'下面哪个不是昆虫？',o:['蜗牛','蚂蚁','甲虫'],a:0,why:'蜗牛有壳、身体柔软，是软体动物，没有 6 条腿，不是昆虫。'},
+ {q:'蚂蚁靠什么给同伴指路？',o:['信息素（气味小路）','写字','发光'],a:0,why:'蚂蚁一边走一边留下气味，同伴顺着气味就能找到食物。'},
+ {q:'昆虫身体外面的"外骨骼"有什么用？',o:['保护身体、防止水分流失','帮助飞行','用来呼吸'],a:0,why:'外骨骼像一层盔甲，既保护身体又防止变干，但长大时必须蜕皮换新的。'},
+ {q:'昆虫靠身体两侧的什么来呼吸？',o:['气门和气管','鼻子','鳃'],a:0,why:'昆虫身体两侧有小孔叫气门，空气通过气管送到全身，不需要肺。'},
+ {q:'蚯蚓对土壤最大的好处是什么？',o:['松土，让土更肥沃','吃掉害虫','传播花粉'],a:0,why:'蚯蚓钻洞松土、粪便肥田，是土壤的好朋友，但它不是昆虫。'},
+ {q:'蚕吐丝结茧，是在自己生命的哪个阶段？',o:['幼虫末期，准备化蛹','成虫期','卵期'],a:0,why:'蚕宝宝吃足桑叶后吐丝把自己包起来，在茧里变成蛹，最后羽化成蛾。'},
+ {q:'想保护益虫，我们应该怎么做？',o:['少打农药，留一点野花和草丛给它们住','全部捉回家养','把草都除干净'],a:0,why:'给天敌留食物和住处，它们才愿意留在田里帮你捉虫。'},
+ {q:'"害虫"和"益虫"主要是按什么分的？',o:['对人类和庄稼有害还是有益','长得丑不丑','会不会飞'],a:0,why:'这是从人的角度分的，同一种虫在不同地方身份可能不同，比如白蚁。'},
+ {q:'昆虫的翅膀一般长在身体的哪个部位？',o:['胸部','腹部','头部'],a:0,why:'昆虫的 6 条腿和 2 对翅膀都长在胸部，这是昆虫的重要特征。'}
+]
+};
+
+var GENERIC = [
+ {q:'全世界已知的昆虫大约有多少种？',o:['100 多万种','1 万种','1000 种'],a:0,why:'昆虫是动物界最大的家族，已知超过 100 万种，占所有动物的一大半。'},
+ {q:'昆虫长大时要脱掉旧的表皮，这个过程叫？',o:['蜕皮','换壳','搬家'],a:0,why:'外骨骼不会跟着长大，所以昆虫要一次次蜕皮，每蜕一次就长大一圈。'},
+ {q:'哪种小昆虫是"大力士"，能搬起比自己重很多倍的东西？',o:['蚂蚁','蝴蝶','蚜虫'],a:0,why:'蚂蚁能搬起超过自身体重几十倍的东西，是昆虫界的大力士。'},
+ {q:'夏天的晚上，很多小虫会朝着路灯飞，这是因为？',o:['它们有趋光性','灯是热的','灯会发出香味'],a:0,why:'很多昆虫有趋光性，会被灯光吸引，所以路灯下总能捡到小虫。'},
+ {q:'下面哪种不是蚜虫的天敌？',o:['蜜蜂','瓢虫','草蛉'],a:0,why:'蜜蜂采蜜不捉虫；瓢虫、草蛉、食蚜蝇、寄生蜂才是蚜虫的天敌。'},
+ {q:'蚂蚁和蜜蜂都是"社会性昆虫"，意思是？',o:['家庭成员分工合作','它们住在城市里','它们会说话'],a:0,why:'蚁后有蚁后，蜂群有蜂王、工蜂、雄蜂，各有各的活，配合得像一台机器。'},
+ {q:'蜘蛛丝是从哪里吐出来的？',o:['腹部末端的纺器','嘴里','腿上'],a:0,why:'蜘蛛的丝从腹部末端的纺器喷出，遇到空气就变成结实的丝线。'},
+ {q:'蜻蜓的翅膀有什么特别之处？',o:['两对翅膀能各自扇动，飞得又快又稳','只有一片','硬得像铁'],a:0,why:'前后翅独立扇动，让蜻蜓能悬停、倒飞、急转弯，是飞行高手。'},
+ {q:'蜜蜂采蜜时腿上沾成的小球叫什么？',o:['花粉团','蜜球','泥球'],a:0,why:'蜜蜂用后腿的花粉篮把花粉压成小团带回家，顺便就完成了传粉。'},
+ {q:'昆虫用来感知气味和触碰的器官主要长在？',o:['头上的触角','翅膀上','肚子底下'],a:0,why:'触角上布满感受器，能闻到气味、感受风向，是昆虫的"鼻子"。'},
+ {q:'一只蝉在夏天大声鸣叫，发声的是？',o:['雄蝉','雌蝉','蝉的幼虫'],a:0,why:'雄蝉腹部有发音器，叫是为了吸引雌蝉，雌蝉是"哑巴"。'},
+ {q:'下列关于昆虫的说法，哪一个是错的？',o:['昆虫都有 8 条腿','昆虫身体分头胸腹','昆虫大多有 2 对翅膀'],a:0,why:'昆虫是 6 条腿，8 条腿的是蜘蛛、蝎子这类蛛形动物。'}
+];
+
+/* ---------------------- 工具 ---------------------- */
+function shuffle(a){
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function $(sel){ return document.querySelector(sel); }
+function toast(msg){
+  var t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm = setTimeout(function(){ t.classList.remove('show'); }, 1900);
+}
+var AC = null;
+function sound(type){
+  if(!S.sound) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.connect(g); g.connect(AC.destination);
+    var t0 = AC.currentTime;
+    if(type==='ok'){ o.type='triangle'; o.frequency.setValueAtTime(660,t0); o.frequency.setValueAtTime(880,t0+.09); o.frequency.setValueAtTime(1180,t0+.18); g.gain.setValueAtTime(.16,t0); g.gain.exponentialRampToValueAtTime(.001,t0+.32); o.start(t0); o.stop(t0+.34); }
+    else if(type==='bad'){ o.type='sawtooth'; o.frequency.setValueAtTime(220,t0); o.frequency.exponentialRampToValueAtTime(110,t0+.24); g.gain.setValueAtTime(.12,t0); g.gain.exponentialRampToValueAtTime(.001,t0+.28); o.start(t0); o.stop(t0+.3); }
+    else { o.type='sine'; o.frequency.setValueAtTime(523,t0); o.frequency.setValueAtTime(784,t0+.12); o.frequency.setValueAtTime(1047,t0+.24); g.gain.setValueAtTime(.14,t0); g.gain.exponentialRampToValueAtTime(.001,t0+.6); o.start(t0); o.stop(t0+.62); }
+  }catch(e){}
+}
+
+/* 组题：本关 6 题 + 通用 4 题，保证不重复 */
+var usedIds = {};
+function prep(q){
+  var opts = q.o.map(function(t,i){ return {t:t, c:i===q.a}; });
+  shuffle(opts);
+  return { id:q.id, q:q.q, why:q.why, opts:opts, a:opts.map(function(o){return o.c;}).indexOf(true) };
+}
+function withIds(list, tag){
+  return list.map(function(q,i){
+    if(!q.id) q.id = tag + '-' + i;
+    return q;
+  });
+}
+BANK[1]=withIds(BANK[1],'L1'); BANK[2]=withIds(BANK[2],'L2'); BANK[3]=withIds(BANK[3],'L3');
+BANK[4]=withIds(BANK[4],'L4'); BANK[5]=withIds(BANK[5],'L5'); BANK[6]=withIds(BANK[6],'L6');
+GENERIC=withIds(GENERIC,'G');
+
+function buildQueue(lv){
+  usedIds = {};
+  var own = shuffle(BANK[lv].slice()).slice(0,6);
+  var gen = shuffle(GENERIC.slice()).slice(0,4);
+  var all = shuffle(own.concat(gen));
+  all.forEach(function(q){ usedIds[q.id]=1; });
+  return all.map(prep);
+}
+function moreQuestion(lv){
+  var pool = shuffle(BANK[lv].concat(GENERIC)).filter(function(q){ return !usedIds[q.id]; });
+  if(!pool.length){ usedIds = {}; pool = shuffle(BANK[lv].concat(GENERIC)); }
+  var q = pool[0]; usedIds[q.id] = 1;
+  return prep(q);
+}
+
+/* ---------------------- 视图状态 ---------------------- */
+var VIEW = 'home';
+
+/* ---------------------- 渲染：首页 ---------------------- */
+function trophyCount(){ return S.cleared.reduce(function(a,b){return a+(b?1:0);},0); }
+function cardCount(){ return S.cards.reduce(function(a,b){return a+(b?1:0);},0); }
+function weaponCount(){ return S.cleared.reduce(function(a,b){return a+(b?1:0);},0); }
+function bossUnlocked(){ return cardCount() >= 6; }
+
+function renderHome(){
+  var t = trophyCount(), c = cardCount();
+  var h = '';
+  h += '<div class="brand"><div class="logo">🐞</div><div><h1>昆虫王国守卫战</h1>'+
+       '<p class="sub">答题打害虫 · 六关集卡 · 挑战神秘的BOSS</p></div></div>';
+  h += '<div class="stats">'+
+       '<div class="stat"><b>'+t+'/6</b><span>关卡奖杯</span></div>'+
+       '<div class="stat"><b>'+c+'/6</b><span>益虫收藏卡</span></div>'+
+       '<div class="stat" data-act="arsenal" style="cursor:pointer"><b>'+weaponCount()+'</b><span>已解锁武器 ›</span></div></div>';
+
+  if(S.cur){
+    var cur = S.cur;
+    var label = cur.boss ? ('神秘的BOSS · 第 '+(cur.layer+1)+' 层护甲')
+                         : ('第 '+cur.level+' 关 · '+LEVELS[cur.level-1].name+' · '+cur.score+'/'+cur.target+' 分');
+    h += '<div class="card resume"><div style="font-size:26px">💾</div><div class="t">上次没打完，进度已存好<small>'+label+'</small></div>'+
+         '<button class="btn green sm" data-act="continue">接着闯</button></div>';
+  }
+
+  h += tabsHTML('map');
+  h += '<div class="maptitle"><h2>🗺️ 王国地图</h2><span>沿小路往上走 · 答满 10 分得奖杯</span></div>';
+  h += renderMap();
+
+  if(bossUnlocked()){
+    h += '<div class="bossnode unlocked" data-act="boss"><div class="bico">👹</div><div class="binfo">'+
+         '<h3>神秘的BOSS'+(S.bossCleared?' · 已击败':'')+'</h3>'+
+         '<p>前六关害虫的合体，六层护甲，要按顺序用六把武器破甲</p></div>'+
+         '<button class="btn sm" data-act="boss">'+(S.bossCleared?'再战':'挑战')+'</button></div>';
+  } else {
+    h += '<div class="bossnode"><div class="bico">🔒</div><div class="binfo">'+
+         '<h3>神秘的BOSS</h3><p>集齐 6 张益虫收藏卡才会亮起（现在 '+c+'/6）</p></div></div>';
+  }
+
+  h += '<div class="homeacts"><button class="btn ghost" data-act="reset">🧹 清空存档</button></div>';
+  h += '<div class="foot">单机版 · 进度存在这台设备的浏览器里，关掉网页也不会丢<br>给中小学生玩的昆虫知识闯关 · 共 6 关 + 1 个神秘关卡</div>';
+  return h;
+}
+
+/* ---------------------- 渲染：真实地图 ---------------------- */
+function tabsHTML(active){
+  return '<div class="tabs">'+
+    '<button class="'+(active==='map'?'on':'')+'" data-act="home">🗺️ 地图</button>'+
+    '<button class="'+(active==='arsenal'?'on':'')+'" data-act="arsenal">🗡️ 武器库</button>'+
+    '<button class="'+(active==='guide'?'on':'')+'" data-act="guide">📖 攻略</button></div>';
+}
+function renderMap(){
+  var pts = [[70,548],[272,470],[96,396],[266,320],[92,246],[258,168]];
+  var seg = [
+    'M70,548 Q170,520 272,470',
+    'M272,470 Q180,440 96,396',
+    'M96,396 Q180,364 266,320',
+    'M266,320 Q178,290 92,246',
+    'M92,246 Q174,214 258,168',
+    'M258,168 Q232,106 180,60'
+  ];
+  var h = '<div class="mapwrap">';
+  h += '<svg viewBox="0 0 360 600" preserveAspectRatio="none">';
+  /* 小路底色 */
+  h += '<path d="M70,548 Q170,520 272,470 T96,396 T266,320 T92,246 T258,168 T180,60" fill="none" stroke="#f6efd8" stroke-width="18" stroke-linecap="round"/>';
+  h += '<path d="M70,548 Q170,520 272,470 T96,396 T266,320 T92,246 T258,168 T180,60" fill="none" stroke="#d9c79b" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/>';
+  /* 已走过的路段 */
+  for(var i=0;i<seg.length;i++){
+    if(S.cleared[i+1]){
+      h += '<path d="'+seg[i]+'" fill="none" stroke="#6fc24e" stroke-width="10" stroke-linecap="round" opacity=".95"/>';
+      h += '<path d="'+seg[i]+'" fill="none" stroke="#c8f3a8" stroke-width="3" stroke-dasharray="1 10" stroke-linecap="round"/>';
+    }
+  }
+  /* 顶部城堡 */
+  h += '<circle cx="180" cy="34" r="17" fill="#d9c79b" opacity=".55"/>';
+  h += '</svg>';
+
+  /* 地形装饰 */
+  var deco = [
+    [14,74,'🥬'],[86,80,'🌾'],[12,52,'🌻'],[88,56,'🍎'],
+    [16,30,'🌲'],[86,34,'🌳'],[44,90,'🌱'],[84,17,'🏰']
+  ];
+  deco.forEach(function(d){
+    h += '<span class="deco" style="left:'+d[0]+'%;top:'+d[1]+'%">'+d[2]+'</span>';
+  });
+
+  /* 关卡节点 */
+  LEVELS.forEach(function(L,i){
+    var cleared = S.cleared[i];
+    var prevOk = (i===0) || S.cleared[i-1];
+    var locked = !prevOk && !cleared;
+    var score = S.scores[i] || 0;
+    var x = pts[i][0]/360*100, y = pts[i][1]/600*100;
+    h += '<button class="mnode '+(locked?'locked':'')+' '+(cleared?'cleared':'')+'" style="left:'+x+'%;top:'+y+'%" '+
+         (locked?'data-act="lockedtip" data-level="'+L.id+'"':'data-act="node" data-level="'+L.id+'"')+'>'+
+         (cleared?'<span class="crown">🏆</span>':'')+
+         '<span class="disc">'+(locked?'🔒':L.icon)+'</span>'+
+         '<span class="nm">'+L.name+'</span>'+
+         '<span class="tag">'+(cleared?('已通关 '+score+'分'):(locked?'第 '+L.id+' 关 · 未解锁':'第 '+L.id+' 关 · '+score+'/10'))+'</span>'+
+         '</button>';
+  });
+
+  /* BOSS 节点 */
+  var bu = bossUnlocked();
+  h += '<button class="mnode bossnode2 '+(bu?'on':'')+'" style="left:50%;top:10%;transform:translate(-50%,-30%)" '+
+       (bu?'data-act="boss"':'data-act="lockedboss"')+'>'+
+       '<span class="disc">'+(bu?'👹':'🔒')+'</span>'+
+       '<span class="nm">神秘的BOSS</span>'+
+       '<span class="tag">'+(bu?(S.bossCleared?'已击败':'六层护甲'):'需集齐6张卡')+'</span>'+
+       '</button>';
+
+  h += '</div>';
+  h += '<div class="mapfoot"><span>🔒 未解锁</span><span>🏆 已通关</span><span>👹 神秘关卡</span></div>';
+  return h;
+}
+
+/* ---------------------- 渲染：答题 ---------------------- */
+function hearts(n, max){
+  var s = '';
+  for(var i=0;i<max;i++){ s += (i<n ? '🛡️' : '▫️'); }
+  return s;
+}
+function renderQuiz(){
+  var c = S.cur;
+  if(!c) return renderHome();
+  var L = LEVELS[c.level-1];
+  var pest = L.pests[c.pestIdx];
+  var q = c.qs[c.qi];
+
+  var h = '';
+  h += '<div class="qhead"><div class="back" data-act="quit">←</div><div class="title">'+
+       '<h2>第 '+L.id+' 关 · '+L.name+'</h2><p>答对 +1 分，答错只掉护盾，不掉分数</p></div>'+
+       '<div class="back" data-act="openguide" data-from="quiz" title="攻略">📖</div>'+
+       '<div class="hearts" title="护盾">'+hearts(c.shields, 5)+'</div></div>';
+
+  h += '<div class="scorebox"><div class="sc">得分 '+c.score+' / '+c.target+'</div>'+
+       '<div class="bar"><i style="width:'+Math.min(100, c.score/c.target*100)+'%"></i></div></div>';
+
+  h += '<div class="stage" id="stage">'+
+       '<div class="bugbox" id="bugbox">'+bugSVG(pest.kind, pest.color, pest.accent)+'</div>'+
+       '<div class="pestinfo"><h3>'+pest.name+' <span class="lv">强度 '+(L.id+pest.power-1)+'</span></h3>'+
+       '<p>'+pest.desc+'</p>'+
+       '<div class="pw">'+'★'.repeat(Math.min(5, L.id))+' · 本关武器：'+L.weapon+'</div></div>'+
+       '<div class="dmg" id="dmg"></div></div>';
+
+  h += '<div class="qcard"><div class="qno">第 '+(c.qi+1)+' 题 · 本关还有 '+(c.target-c.score)+' 分就赢</div>'+
+       '<div class="qtext">'+q.q+'</div><div class="opts" id="opts">';
+  q.opts.forEach(function(o,i){
+    h += '<button class="opt" data-i="'+i+'" onclick="optTap(event,this)"><span class="k">'+'ABC'[i]+'</span><span>'+o.t+'</span></button>';
+  });
+  h += '</div></div>';
+  h += '<div id="fb"></div>';
+  return h;
+}
+
+/* ---------------------- 渲染：结算 ---------------------- */
+function renderResult(){
+  var r = S.lastResult || {};
+  var L = LEVELS[(r.level||1)-1];
+  var h = '<div class="result">';
+  h += '<div class="trophy">🏆</div>';
+  h += '<h2>第 '+L.id+' 关通过！</h2>';
+  h += '<div class="sub">'+L.name+' · 本关得分 '+(r.score||10)+' 分</div>';
+  h += '<div class="reward">'+
+       '<div class="r" data-act="weapon" data-id="'+L.id+'" style="cursor:pointer"><div class="e">🛡️</div><b>'+L.weapon+'</b><small>'+L.weaponDesc+'</small><small style="color:#2f6a2f">点开看详情 ›</small></div>'+
+       '<div class="r"><div class="e">'+L.cardIcon+'</div><b>'+L.card+'</b><small>'+L.cardText+'</small></div>'+
+       '</div>';
+  h += '<div class="tipbox" style="margin-top:14px">奖杯是<b>一关一个、独立生效、不叠加</b>：第 '+L.id+' 关的武器只在这一关和BOSS战里用，不会让下一关变简单。'+
+       '已收集益虫卡 '+cardCount()+'/6。</div>';
+  h += '<div class="row" style="margin-top:14px">';
+  if(r.level < 6 && !S.cleared[r.level]){
+    h += '<button class="btn green" style="flex:1" data-act="node" data-level="'+(r.level+1)+'">下一关 →</button>';
+  } else if(bossUnlocked() && !S.bossCleared){
+    h += '<button class="btn green" style="flex:1" data-act="boss">挑战神秘的BOSS</button>';
+  } else {
+    h += '<button class="btn green" style="flex:1" data-act="home">回到地图</button>';
+  }
+  h += '<button class="btn ghost" data-act="home">地图</button></div>';
+  h += '</div>';
+  return h;
+}
+
+/* ---------------------- 渲染：BOSS ---------------------- */
+function renderBossIntro(){
+  var h = '<div class="qhead"><div class="back" data-act="home">←</div><div class="title">'+
+          '<h2>神秘的BOSS</h2><p>前六关害虫的合体版</p></div><div class="hearts">👹</div></div>';
+  h += '<div class="bossstage"><div class="aura"></div><div class="stagewrap">'+
+       bugSVG('boss','#7a1b2b','#3a0f18',{layers:6})+'</div>'+
+       '<div class="armorbar">'+'<i></i>'.repeat(6)+'</div>'+
+       '<div class="layerinfo">六层护甲 · 每层答对 2 题才能打破</div></div>';
+  h += '<div class="card" style="margin-top:12px"><b style="font-size:15px">破甲顺序（不叠加，必须按顺序来）</b>'+
+       '<div class="tipbox" style="margin-top:8px">';
+  LEVELS.forEach(function(L){
+    h += '第 '+(L.id)+' 层：'+L.cardIcon+' <b>'+L.weapon+'</b> —— '+L.weaponDesc+'<br>';
+  });
+  h += '</div><p style="font-size:12.5px;font-weight:600;color:#4c5c42;line-height:1.7">每打破一层，BOSS 就换一套本事反扑，题目会从对应那一关里抽。护盾掉光要重新打这一轮，但已破的层数会保存。</p></div>';
+  h += '<div class="row" style="margin-top:14px"><button class="btn green" style="flex:1" data-act="bossstart">开始迎战</button>'+
+       '<button class="btn ghost" data-act="home">先回地图</button></div>';
+  return h;
+}
+function renderBossQuiz(){
+  var c = S.cur;
+  var layer = c.layer;
+  var L = LEVELS[layer];
+  var left = 6 - layer;
+  var q = c.qs[c.qi];
+  var h = '';
+  h += '<div class="qhead"><div class="back" data-act="quit">←</div><div class="title">'+
+       '<h2>神秘的BOSS</h2><p>第 '+(layer+1)+' 层护甲 · 用「'+L.weapon+'」</p></div>'+
+       '<div class="back" data-act="openguide" data-from="boss" title="攻略">📖</div>'+
+       '<div class="hearts">'+hearts(c.shields, 6)+'</div></div>';
+  h += '<div class="bossstage"><div class="aura"></div><div class="stagewrap" id="bugbox">'+
+       bugSVG('boss','#7a1b2b','#3a0f18',{layers:left})+'<div class="dmg" id="dmg"></div></div>'+
+       '<div class="armorbar">';
+  for(var i=0;i<6;i++){ h += '<i class="'+(i<layer?'broken':'')+'"></i>'; }
+  h += '</div><div class="layerinfo">第 '+(layer+1)+' 层 · 已破甲 '+ (c.got||0) +'/2 · 剩余护甲 '+left+' 层</div></div>';
+  h += '<div class="qcard" style="margin-top:12px"><div class="qno">'+L.cardIcon+' '+L.weapon+' · 第 '+(c.qi+1)+' 题</div>'+
+       '<div class="qtext">'+q.q+'</div><div class="opts" id="opts">';
+  q.opts.forEach(function(o,i){
+    h += '<button class="opt" data-i="'+i+'" onclick="optTap(event,this)"><span class="k">'+'ABC'[i]+'</span><span>'+o.t+'</span></button>';
+  });
+  h += '</div></div><div id="fb"></div>';
+  return h;
+}
+function renderBossWin(){
+  return '<div class="result"><div class="trophy">👑</div><h2>神秘的BOSS 被击败！</h2>'+
+    '<div class="sub">六层护甲全部打破 · 昆虫王国彻底安全</div>'+
+    '<div class="card"><b style="font-size:15px">🏅 终极成就：王国守护者</b>'+
+    '<p style="font-size:13px;line-height:1.8;font-weight:600;color:#3d4a34;margin:8px 0 0">'+
+    '你已经认全了这些益虫：瓢虫、草蛉、食蚜蝇、寄生蜂、步甲、跳蛛、水龟虫、螳螂、蜜蜂、蜻蜓。'+
+    '记住最重要的一条：<b>少打农药、留一点野花和草丛，益虫才愿意留下来帮你捉虫。</b></p></div>'+
+    '<div class="row" style="margin-top:14px"><button class="btn green" style="flex:1" data-act="home">回到王国地图</button></div></div>';
+}
+
+/* ---------------------- 渲染：攻略（独立一页） ---------------------- */
+var GUIDE_RETURN = 'home';
+var GUIDE_BEES = ['瓢虫 / 草蛉 / 食蚜蝇 / 寄生蜂','步甲 / 跳蛛 / 寄生蜂','水龟虫 / 蜘蛛 / 蜻蜓','蜜蜂（传粉）＋食蚜蝇','螳螂 / 步甲 / 啄木鸟','综合运用前五关'];
+var GUIDE_ROUTES = [
+  '蚜虫吸汁液 → 天敌是瓢虫、草蛉（幼虫叫蚜狮）、食蚜蝇、寄生蜂。记住"六条腿、头胸腹"就能判断是不是昆虫。',
+  '蝽象壳硬、嘴是针管 → 先找裂痕，再用穿透型的招；步甲会钻土追击，跳蛛不结网靠跳跃扑抓。',
+  '稻飞虱挤在稻茎上吸汁 → 水田里的蜘蛛、水龟虫、蜻蜓（幼虫水虿在水里）都是帮手。',
+  '蓟马细长，专躲花瓣缝 → 顺着花香把害虫引出来；同时别忘了蜜蜂是帮忙传粉的大功臣。',
+  '白蚁、天牛躲在木头里 → 敲一敲听声音，专打空心的蛀道。',
+  '混合题，前面五关的知识会再考一遍，别急，一题一题来。'
+];
+function renderGuide(){
+  var back = GUIDE_RETURN || 'home';
+  var h = '';
+  h += '<div class="qhead"><div class="back" data-act="guideback">←</div><div class="title">'+
+       '<h2>📖 闯关攻略</h2><p>中小学生版 · 六关 + 神秘BOSS 全解</p></div>'+
+       '<div class="hearts">🐞</div></div>';
+
+  h += tabsHTML('guide');
+  h += '<div class="card guide">';
+
+  /* 1 怎么玩 */
+  h += '<h2>🎮 1. 游戏怎么玩（先看这三条）</h2><ul>'+
+       '<li>一共 <b>6 关</b>，每关答对 <b>10 分</b>就能通关，拿到这一关的<b>奖杯 + 专属武器</b>，还会掉一张<b>益虫收藏卡</b>。</li>'+
+       '<li>答错<b>不掉分数</b>，只掉 1 点<b>护盾</b>；护盾掉光，这只害虫会变强（这一关要多答 2 分），但分数和进度都还在，换一题接着追就行。</li>'+
+       '<li>每关的害虫、题目顺序都是<b>随机</b>的，所以每次玩都不太一样；<b>奖杯不叠加</b>，每关的武器只在这一关和 BOSS 战里用，不会让下一关变简单。</li></ul>'+
+       '<div class="tipbox">想退出随时点左上角「←」，进度会自动存在这台设备上，下次打开点「接着闯」，从半路继续。</div>';
+
+  /* 2 六关速查 */
+  h += '<h3>🐞 2. 六关速查表</h3><div class="tablewrap"><table>'+
+       '<tr><th>关卡</th><th>常见害虫</th><th>推荐益虫</th></tr>';
+  LEVELS.forEach(function(L,i){
+    h += '<tr><td><b>'+L.id+'·'+L.name+'</b></td><td>'+L.pests.map(function(p){return p.name;}).join('、')+
+         '</td><td>'+GUIDE_BEES[i]+'</td></tr>';
+  });
+  h += '</table></div><p style="font-size:12px;color:#5c6b50">每关的专属武器见第 5 节「神秘的BOSS」破甲表。</p>';
+
+  h += '<h3>🎯 3. 每关破题思路</h3><ul>';
+  LEVELS.forEach(function(L,i){
+    h += '<li><b>第 '+L.id+' 关·'+L.name+'</b>：'+GUIDE_ROUTES[i]+'</li>';
+  });
+  h += '</ul>';
+
+  /* 4 小抄 */
+  h += '<h3>💡 4. 十句必背小抄</h3><ul>'+
+       '<li>昆虫 = <b>头、胸、腹 + 6 条腿 + 一般 2 对翅膀</b>；蜘蛛 8 条腿，不是昆虫。</li>'+
+       '<li>蚜虫的四大天敌：<b>瓢虫、草蛉、食蚜蝇、寄生蜂</b>。</li>'+
+       '<li>寄生蜂把卵产在害虫卵或身体里，是"活体杀虫剂"。</li>'+
+       '<li>步甲在地面追虫、会钻土；跳蛛不结网，靠跳跃扑抓。</li>'+
+       '<li>蜻蜓幼虫水虿生活在水里，用能弹射的下唇捕食。</li>'+
+       '<li>只有<b>雌蚊</b>吸血；蜜蜂蜇人后蜇针带倒钩，自己也会死。</li>'+
+       '<li>蜜蜂跳 <b>8 字舞</b>告诉同伴蜜源方向，采蜜时顺便帮花传粉。</li>'+
+       '<li>白蚁在野外是分解者，进屋蛀木才成大害。</li>'+
+       '<li>完全变态：卵→幼虫→蛹→成虫（蝴蝶、甲虫、蜂）；不完全变态：卵→若虫→成虫（蝗虫、蝉）。</li>'+
+       '<li>保护益虫最有效的办法：<b>少打农药，留一点野花和草丛当栖息地</b>。</li></ul>';
+
+  /* 5 BOSS */
+  h += '<h3>👹 5. 神秘的BOSS 怎么打</h3>'+
+       '<p>集齐 <b>6 张益虫收藏卡</b>，地图最下面那个暗色锁框才会亮起。它是前六关害虫的<b>合体版</b>，有 <b>6 层护甲</b>，必须<b>按顺序</b>用六把武器一层一层破：</p>'+
+       '<div class="tablewrap"><table><tr><th>破甲顺序</th><th>用哪把武器</th><th>来自</th></tr>';
+  LEVELS.forEach(function(L){
+    h += '<tr><td>第 '+L.id+' 层</td><td><b>'+L.cardIcon+' '+L.weapon+'</b></td><td>第 '+L.id+' 关</td></tr>';
+  });
+  h += '</table></div><ul>'+
+       '<li>每层要<b>答对 2 题</b>才能打破，题目从对应那一关里抽——前面答熟了，这里就是复习。</li>'+
+       '<li>护盾 6 点，掉光要重打这一轮，但<b>已经打破的护甲会保存</b>，不用从第一层再来。</li>'+
+       '<li>打完弹出"王国守护者"成就，还能看到一整页益虫知识彩蛋。</li></ul>';
+
+  /* 6 常见问题 */
+  h += '<h3>❓ 6. 常见问题</h3>'+
+       '<p><b>答错了会不会白玩？</b><br>不会。答错只扣护盾，不扣分数；护盾掉光也只是让害虫变强一点（多加 2 分）。可以点底部的"换一题"追分，实在想不出来就点"看答案"，它会告诉你正确答案和原因，只是这一题不加分。</p>'+
+       '<p><b>为什么奖杯不能叠加？</b><br>规则设定成"一关一个、独立生效"，这样每关都得真答对 10 分才算过，不会越玩越轻松，乐趣才在。BOSS 战里六把武器是<b>按顺序</b>用的，也不是叠加。</p>'+
+       '<p><b>换手机还能接着玩吗？</b><br>进度存在<b>这台设备的浏览器</b>里。同一台设备、同一个浏览器，关掉网页再打开还能接着闯；换设备或清理浏览器数据会重置。</p>'+
+       '<p><b>给家长/老师的小建议</b><br>可以让孩子先读"十句必背小抄"，再自己闯；答错时让他说说理由，比直接看答案更有用。六关加 BOSS 大约 20 分钟，适合当一次课后的昆虫知识小练习。</p>';
+
+  h += '</div>';
+
+  h += '<div class="row" style="margin-top:14px">'+
+       '<button class="btn green" style="flex:1" data-act="guideback">'+(back==='home'?'回地图继续闯':'回到刚才那一关')+'</button>'+
+       '</div>';
+  return h;
+}
+
+/* ---------------------- 渲染：武器库 ---------------------- */
+var MODAL = null;
+function renderArsenal(){
+  var h = tabsHTML('arsenal');
+  h += '<div class="maptitle"><h2>🗡️ 武器库</h2><span>'+weaponCount()+'/6 已解锁 · 点开看详情</span></div>';
+  h += '<div class="wgrid">';
+  LEVELS.forEach(function(L,i){
+    var on = S.cleared[i];
+    h += '<button class="wcard '+(on?'':'locked')+'" data-act="weapon" data-id="'+(i+1)+'">'+
+         '<div class="wi">'+(on?'🗡️':'🔒')+'</div>'+
+         '<b>'+L.weapon+'</b>'+
+         '<small>第 '+L.id+' 关 · '+(on?'已解锁':'未解锁')+'</small>'+
+         '<span class="pill">'+(on?'点看详情':'怎么解锁')+'</span></button>';
+  });
+  h += '</div>';
+  h += '<div class="tipbox" style="margin-top:14px">奖杯不叠加：每把武器只在自己那一关和 BOSS 战里生效，不会让后面的关卡变简单。</div>';
+  h += '<div class="foot">通关一关 = 1 座奖杯 + 1 把武器 + 1 张益虫卡</div>';
+  return h;
+}
+function renderWeaponSheet(){
+  if(!MODAL || MODAL.type!=='weapon') return '';
+  var i = MODAL.id - 1, L = LEVELS[i], on = S.cleared[i];
+  var h = '<div class="mask"><div class="sheet">'+
+    '<div class="handle"></div>'+
+    '<h3>'+(on?'🗡️':'🔒')+' '+L.weapon+'</h3>'+
+    '<div class="from">来自第 '+L.id+' 关 · '+L.name+' · '+(on?'已解锁':'尚未解锁')+'</div>'+
+    '<p>'+L.weaponDesc+'</p>'+
+    '<div class="kbox">'+
+      '用法：在 BOSS 战里打第 '+L.id+' 层护甲。<br>'+
+      '这一关的害虫：'+L.pests.map(function(p){return p.name;}).join('、')+'<br>'+
+      '配合的益虫：'+GUIDE_BEES[i]+
+    '</div>'+
+    (on ? '<p style="color:#2f6a2f">✅ 已收入武器库，可以在 BOSS 战第 '+L.id+' 层使用。</p>'
+        : '<p style="color:#b06a00">还没拿到：通过第 '+L.id+' 关（答满 10 分）就能解锁。</p>')+
+    '<button class="btn green close" data-act="closeModal">知道了</button>'+
+  '</div></div>';
+  return h;
+}
+
+/* ---------------------- 底部操作条 ---------------------- */
+function hideActBar(){
+  var b = document.getElementById('actbar');
+  if(b) b.remove();
+  document.body.classList.remove('hasbar');
+}
+function showActBar(items){
+  hideActBar();
+  var bar = document.createElement('div');
+  bar.className = 'actbar'; bar.id = 'actbar';
+  var inner = document.createElement('div');
+  inner.className = 'inner';
+  items.forEach(function(it){
+    var b = document.createElement('button');
+    b.className = 'btn ' + (it.cls || 'green');
+    b.setAttribute('data-act', it.act);
+    b.textContent = it.label;
+    inner.appendChild(b);
+  });
+  bar.appendChild(inner);
+  document.body.appendChild(bar);
+  document.body.classList.add('hasbar');
+}
+function scrollToFb(){
+  var f = document.getElementById('fb');
+  if(!f) return;
+  var r = f.getBoundingClientRect();
+  if(r.bottom > window.innerHeight - 96 || r.top < 0){
+    try{ f.scrollIntoView({behavior:'smooth', block:'center'}); }
+    catch(err){ f.scrollIntoView(); }
+  }
+}
+function markOpt(el, ok){
+  if(!el) return;
+  var old = el.querySelector('.mark'); if(old) old.remove();
+  var s = document.createElement('span');
+  s.className = 'mark'; s.textContent = ok ? '✅' : '❌';
+  el.appendChild(s);
+}
+
+
+/* ---------------------- 关卡开场动画 ---------------------- */
+var INTROS = [
+  '蚜虫挤在嫩叶背面，一根根口针扎进叶脉吸汁液，叶子慢慢卷成了小船。',
+  '蝽象把针管一样的嘴插进果子吸汁，果子长歪了；它背上的硬壳像一层小盔甲。',
+  '稻飞虱成群爬到稻茎上吸汁，稻秆一根根弯下去，稻子成片倒伏。',
+  '蓟马的身子细得像根针，钻进花瓣缝里吸汁，花还没开就蔫了。',
+  '白蚁在树干里挖出一条条通道，外面看还好好的，里面已经被掏空了。',
+  '强化害虫成群压向城墙，最后那只合在一起的影子，就是神秘的BOSS。'
+];
+function sceneArt(lv){
+  var head = '<svg class="art" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">';
+  if(lv===1){
+    return head+
+      '<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdeafd"/><stop offset="1" stop-color="#eaf9d8"/></linearGradient></defs>'+
+      '<rect width="320" height="180" fill="url(#g1)"/><circle cx="272" cy="26" r="17" fill="#ffe98a"/>'+
+      '<path d="M0 148 q80 -16 160 0 t160 0 v34 H0z" fill="#a8d97a"/>'+
+      '<g style="animation:curl 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%">'+
+        '<path d="M100 150 C76 128 58 102 64 78 C90 92 100 122 100 150 Z" fill="#8fd66a" stroke="#22301c" stroke-width="3"/>'+
+        '<path d="M100 150 C124 128 142 102 136 78 C110 92 100 122 100 150 Z" fill="#a2e070" stroke="#22301c" stroke-width="3"/>'+
+        '<path d="M100 148 L100 96" stroke="#4e9b32" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>'+
+      '</g>'+
+      '<g style="animation:curl2 4.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%">'+
+        '<path d="M224 152 C202 134 186 112 190 92 C212 104 224 128 224 152 Z" fill="#7bc95a" stroke="#22301c" stroke-width="3"/>'+
+        '<path d="M224 152 C246 134 262 112 258 92 C236 104 224 128 224 152 Z" fill="#93d96a" stroke="#22301c" stroke-width="3"/>'+
+        '<path d="M224 150 L224 106" stroke="#4e9b32" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>'+
+      '</g>'+
+      '<g fill="#3f7a22">'+
+        '<circle cx="84" cy="118" r="4" style="animation:dotpulse 1.6s ease-in-out infinite"/>'+
+        '<circle cx="106" cy="126" r="3.4" style="animation:dotpulse 1.6s ease-in-out infinite .3s"/>'+
+        '<circle cx="96" cy="104" r="3" style="animation:dotpulse 1.6s ease-in-out infinite .6s"/>'+
+        '<circle cx="212" cy="126" r="3.6" style="animation:dotpulse 1.6s ease-in-out infinite .2s"/>'+
+        '<circle cx="232" cy="134" r="3" style="animation:dotpulse 1.6s ease-in-out infinite .5s"/>'+
+      '</g></svg>';
+  }
+  if(lv===2){
+    return head+
+      '<defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9c9"/><stop offset="1" stop-color="#f7f0d6"/></linearGradient></defs>'+
+      '<rect width="320" height="180" fill="url(#g2)"/>'+
+      '<path d="M0 152 q90 -12 180 0 t140 0 v28 H0z" fill="#c9e58f"/>'+
+      '<g style="animation:curl 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%">'+
+        '<path d="M168 60 q4 -12 14 -14" stroke="#6f4a22" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+        '<path d="M182 52 q16 -12 26 2 q-14 12 -26 -2z" fill="#7bc95a" stroke="#22301c" stroke-width="2.5"/>'+
+        '<circle cx="150" cy="106" r="46" fill="#ff8a7a" stroke="#22301c" stroke-width="3"/>'+
+        '<circle cx="136" cy="94" r="14" fill="#ffb3a6" opacity=".7"/>'+
+      '</g>'+
+      '<path d="M150 106 L110 150" stroke="#22301c" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="46" style="animation:growline 3s ease-in-out infinite"/>'+
+      '<circle cx="110" cy="152" r="4" fill="#ffd34d" stroke="#22301c" stroke-width="2" style="animation:falldown 3s ease-in-out infinite"/>'+
+      '<path d="M196 74 l14 8 M198 88 l16 4" stroke="#7a6b3a" stroke-width="2.5" stroke-linecap="round"/>'+
+      '</svg>';
+  }
+  if(lv===3){
+    return head+
+      '<defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f0ff"/><stop offset="1" stop-color="#eef7d9"/></linearGradient></defs>'+
+      '<rect width="320" height="180" fill="url(#g3)"/>'+
+      '<path d="M0 150 q60 -8 120 0 t120 0 t80 0 v30 H0z" fill="#7fc7e8"/>'+
+      '<ellipse cx="150" cy="162" rx="52" ry="6" fill="#fff" opacity=".5" style="animation:ripple 2.6s linear infinite;transform-box:fill-box;transform-origin:center"/>'+
+      '<g style="animation:sway 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%">'+
+        '<path d="M96 150 L96 54" stroke="#69a83a" stroke-width="5" stroke-linecap="round"/>'+
+        '<path d="M96 96 q-18 -12 -22 -28 M96 80 q18 -10 22 -26" stroke="#8fd66a" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+        '<g fill="#e8c95a" stroke="#22301c" stroke-width="1.8"><ellipse cx="96" cy="44" rx="4" ry="9"/><ellipse cx="87" cy="54" rx="4" ry="9" transform="rotate(-24 87 54)"/><ellipse cx="105" cy="54" rx="4" ry="9" transform="rotate(24 105 54)"/><ellipse cx="83" cy="67" rx="3.6" ry="8" transform="rotate(-30 83 67)"/><ellipse cx="109" cy="67" rx="3.6" ry="8" transform="rotate(30 109 67)"/></g>'+
+      '</g>'+
+      '<g style="animation:sway 3.9s ease-in-out infinite .3s;transform-box:fill-box;transform-origin:50% 100%">'+
+        '<path d="M196 152 L196 62" stroke="#69a83a" stroke-width="5" stroke-linecap="round"/>'+
+        '<path d="M196 104 q-16 -10 -20 -26 M196 90 q16 -10 20 -24" stroke="#8fd66a" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+        '<g fill="#e8c95a" stroke="#22301c" stroke-width="1.8"><ellipse cx="196" cy="52" rx="4" ry="9"/><ellipse cx="187" cy="62" rx="4" ry="9" transform="rotate(-24 187 62)"/><ellipse cx="205" cy="62" rx="4" ry="9" transform="rotate(24 205 62)"/><ellipse cx="183" cy="75" rx="3.6" ry="8" transform="rotate(-30 183 75)"/><ellipse cx="209" cy="75" rx="3.6" ry="8" transform="rotate(30 209 75)"/></g>'+
+      '</g>'+
+      '<g fill="#8a7333">'+
+        '<circle cx="130" cy="120" r="3.6" style="animation:climb 2.2s ease-in-out infinite"/>'+
+        '<circle cx="146" cy="132" r="3.2" style="animation:climb 2.2s ease-in-out infinite .5s"/>'+
+        '<circle cx="222" cy="126" r="3.6" style="animation:climb 2.4s ease-in-out infinite .3s"/>'+
+        '<circle cx="238" cy="140" r="3" style="animation:climb 2.4s ease-in-out infinite .8s"/>'+
+      '</g></svg>';
+  }
+  if(lv===4){
+    return head+
+      '<defs><linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#fff4cf"/></linearGradient></defs>'+
+      '<rect width="320" height="180" fill="url(#g4)"/>'+
+      '<path d="M0 156 q80 -10 160 0 t160 0 v24 H0z" fill="#a8d97a"/>'+
+      '<g style="transform-box:fill-box;transform-origin:160px 100px">'+
+        '<g style="animation:spinpetal 26s linear infinite;transform-box:fill-box;transform-origin:160px 100px" fill="#ffd34d" stroke="#22301c" stroke-width="2">'+
+          '<ellipse cx="160" cy="56" rx="11" ry="22"/>'+
+          '<ellipse cx="160" cy="144" rx="11" ry="22"/>'+
+          '<ellipse cx="116" cy="100" rx="22" ry="11"/>'+
+          '<ellipse cx="204" cy="100" rx="22" ry="11"/>'+
+          '<ellipse cx="129" cy="69" rx="11" ry="21" transform="rotate(45 129 69)"/>'+
+          '<ellipse cx="191" cy="131" rx="11" ry="21" transform="rotate(45 191 131)"/>'+
+          '<ellipse cx="191" cy="69" rx="11" ry="21" transform="rotate(-45 191 69)"/>'+
+          '<ellipse cx="129" cy="131" rx="11" ry="21" transform="rotate(-45 129 131)"/>'+
+        '</g>'+
+        '<circle cx="160" cy="100" r="30" fill="#a8703a" stroke="#22301c" stroke-width="3"/>'+
+        '<circle cx="160" cy="100" r="18" fill="#8a5a2b"/>'+
+      '</g>'+
+      '<path d="M160 100 q26 10 40 26" stroke="#e0c86a" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="60" style="animation:growline 2.6s ease-in-out infinite"/>'+
+      '<g fill="#e0c86a" opacity=".95"><circle cx="196" cy="122" r="3" style="animation:dotpulse 1.4s ease-in-out infinite"/><circle cx="205" cy="130" r="2.6" style="animation:dotpulse 1.4s ease-in-out infinite .5s"/></g>'+
+      '</svg>';
+  }
+  if(lv===5){
+    return head+
+      '<defs><linearGradient id="g5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff0d8"/><stop offset="1" stop-color="#cfe3b8"/></linearGradient></defs>'+
+      '<rect width="320" height="180" fill="url(#g5)"/>'+
+      '<path d="M0 154 q80 -10 160 0 t160 0 v26 H0z" fill="#9fd070"/>'+
+      '<circle cx="160" cy="46" r="44" fill="#7fc44f" stroke="#22301c" stroke-width="3"/>'+
+      '<circle cx="118" cy="60" r="27" fill="#8fd66a" stroke="#22301c" stroke-width="3"/>'+
+      '<circle cx="204" cy="60" r="27" fill="#8fd66a" stroke="#22301c" stroke-width="3"/>'+
+      '<path d="M126 158 L132 74 q30 -6 58 0 L194 158z" fill="#b98a54" stroke="#22301c" stroke-width="3"/>'+
+      '<g stroke="#7a5024" stroke-width="3" fill="none" stroke-linecap="round">'+
+        '<path d="M138 148 q10 -22 4 -36 q-6 -14 8 -22" stroke-dasharray="120" style="animation:drawtunnel 3.6s ease-in-out infinite"/>'+
+        '<path d="M170 132 q-8 -16 2 -28 q10 -14 2 -26" stroke-dasharray="120" style="animation:drawtunnel 3.6s ease-in-out infinite .4s"/>'+
+        '<path d="M150 100 q14 6 24 2" stroke-dasharray="60" style="animation:drawtunnel 3.6s ease-in-out infinite .8s"/>'+
+      '</g>'+
+      '<g fill="#efe6cc" stroke="#22301c" stroke-width="1.6">'+
+        '<circle cx="140" cy="126" r="4" style="animation:dotpulse 2s ease-in-out infinite"/>'+
+        '<circle cx="172" cy="112" r="4" style="animation:dotpulse 2s ease-in-out infinite .5s"/>'+
+        '<circle cx="154" cy="96" r="3.4" style="animation:dotpulse 2s ease-in-out infinite 1s"/>'+
+      '</g>'+
+      '<g fill="#d9b985"><circle cx="200" cy="146" r="3" style="animation:falldown 2.4s linear infinite"/><circle cx="206" cy="140" r="2.4" style="animation:falldown 2.4s linear infinite .8s"/></g>'+
+      '</svg>';
+  }
+  return head+
+    '<defs><linearGradient id="g6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b2a36"/><stop offset="1" stop-color="#2b1a1c"/></linearGradient></defs>'+
+    '<rect width="320" height="180" fill="url(#g6)"/>'+
+    '<circle cx="160" cy="88" r="58" fill="#ff5a5a" opacity=".18" style="animation:glowpulse 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center"/>'+
+    '<g fill="#5a4a44" stroke="#22181a" stroke-width="3">'+
+      '<rect x="40" y="118" width="240" height="52"/>'+
+      '<rect x="40" y="100" width="34" height="22"/><rect x="92" y="100" width="34" height="22"/><rect x="144" y="100" width="34" height="22"/><rect x="196" y="100" width="34" height="22"/><rect x="248" y="100" width="32" height="22"/>'+
+    '</g>'+
+    '<g stroke="#3a2a26" stroke-width="2"><path d="M40 140 H280 M40 156 H280 M110 118 V170 M180 118 V170 M250 118 V170"/></g>'+
+    '<path d="M160 18 q34 0 34 34 q0 30 -34 44 q-34 -14 -34 -44 q0 -34 34 -34z" fill="#8f1f33" stroke="#ffb08f" stroke-width="3.5" style="filter:drop-shadow(0 0 10px rgba(255,90,90,.85))"/>'+
+    '<path d="M146 26 l-8 -14 M174 26 l8 -14" stroke="#ffb08f" stroke-width="3" stroke-linecap="round"/>'+
+    '<circle cx="150" cy="46" r="5.5" fill="#ffe08a" style="animation:dotpulse 1.6s ease-in-out infinite"/>'+
+    '<circle cx="170" cy="46" r="5.5" fill="#ffe08a" style="animation:dotpulse 1.6s ease-in-out infinite"/>'+
+    '<g fill="#c8342c">'+
+      '<circle cx="60" cy="160" r="4" style="animation:marchin 1.6s linear infinite"/>'+
+      '<circle cx="86" cy="166" r="3.4" style="animation:marchin 1.6s linear infinite .4s"/>'+
+      '<circle cx="250" cy="162" r="4" style="animation:marchin 1.6s ease-out infinite .2s"/>'+
+    '</g></svg>';
+}
+function renderIntro(){
+  var lv = (S.cur && S.cur.level) ? S.cur.level : 1;
+  var L = LEVELS[lv-1];
+  var pest = L.pests[(S.cur && S.cur.pestIdx) || 0];
+  var h = '';
+  h += '<div class="qhead"><div class="back" data-act="quit">←</div><div class="title">'+
+       '<h2>第 '+L.id+' 关 · '+L.name+'</h2><p>开场动画 · 先看看这关的害虫在干什么</p></div><div class="hearts">🎬</div></div>';
+  h += '<div class="cutscene"><div class="cutbox">'+
+       '<div class="cutbar"><b>🎬 本关现象</b><span style="font-size:11px;color:#5c6b50">约 5 秒</span></div>'+
+       '<div class="cutstage">'+sceneArt(lv)+
+         '<div class="cutbugs">'+
+           '<span class="b b1">'+bugSVG(pest.kind,pest.color,pest.accent)+'</span>'+
+           '<span class="b b2">'+bugSVG(pest.kind,pest.color,pest.accent)+'</span>'+
+           '<span class="b b3">'+bugSVG(pest.kind,pest.color,pest.accent)+'</span>'+
+         '</div>'+
+       '</div>'+
+       '<div class="cutcap">'+INTROS[lv-1]+'</div></div></div>';
+  h += '<div class="cutacts"><button class="btn ghost" data-act="skipintro">跳过动画</button>'+
+       '<button class="btn green" id="startBtn" style="display:none" data-act="startquiz">开始闯关 →</button></div>';
+  h += '<div class="tipbox" style="margin-top:12px">看清害虫在干什么，接下来的题目问的就是这些现象怎么对付。</div>';
+  return h;
+}
+
+/* ---------------------- 渲染入口 ---------------------- */
+function render(){
+  hideActBar();
+  if(window.__introTimer){ clearTimeout(window.__introTimer); window.__introTimer = null; }
+  var app = $('#app');
+  var h = '';
+  if(VIEW==='home') h = renderHome();
+  else if(VIEW==='quiz') h = renderQuiz();
+  else if(VIEW==='result') h = renderResult();
+  else if(VIEW==='bossintro') h = renderBossIntro();
+  else if(VIEW==='boss') h = renderBossQuiz();
+  else if(VIEW==='bosswin') h = renderBossWin();
+  else if(VIEW==='guide') h = renderGuide();
+  else if(VIEW==='arsenal') h = renderArsenal();
+  else if(VIEW==='intro') h = renderIntro();
+  app.innerHTML = h + renderWeaponSheet();
+  if(VIEW==='intro'){
+    window.__introTimer = setTimeout(function(){
+      var b = document.getElementById('startBtn');
+      if(b) b.style.display = 'inline-flex';
+    }, 5000);
+  }
+  if((VIEW==='quiz' || VIEW==='boss') && S.cur && S.cur.locked){
+    showActBar([{act: (VIEW==='boss' ? 'bossnext' : 'next'), label:'继续下一题 →'}]);
+  }
+  try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(err){ window.scrollTo(0,0); }
+}
+
+/* ---------------------- 逻辑：闯关 ---------------------- */
+function startLevel(lv){
+  var L = LEVELS[lv-1];
+  var pestIdx = Math.floor(Math.random()*L.pests.length);
+  S.cur = {
+    level: lv, target: 10, score: 0, shields: 5, qi: 0,
+    pestIdx: pestIdx, qs: buildQueue(lv), locked: false, boss: false
+  };
+  S.seen = (S.seen||0);
+  save(); VIEW='intro'; render();
+}
+function continueGame(){
+  if(!S.cur) return;
+  VIEW = S.cur.boss ? 'boss' : 'quiz';
+  if(S.cur.boss && !S.cur.qs){ startBoss(true); return; }
+  resolveLocked();
+  render();
+}
+/* 上一题已经答过、但没点“下一题”就退出时，自动推进到下一题，避免卡住 */
+function resolveLocked(){
+  var c = S.cur; if(!c || !c.locked) return;
+  if(c.boss){
+    if(c.got >= 2){ breakLayer(); return; }
+    c.qi = (c.qi||0) + 1;
+    if(c.qi >= c.qs.length) c.qs.push(moreQuestion(c.layer+1));
+  } else {
+    if(c.score >= c.target){ finishLevel(); return; }
+    c.qi = (c.qi||0) + 1;
+    if(c.qi >= c.qs.length) c.qs.push(moreQuestion(c.level));
+  }
+  c.locked = false;
+  save();
+}
+function answer(i){
+  var c = S.cur; if(!c || c.locked) return;
+  var q = c.qs[c.qi];
+  var opts = document.querySelectorAll('#opts .opt');
+  var fb = document.getElementById('fb');
+  var dmg = document.getElementById('dmg');
+  var box = document.getElementById('bugbox');
+
+  if(i === q.a){
+    c.locked = true;
+    c.score = (c.score||0) + 1;
+    S.right = (S.right||0)+1;
+    opts[i].classList.add('right');
+    markOpt(opts[i], true);
+    sound('ok');
+    if(box){ box.classList.add('shake'); setTimeout(function(){ box.classList.remove('shake'); },420); }
+    if(dmg){ dmg.textContent = '-1'; dmg.style.opacity = 1; dmg.style.transition='none'; dmg.style.top='10px';
+      setTimeout(function(){ dmg.style.transition='all .7s'; dmg.style.opacity=0; dmg.style.top='-14px'; },30); }
+    var clearedNow = (c.score >= c.target);
+    fb.innerHTML = '<div class="fb ok"><h4>✅ 答对了！得分 '+c.score+' / '+c.target+'</h4>'+
+      '<p>💡 '+q.why+'</p></div>';
+    showActBar([{act: clearedNow?'finish':'next', label: clearedNow?'拿下这一关 🏆':'下一题 →'}]);
+    setTimeout(scrollToFb, 80);
+  } else {
+    c.shields = (c.shields||0) - 1;
+    c.locked = false;
+    S.wrong = (S.wrong||0)+1;
+    opts[i].classList.add('wrong');
+    markOpt(opts[i], false);
+    sound('bad');
+    if(box){ box.classList.add('shake'); setTimeout(function(){ box.classList.remove('shake'); },420); }
+    var out = '';
+    if(c.shields <= 0){
+      c.shields = 3;
+      c.target = Math.min(16, c.target + 2);
+      out = '护盾被打光了！王国城墙受损，这只害虫变强了：现在要答到 <b>'+c.target+' 分</b>。别怕，分数都还在，换一题继续追。';
+    } else {
+      out = '别急，这题不掉分数，只是护盾少了一点（剩 '+c.shields+' 点）。想一想，或者换一道同关的题。';
+    }
+    fb.innerHTML = '<div class="fb bad"><h4>❌ 再想想～</h4><p>'+out+'</p></div>';
+    showActBar([{act:'swap', cls:'green', label:'换一题 ↻'}, {act:'reveal', cls:'ghost', label:'看答案 🔍'}]);
+    setTimeout(scrollToFb, 80);
+  }
+  save();
+  // 更新顶部计分
+  var sc = document.querySelector('.scorebox .sc');
+  if(sc) sc.textContent = '得分 '+c.score+' / '+c.target;
+  var bar = document.querySelector('.scorebox .bar i');
+  if(bar) bar.style.width = Math.min(100, c.score/c.target*100)+'%';
+  var hh = document.querySelector('.hearts');
+  if(hh) hh.innerHTML = hearts(c.shields, c.boss?6:5);
+}
+function revealAnswer(){
+  var c = S.cur; if(!c) return;
+  var q = c.qs[c.qi];
+  var opts = document.querySelectorAll('#opts .opt');
+  c.locked = true;
+  for(var i=0;i<opts.length;i++){ opts[i].classList.remove('wrong'); }
+  var right = opts[q.a];
+  if(right){ right.classList.add('right'); markOpt(right, true); }
+  var fb = document.getElementById('fb');
+  if(fb) fb.innerHTML = '<div class="fb ok"><h4>正确答案是 '+'ABC'[q.a]+'</h4><p>💡 '+q.why+'</p></div>';
+  showActBar([{act: c.boss?'bossnext':'next', label: c.boss?'继续攻击':'下一题 →'}]);
+  setTimeout(scrollToFb, 60);
+}
+function nextQuestion(){
+  var c = S.cur;
+  c.locked = false;
+  c.qi = c.qi + 1;
+  if(c.qi >= c.qs.length){ c.qs.push(moreQuestion(c.level)); }
+  save(); render();
+}
+function swapQuestion(){
+  var c = S.cur;
+  c.locked = false;
+  c.qs[c.qi] = moreQuestion(c.level);
+  save(); render();
+}
+function finishLevel(){
+  var c = S.cur;
+  var lv = c.level, idx = lv-1;
+  var score = Math.max(c.score, 10);
+  S.scores[idx] = Math.max(S.scores[idx]||0, score);
+  S.cleared[idx] = 1;
+  S.cards[idx] = 1;
+  S.lastResult = {level:lv, score:score};
+  S.cur = null;
+  save(); sound('win');
+  VIEW = 'result'; render();
+}
+
+/* ---------------------- 逻辑：BOSS ---------------------- */
+function startBoss(resume){
+  if(!bossUnlocked()){ toast('要先集齐 6 张益虫收藏卡'); return; }
+  var layer = resume && S.cur && S.cur.boss ? S.cur.layer : (S.bossLayer||0);
+  if(layer >= 6) layer = 0;
+  S.cur = {
+    boss:true, layer:layer, got:0, shields:6, qi:0,
+    qs: buildQueue(layer+1), locked:false, score:0, target:2
+  };
+  save(); VIEW='boss'; render();
+}
+function bossAnswer(i){
+  var c = S.cur; if(!c || !c.boss || c.locked) return;
+  var q = c.qs[c.qi];
+  var opts = document.querySelectorAll('#opts .opt');
+  var fb = document.getElementById('fb');
+  var box = document.getElementById('bugbox');
+  var dmg = document.getElementById('dmg');
+
+  if(i === q.a){
+    c.locked = true;
+    c.got = (c.got||0)+1;
+    opts[i].classList.add('right');
+    markOpt(opts[i], true);
+    sound('ok');
+    if(box) box.classList.add('shake');
+    if(dmg){ dmg.textContent='破甲!'; dmg.style.color='#ffd34d'; dmg.style.fontSize='18px'; dmg.style.opacity=1; }
+    var layerDone = c.got >= 2;
+    if(layerDone){ sound('win'); }
+    fb.innerHTML = '<div class="fb ok"><h4>✅ 命中护甲！本层 '+c.got+'/2</h4><p>💡 '+q.why+'</p></div>';
+    showActBar([{act: layerDone?'breaklayer':'bossnext', label: layerDone?'打破这一层 💥':'继续攻击'}]);
+    setTimeout(scrollToFb, 80);
+  } else {
+    c.shields--;
+    sound('bad');
+    opts[i].classList.add('wrong');
+    markOpt(opts[i], false);
+    if(box) box.classList.add('shake');
+    var msg = c.shields>0 ? ('BOSS 反击，护盾剩 '+c.shields+' 点。'+q.why)
+                          : '护盾掉光了！BOSS 把你推出战场，这一层要重新破，但已打破的护甲会保留。';
+    if(c.shields <= 0){ c.shields = 6; c.reset = true; }
+    fb.innerHTML = '<div class="fb bad"><h4>❌ 没打中要害</h4><p>'+msg+'</p></div>';
+    showActBar([{act:'bossswap', cls:'green', label:'换一题 ↻'}, {act:'reveal', cls:'ghost', label:'看答案 🔍'}]);
+    setTimeout(scrollToFb, 80);
+  }
+  save();
+  var hh = document.querySelector('.hearts');
+  if(hh) hh.innerHTML = hearts(c.shields, 6);
+  var li = document.querySelector('.layerinfo');
+  if(li){ /* 计数在 next 时刷新 */ }
+}
+function bossNext(){
+  var c = S.cur;
+  c.locked = false;
+  c.qi++;
+  if(c.qi >= c.qs.length) c.qs.push(moreQuestion(c.layer+1));
+  save(); render();
+}
+function bossSwap(){
+  var c = S.cur;
+  c.locked = false;
+  c.qs[c.qi] = moreQuestion(c.layer+1);
+  save(); render();
+}
+function breakLayer(){
+  var c = S.cur;
+  S.bossLayer = c.layer + 1;
+  sound('win');
+  if(S.bossLayer >= 6){
+    S.bossCleared = true; S.cur = null; save();
+    VIEW = 'bosswin'; render(); return;
+  }
+  c.layer = S.bossLayer;
+  c.got = 0;
+  c.qi = 0;
+  c.qs = buildQueue(c.layer+1);
+  c.locked = false;
+  save();
+  toast('第 '+c.layer+' 层护甲被打碎！');
+  render();
+}
+
+/* ---------------------- 事件 ---------------------- */
+function runAction(act, el){
+  if(!act) return;
+  el = el || document.body;
+  if(act==='arsenal'){ save(); VIEW='arsenal'; render(); return; }
+  if(act==='weapon'){ MODAL = {type:'weapon', id:parseInt(el.getAttribute('data-id'),10)}; render(); return; }
+  if(act==='closeModal'){ MODAL = null; render(); return; }
+  if(act==='lockedtip'){
+    toast('先通过第 '+(parseInt(el.getAttribute('data-level'),10)-1)+' 关才能走到这里');
+    return;
+  }
+  if(act==='lockedboss'){ toast('集齐 6 张益虫收藏卡才会解锁'); return; }
+  if(act==='node'){
+    var lv = parseInt(el.getAttribute('data-level'),10);
+    var prevOk = lv===1 || S.cleared[lv-2];
+    if(!prevOk && !S.cleared[lv-1]){ toast('先通过第 '+(lv-1)+' 关'); return; }
+    if(S.cur && !S.cur.boss && S.cur.level===lv){ VIEW='quiz'; render(); return; }
+    startLevel(lv);
+  }
+  else if(act==='continue'){ continueGame(); }
+  else if(act==='home'){ save(); VIEW='home'; render(); }
+  else if(act==='quit'){
+    save();
+    toast('已保存，下次接着闯');
+    VIEW='home'; render();
+  }
+  else if(act==='ans'){ 
+    var i = parseInt(el.getAttribute('data-i'),10);
+    if(S.cur && S.cur.boss) bossAnswer(i); else answer(i);
+  }
+  else if(act==='skipintro' || act==='startquiz'){ VIEW='quiz'; render(); }
+  else if(act==='next'){ nextQuestion(); }
+  else if(act==='swap'){ swapQuestion(); }
+  else if(act==='reveal'){ revealAnswer(); }
+  else if(act==='retry'){
+    hideActBar();
+    var fb = document.getElementById('fb');
+    if(fb) fb.innerHTML = '';
+    var ws = document.querySelectorAll('#opts .opt');
+    for(var k=0;k<ws.length;k++){
+      ws[k].classList.remove('wrong','right');
+      var mk = ws[k].querySelector('.mark'); if(mk) mk.remove();
+    }
+    if(S.cur) S.cur.locked = false;
+  }
+  else if(act==='finish'){ finishLevel(); }
+  else if(act==='guide'){ save(); GUIDE_RETURN='home'; VIEW='guide'; render(); }
+  else if(act==='openguide'){
+    save();
+    var from = el.getAttribute('data-from') || 'home';
+    GUIDE_RETURN = (from==='quiz' && S.cur && S.cur.boss) ? 'boss' : (from==='quiz' ? 'quiz' : (from==='boss' ? 'boss' : 'home'));
+    VIEW='guide'; render();
+  }
+  else if(act==='guideback'){
+    VIEW = GUIDE_RETURN || 'home';
+    if(VIEW==='quiz' && !S.cur) VIEW='home';
+    if(VIEW==='boss' && !S.cur) VIEW='home';
+    render();
+  }
+  else if(act==='boss'){ 
+    if(!bossUnlocked()){ toast('要先集齐 6 张益虫收藏卡'); return; }
+    VIEW='bossintro'; render();
+  }
+  else if(act==='bossstart'){ startBoss(false); }
+  else if(act==='bossnext'){ bossNext(); }
+  else if(act==='bossswap'){ bossSwap(); }
+  else if(act==='breaklayer'){ breakLayer(); }
+  else if(act==='reset'){
+    if(confirm('确定清空全部进度吗？奖杯、收藏卡和存档都会消失。')){
+      S = blank(); MEM = S;
+      try{ localStorage.removeItem(SAVE_KEY); }catch(err){}
+      save(); VIEW='home'; render(); toast('已清空，可以重新开始');
+    }
+  }
+}
+/* 选项用内联 onclick 直接响应，避免个别内置浏览器吞掉冒泡事件 */
+function optTap(ev, el){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
+  try{
+    var i = parseInt(el.getAttribute('data-i'),10);
+    if(!S.cur){ toast('进度没了，回地图重新开始吧'); return; }
+    if(S.cur.boss){ bossAnswer(i); } else { answer(i); }
+  }catch(err){
+    toast('这一步出错了：'+((err && err.message) ? err.message : err));
+    console.error(err);
+  }
+}
+document.addEventListener('click', function(e){
+  if(e.target && e.target.classList && e.target.classList.contains('mask')){ MODAL = null; render(); return; }
+  var el = e.target.closest('[data-act]');
+  if(!el) return;
+  try{ runAction(el.getAttribute('data-act'), el); }
+  catch(err){ toast('这一步出错了：'+((err && err.message) ? err.message : err)); console.error(err); }
+});
+window.addEventListener('beforeunload', function(){ save(); });
+document.addEventListener('visibilitychange', function(){ if(document.hidden) save(); });
+
+/* 启动 */
+render();
+</script>
+</body>
+</html>
