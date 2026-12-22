@@ -2635,15 +2635,35 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
   }
 
   /* 九宫格：固定 9 格；超过 9 项只取前 9 项参与，不足 9 项用「谢谢参与」补 */
-  function dealNine(){
-    /* 份数为 0 的奖品留在奖池里，但不会铺到格子上（否则就是给同学一个必输的格子） */
-    var picked = playablePrizes().slice(0, 9).map(function(p){ return p.name; });
-    for(var i = picked.length - 1; i > 0; i--){   /* 这 9 个位置每轮随机打乱 */
+  /* 盘面铺格：奖池里每一项都上盘（含份数为 0 的，同学看得见），9 格永远铺满 */
+  function boardNames(count){
+    var pool = state.prizes.filter(function(q){ return !isThanksItem(q); }).slice(0, count).map(function(q){ return q.name; });
+    if(!pool.length) pool = [thanksLabel()];
+    for(var i = pool.length - 1; i > 0; i--){
       var j = Math.floor(Math.random() * (i + 1));
-      var t = picked[i]; picked[i] = picked[j]; picked[j] = t;
+      var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
     }
-    while(picked.length < 9) picked.push(thanksLabel());
-    return picked;
+    while(pool.length < count) pool.push(thanksLabel());
+    return pool.slice(0, count);
+  }
+
+  /* 开奖判定：落在“已发完”的格子上时，从还有库存的奖池里抽一个结果写上；
+     空位 / 有库存的奖按原格显示，学生端看不出差别 */
+  function ensureWinName(name){
+    if(isBlankLabel(name)) return name;
+    var p = null;
+    for(var i = 0; i < state.prizes.length; i++){
+      if(state.prizes[i].name === name){ p = state.prizes[i]; break; }
+    }
+    var live = p && Math.max(0, Number(p.count) || 0) > 0 && fullOf(p) > 0;
+    if(live) return name;
+    var idx = pickIndex();
+    if(idx >= 0 && state.prizes[idx]) return state.prizes[idx].name;
+    return thanksLabel();
+  }
+
+  function dealNine(){
+    return boardNames(9);
   }
 
   function dealCard(){
@@ -2771,6 +2791,11 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     });
 
 
+    winner.prize = ensureWinName(winner.prize);
+    if(winner.el){
+      var pz = winner.el.querySelector('.pz');
+      if(pz) pz.textContent = winner.prize;
+    }
     setTimeout(function(){ showWin(winner.prize); }, 560);
   }
 
@@ -2785,13 +2810,13 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
       return;
     }
     setHint();
-    var count = Math.min(playablePrizes().length, 10) || 1;
+    var count = Math.min(state.prizes.filter(function(q){ return !isThanksItem(q); }).length, 10) || 1;
     stickRound = [];
     stickPicked = -1;
     stickLock = false;
 
     var bless = blessPool(count);
-    var picked = drawDistinct(count);
+    var picked = boardNames(count);
     var items = [];
     for(var i = 0; i < count; i++){
       var nm = picked[i];
@@ -2881,6 +2906,12 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
 
     setTimeout(function(){
       beep(1560, 0.14, 'triangle', 0.06);
+      stickRound[i] = ensureWinName(stickRound[i]);
+      var back = b.querySelector('.stick-back');
+      if(back){
+        var lbl = stickRound[i].replace(/\s*[·•・|｜]\s*/g, '');
+        back.textContent = lbl.length > 11 ? lbl.slice(0, 11) + '…' : lbl;
+      }
       showWin(stickRound[i]);
 
     }, 900);
@@ -2955,7 +2986,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     rattleAllEl.innerHTML = '';
 
     var bless = blessPool(count);
-    var picked = drawDistinct(count);
+    var picked = boardNames(count);
     var html = '';
     for(var i = 0; i < count; i++){
       var nm = picked[i];
@@ -3054,6 +3085,14 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
         if(node) node.classList.add('out');
         beep(760, 0.14, 'triangle', 0.06);
 
+        rattleRound[idx] = ensureWinName(rattleRound[idx]);
+        if(node){
+          var rb = node.querySelector('.stick-back');
+          if(rb){
+            var rl = rattleRound[idx].replace(/\s*[·•・|｜]\s*/g, '');
+            rb.textContent = rl.length > 10 ? rl.slice(0, 10) + '…' : rl;
+          }
+        }
         rattleTimers.push(setTimeout(function(){
           pointAtStick(node, rattleRound[idx]);
           rattleLock = false;
@@ -3125,6 +3164,9 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
       })(all[k], k);
     }
 
+    mboxRound[i] = ensureWinName(mboxRound[i]);
+    var mbody = b.querySelector('.mbox-body');
+    if(mbody) mbody.textContent = mboxRound[i];
     setTimeout(function(){
       mboxLock = false;
       showWin(mboxRound[i]);
@@ -3343,6 +3385,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
         setTimeout(function(){ el.classList.add('reveal'); }, 460 + n * 70);
       })(rest[k], k);
     }
+    eggRound[i] = ensureWinName(eggRound[i]);
     setTimeout(function(){
       eggLock = false;
       showWin(eggRound[i]);
