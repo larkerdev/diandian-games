@@ -3543,10 +3543,20 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
       return;
     }
     if(!t.classList || !t.classList.contains('nm')) return;
-    var row = t.closest ? t.closest('.prow') : null;
+    var row = t.closest ? t.closest('.prow, .thanks-card') : null;
     if(!row) return;
     var p = findByPid(row.getAttribute('data-pid'));
     if(!p) return;
+    if(isThanksItem(p)){
+      var tn = String(p.name).replace(/\s/g, '').slice(0, 6);
+      p.name = tn || '谢谢参与';
+      t.value = p.name;
+      save();
+      scheduleWheel();
+      if(state.mode === 'slot') renderReelStatic();
+      refreshRound();
+      return;
+    }
     if(!String(p.name).trim()){
       p.name = '未命名奖品';
       t.value = p.name;
@@ -3558,12 +3568,12 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
 
   plist.addEventListener('input', function(e){
     var t = e.target;
-    var row = t.closest ? t.closest('.prow') : null;
+    var row = t.closest ? t.closest('.prow, .thanks-card') : null;
     if(!row) return;
     var p = findByPid(row.getAttribute('data-pid'));
     if(!p) return;
     if(t.classList.contains('nm')){
-      p.name = t.value;
+      p.name = isThanksItem(p) ? String(t.value || '').replace(/\s/g, '').slice(0, 6) : t.value;
     }else if(t.classList.contains('cfg')){
       var fv = Math.max(0, Math.floor(Number(t.value) || 0));
       p.full = fv;                      /* 只改配置份额（概率），不动剩余库存 */
