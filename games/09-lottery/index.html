@@ -1671,6 +1671,15 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     return null;
   }
   function thanksLabel(){ var t = thanksItem(); return t ? t.name : '谢谢参与'; }
+  /* 兜底奖品被抽中＝中奖（老师可把它当成“参与奖”发小礼物）；
+     前缀 \u0001 是内部标记，屏幕上看不到，只用来把它和“老师自加的空位项”区分开 */
+  var TKS = '\u0001';
+  function thanksWin(){ return TKS + thanksLabel(); }
+  function nameOfIndex(idx){
+    var q = state.prizes[idx];
+    if(!q) return thanksWin();
+    return isThanksItem(q) ? thanksWin() : q.name;
+  }
   /* 空位显示名集合：内置「谢谢参与」+ 老师自加的空位项，改名后依然认得出 */
   function isBlankLabel(name){
     var n = String(name == null ? '' : name);
@@ -2289,7 +2298,8 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
       var blank = isThanksItem(state.prizes[i]) || isBlankName(state.prizes[i].name);
       var noStock = !blank && c <= 0;
       segs.push({
-        name: state.prizes[i].name,
+        name: isThanksItem(state.prizes[i]) ? thanksWin() : state.prizes[i].name,
+        rawName: state.prizes[i].name,
         isPrize: !blank,
         isBlank: blank,
         noStock: noStock,
@@ -2419,7 +2429,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
       ctx.strokeStyle = 'rgba(255,255,255,.22)';
       ctx.stroke();
 
-      var label = String(segs[i].name || '—');
+      var label = String(segs[i].rawName || segs[i].name || '—');
       var textColor = segs[i].isBlank ? 'rgba(255,255,255,.88)' : tcol;
 
       ctx.save();
@@ -2510,7 +2520,10 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
   }
 
   function showWin(name){
-    var isBlank = isBlankLabel(name);
+    var isThanksWin = String(name).charAt(0) === TKS;
+    if(isThanksWin) name = String(name).slice(1);
+    /* 只有老师自己加的“谢谢参与 / 再来一次”这类空位项才算未中奖；兜底奖品按中奖处理 */
+    var isBlank = !isThanksWin && isBlankLabel(name);
     var stock = 0, found = false;
     if(!isBlank){
       for(var si = 0; si < state.prizes.length; si++){
@@ -2521,7 +2534,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
         }
       }
     }
-    if(!isBlank && !found){
+    if(!isBlank && !isThanksWin && !found){
       resultEl.innerHTML = '<div class="win-txt">🔄 奖品已调整<br><em>这一轮结果作废，请重新抽</em></div>';
       beep(300, 0.16, 'sine', 0.05);
       return;
@@ -2539,14 +2552,16 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
       burst();
       fanfare();
 
-      /* 中奖扣一份库存，扣到 0 的奖品从此不再参与抽取 */
-      for(var ci = 0; ci < state.prizes.length; ci++){
-        if(state.prizes[ci].name === name && Number(state.prizes[ci].count) > 0){
-          state.prizes[ci].count = Math.max(0, Number(state.prizes[ci].count) - 1);
-          break;
+      /* 中奖扣一份库存（兜底奖品数量不限，不扣） */
+      if(!isThanksWin){
+        for(var ci = 0; ci < state.prizes.length; ci++){
+          if(state.prizes[ci].name === name && Number(state.prizes[ci].count) > 0){
+            state.prizes[ci].count = Math.max(0, Number(state.prizes[ci].count) - 1);
+            break;
+          }
         }
+        renderPrizes();
       }
-      renderPrizes();
     }
 
     state.history.unshift({
@@ -2658,8 +2673,8 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     var live = p && Math.max(0, Number(p.count) || 0) > 0 && fullOf(p) > 0;
     if(live) return name;
     var idx = pickIndex();
-    if(idx >= 0 && state.prizes[idx]) return state.prizes[idx].name;
-    return thanksLabel();
+    if(idx >= 0 && state.prizes[idx]) return nameOfIndex(idx);
+    return thanksWin();
   }
 
   function dealNine(){
@@ -3435,8 +3450,8 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
 
     var idx = pickIndex();
     var slotName;
-    if(idx < 0){ slotName = thanksLabel(); }
-    else slotName = state.prizes[idx].name;
+    if(idx < 0){ slotName = thanksWin(); }
+    else slotName = nameOfIndex(idx);
     spinSlot(slotName).then(function(){
       spinning = false;
       rotating = false;
