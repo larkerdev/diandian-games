@@ -26,6 +26,7 @@ body[data-theme="neon"]{
   --accent:#a78bfa; --accent2:#22d3ee;
   --reel:rgba(4,3,10,.6);
   --onAccent:#0a0814;
+  --solid:#16122a;
   --glow:0 0 26px rgba(167,139,250,.35);
 }
 body[data-theme="festive"]{
@@ -38,6 +39,7 @@ body[data-theme="festive"]{
   --accent:#ffd166; --accent2:#ff7b6b;
   --reel:rgba(60,4,12,.55);
   --onAccent:#4a0a10;
+  --solid:#7d0f1d;
   --glow:0 0 26px rgba(255,209,102,.4);
 }
 body[data-theme="candy"]{
@@ -50,6 +52,7 @@ body[data-theme="candy"]{
   --accent:#ff6fae; --accent2:#57cbe0;
   --reel:#fff4fa;
   --onAccent:#ffffff;
+  --solid:#ffffff;
   --glow:0 10px 26px rgba(255,111,174,.25);
 }
 body[data-theme="ink"]{
@@ -62,6 +65,7 @@ body[data-theme="ink"]{
   --accent:#c9a227; --accent2:#e8d18a;
   --reel:#0c0c0e;
   --onAccent:#151005;
+  --solid:#151517;
   --glow:0 0 24px rgba(201,162,39,.28);
 }
 /* ================= 顶部 ================= */
@@ -100,6 +104,40 @@ body[data-theme="ink"]{
   padding:16px;
 }
 /* 模式切换 */
+.nav-wrap{ position:relative; }
+.nav-pill{
+  display:none; align-self:flex-start; align-items:center; gap:6px;
+  font:inherit; font-size:12.5px; font-weight:800; letter-spacing:.2px;
+  padding:4px 10px; border-radius:999px; cursor:pointer; line-height:1.5;
+  color:var(--accent); background:var(--panel2); border:1px solid var(--accent);
+}
+.nav-pill b{ font-size:11px; opacity:.85; transition:transform .18s; }
+body.nav-open .nav-pill b{ transform:rotate(180deg); }
+.nav-handle{
+  display:none; position:fixed; right:6px; top:70px; z-index:32;
+  width:22px; height:40px; padding:0; border-radius:9px 0 0 9px;
+  font-size:11px; line-height:1; color:var(--muted); cursor:pointer;
+  background:var(--panel2); border:1px solid var(--border); border-right:0;
+  box-shadow:0 4px 12px rgba(0,0,0,.35);
+}
+/* 细条模式（默认）：只留当前玩法，点开才铺满 7 个 */
+body[data-nav="pill"] .tabs{ display:none; }
+body[data-nav="pill"] .nav-pill{ display:inline-flex; }
+body[data-nav="pill"].nav-open .tabs{ display:flex; background:var(--solid); }
+/* 常显模式 */
+body[data-nav="full"] .nav-pill{ display:none; }
+/* 隐藏模式：整条收起，右边缘留一个小把手 */
+body[data-nav="hide"] .nav-pill{ display:none; }
+body[data-nav="hide"] .nav-handle{ display:block; }
+body[data-nav="hide"].nav-open .nav-handle{ display:none; }
+body[data-nav="hide"] .nav-wrap{ height:0; }
+body[data-nav="hide"] .tabs{
+  display:none; position:absolute; top:0; left:0; right:0; z-index:31;
+  background:var(--solid); border:1px solid var(--border);
+  box-shadow:0 18px 34px rgba(0,0,0,.5);
+}
+body[data-nav="hide"].nav-open .tabs{ display:flex; }
+
 .tabs{
   display:flex; gap:4px; padding:5px; border-radius:16px;
   background:var(--panel); border:1px solid var(--border);
@@ -463,7 +501,7 @@ body[data-theme="ink"]{
 .sheet{
   position:fixed; left:0; right:0; bottom:0; z-index:41;
   max-height:88vh; overflow-y:auto; -webkit-overflow-scrolling:touch;
-  background:var(--panel); border:1px solid var(--border);
+  background:var(--solid, var(--panel)); border:1px solid var(--border);
   border-radius:22px 22px 0 0; padding:0 16px 24px;
   box-shadow:0 -18px 46px rgba(0,0,0,.45);
   transform:translateY(16px); opacity:0; transition:transform .24s ease, opacity .24s ease;
@@ -538,6 +576,16 @@ body[data-theme="ink"]{
 .btn-ghost:disabled{ opacity:.42; cursor:not-allowed; }
 .set-sub{ font-size:12px; font-weight:500; color:var(--muted); }
 .theme-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+.nav-opts{ display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-top:12px; }
+.nopt{
+  display:flex; flex-direction:column; gap:2px; align-items:flex-start; text-align:left;
+  font:inherit; padding:8px 9px; border-radius:10px; cursor:pointer; transition:.16s;
+  border:1px solid var(--border); background:transparent; color:var(--muted);
+}
+.nopt b{ font-size:12.5px; font-weight:800; color:var(--text); }
+.nopt i{ font-style:normal; font-size:10.5px; line-height:1.3; }
+.nopt.on{ border-color:var(--accent); background:var(--panel2); }
+.nopt.on b{ color:var(--accent); }
 .tchip{
   display:flex; align-items:center; gap:8px; padding:9px 10px; border-radius:12px; cursor:pointer;
   background:var(--panel2); border:1px solid var(--border); color:var(--text);
@@ -1121,14 +1169,20 @@ body[data-theme="ink"]{
 <main class="wrap">
 
   <!-- ============ 玩法切换 ============ -->
-  <div class="tabs" id="tabs">
-    <button class="tab on" data-mode="slot">🎰 老虎机</button>
-    <button class="tab" data-mode="wheel">🎡 大转盘</button>
-    <button class="tab" data-mode="scratch">🎫 刮刮乐</button>
-    <button class="tab" data-mode="stick">🎋 抽竹签</button>
-    <button class="tab" data-mode="rattle">🏺 摇签筒</button>
-    <button class="tab" data-mode="mbox">🎁 拆盲盒</button>
-    <button class="tab" data-mode="egg">🥚 砸金蛋</button>
+  <div class="nav-wrap" id="navWrap">
+    <button type="button" class="nav-pill" id="navPill" aria-label="切换玩法">
+      <span id="navPillName">🎰 老虎机</span><b>▾</b>
+    </button>
+    <button type="button" class="nav-handle" id="navHandle" aria-label="展开玩法栏">▾</button>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-mode="slot">🎰 老虎机</button>
+      <button class="tab" data-mode="wheel">🎡 大转盘</button>
+      <button class="tab" data-mode="scratch">🎫 刮刮乐</button>
+      <button class="tab" data-mode="stick">🎋 抽竹签</button>
+      <button class="tab" data-mode="rattle">🏺 摇签筒</button>
+      <button class="tab" data-mode="mbox">🎁 拆盲盒</button>
+      <button class="tab" data-mode="egg">🥚 砸金蛋</button>
+    </div>
   </div>
 
   <!-- ============ 舞台 ============ -->
@@ -1292,6 +1346,11 @@ body[data-theme="ink"]{
           <button class="tchip" data-theme="festive" style="--sw:linear-gradient(135deg,#ffd166,#c1121f)"><i></i><span>喜庆红金</span></button>
           <button class="tchip" data-theme="candy" style="--sw:linear-gradient(135deg,#ff9ecd,#8ee5f0)"><i></i><span>糖果清爽</span></button>
           <button class="tchip" data-theme="ink" style="--sw:linear-gradient(135deg,#e8d18a,#1b1b1e)"><i></i><span>黑金极简</span></button>
+        </div>
+        <div class="nav-opts" id="navOpts">
+          <button type="button" class="nopt" data-nav="pill"><b>细条</b><i>只显当前玩法，点开再选</i></button>
+          <button type="button" class="nopt" data-nav="full"><b>常显</b><i>7 个玩法一直露出</i></button>
+          <button type="button" class="nopt" data-nav="hide"><b>隐藏</b><i>右边缘小把手唤出</i></button>
         </div>
       </div>
     </div>
@@ -1487,6 +1546,7 @@ body[data-theme="ink"]{
   var state = {
     mode:'slot',
     theme:'neon',
+    navStyle:'full',
     sound:true,
     requireUser:true,
     perUserLimit:1,
@@ -1508,6 +1568,7 @@ body[data-theme="ink"]{
       if(s && typeof s === 'object'){
         if(s.mode === 'slot' || s.mode === 'wheel' || s.mode === 'scratch' || s.mode === 'stick' || s.mode === 'rattle' || s.mode === 'mbox' || s.mode === 'egg') state.mode = s.mode;
         if(PALETTES[s.theme]) state.theme = s.theme;
+        if(s.navStyle === 'pill' || s.navStyle === 'full' || s.navStyle === 'hide') state.navStyle = s.navStyle;
         if(typeof s.sound === 'boolean') state.sound = s.sound;
         if(typeof s.requireUser === 'boolean') state.requireUser = s.requireUser;
         if(Number(s.perUserLimit) > 0) state.perUserLimit = Math.max(1, Math.min(10, Math.floor(Number(s.perUserLimit))));
@@ -1777,6 +1838,43 @@ body[data-theme="ink"]{
     resultEl.innerHTML = t ? '<span>' + t + '</span>' : '';
   }
 
+  /* ============ 顶部玩法导航：细条 / 常显 / 隐藏 ============ */
+  var navPill = $('navPill'), navHandle = $('navHandle'), navPillName = $('navPillName'), navOpts = $('navOpts');
+  function updateNavPill(){
+    var on = tabsEl ? tabsEl.querySelector('.tab.on') : null;
+    if(navPillName && on) navPillName.textContent = on.textContent.trim();
+  }
+  function applyNavStyle(open){
+    var st = state.navStyle || 'pill';
+    document.body.setAttribute('data-nav', st);
+    document.body.classList.toggle('nav-open', !!open);
+    updateNavPill();
+    if(navOpts){
+      var bs = navOpts.querySelectorAll('.nopt');
+      for(var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-nav') === st);
+    }
+  }
+  if(navPill) navPill.addEventListener('click', function(){
+    document.body.classList.toggle('nav-open');
+    if(navPillName){ var on = tabsEl.querySelector('.tab.on'); }
+  });
+  if(navHandle) navHandle.addEventListener('click', function(){
+    document.body.classList.toggle('nav-open');
+  });
+  if(navOpts) navOpts.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.nopt') : null;
+    if(!b) return;
+    state.navStyle = b.getAttribute('data-nav');
+    save();
+    applyNavStyle(false);
+    resultEl.innerHTML = '<span>顶部玩法栏：' + b.querySelector('b').textContent + '</span>';
+  });
+  document.addEventListener('click', function(e){
+    if(!document.body.classList.contains('nav-open')) return;
+    if(e.target.closest && e.target.closest('#navWrap')) return;
+    document.body.classList.remove('nav-open');
+  });
+
   function setMode(mode, silent){
     if(typeof hideNextBar === 'function') hideNextBar();
     state.mode = mode;
@@ -1796,6 +1894,7 @@ body[data-theme="ink"]{
     mboxBox.style.display = mode === 'mbox' ? 'flex' : 'none';
     eggBox.style.display = mode === 'egg' ? 'flex' : 'none';
     spinBtn.textContent = BTN_TEXT[mode] || '开始抽奖';
+    if(typeof updateNavPill === 'function') updateNavPill();
     if(mode !== 'rattle'){
       clearRattleTimers();
       if(rattleLock){ rattleLock = false; spinning = false; spinBtn.disabled = false; }
@@ -3293,7 +3392,7 @@ body[data-theme="ink"]{
       if(has('user')){ state.lastUser = ''; done.push('抽奖人'); }
       if(has('log')){ state.history = []; done.push('抽奖记录'); }
       if(has('rid')){ state.roundId = 1; done.push('场次'); }
-      if(has('theme')){ state.theme = 'neon'; done.push('主题'); }
+      if(has('theme')){ state.theme = 'neon'; state.navStyle = 'full'; done.push('主题'); }
       if(has('wm')){
         state.watermark = ''; state.wmColor = ''; state.wmAlpha = 22;
         var wi = $('wmInput'), wc = $('wmColor'), wa = $('wmAlpha'), wv = $('wmAlphaVal');
@@ -3305,7 +3404,7 @@ body[data-theme="ink"]{
         done.push('水印');
       }
       save();
-      if(has('theme')) applyTheme();
+      if(has('theme')){ applyTheme(); applyNavStyle(false); }
       if(has('wm')){ applyWmStyle(); paintWatermarks(); }
       if(has('prizes')){ renderPrizes(); scheduleWheel(); renderReelStatic(); refreshRound(); }
       if(has('log')) renderLog();
@@ -3607,6 +3706,7 @@ body[data-theme="ink"]{
     var b = e.target.closest ? e.target.closest('.tab') : null;
     if(!b) return;
     setMode(b.getAttribute('data-mode'));
+    applyNavStyle(false);
   });
 
   $('themes').addEventListener('click', function(e){
@@ -3964,6 +4064,7 @@ body[data-theme="ink"]{
   updateUserUI();
   renderRoundNote();
   applyTheme();
+  applyNavStyle(false);
   renderPrizes();
   renderLog();
   setMode(state.mode, true);
