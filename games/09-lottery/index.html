@@ -4,7 +4,6 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>抽奖小游戏 · 老虎机 / 转盘</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <style>
 :root{ --cell:92px; --radius:20px; }
 *{ box-sizing:border-box; }
@@ -658,9 +657,77 @@ body[data-theme="ink"]{
   opacity:0; transition:opacity .3s ease .1s;
 }
 .egg .no{
-  position:absolute; left:0; right:0; bottom:14%; text-align:center;
+  position:absolute; left:0; right:0; bottom:7%; text-align:center;
   font-size:10px; font-weight:900; color:#7a5510; transition:opacity .2s; z-index:2;
 }
+/* 砸金蛋 · 识字开关 */
+.egg-bar{ width:100%; display:flex; justify-content:flex-end; margin:0 0 6px; }
+.egg-toggle{
+  font:inherit; font-size:11.5px; font-weight:700; letter-spacing:.4px;
+  padding:5px 11px; border-radius:999px; cursor:pointer;
+  border:1px solid var(--border); background:transparent; color:var(--muted); transition:.18s;
+}
+.egg-toggle.on{ color:var(--accent); border-color:var(--accent); background:var(--panel2); }
+/* 蛋面中间的那个字 */
+.egg .glyph{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  display:flex; flex-direction:column; align-items:center; gap:0;
+  z-index:2; pointer-events:none; transition:opacity .3s ease; text-align:center;
+}
+.egg .glyph .py{
+  font-style:normal; font-size:10.5px; font-weight:800; letter-spacing:.2px; line-height:1.1;
+  color:#6b4406; text-shadow:0 1px 1px rgba(255,250,225,.7);
+}
+.egg .glyph .zi{
+  font-size:22px; font-weight:900; line-height:1.15; color:#7d5109;
+  text-shadow:0 1px 0 rgba(255,252,232,.6); margin:1px 0 0;
+}
+.egg .glyph .cz{
+  font-style:normal; font-size:10.5px; font-weight:800; letter-spacing:.3px; line-height:1.2;
+  color:#5e3a05; background:rgba(255,251,232,.66);
+  padding:0 5px; border-radius:5px; margin-top:2px;
+  box-shadow:0 1px 2px rgba(120,80,10,.16);
+}
+.egg.crack.picked .glyph,.egg.reveal .glyph{ opacity:0; }
+.wm-egg{ top:14%; }
+/* 识字开着时，蛋面让给生字，水印暂时不印（避免两层字叠一起） */
+.egg-box.glyph-on .wm-egg{ display:none; }
+/* 水印设置控件 */
+#wmInput{ width:118px; text-align:center; }
+#eggCharInput{ width:118px; text-align:center; }
+.wm-style{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-top:10px; font-size:12.5px; color:var(--muted); }
+.wm-cell{ display:flex; align-items:center; gap:7px; }
+.wm-cell input[type="color"]{
+  width:42px; height:30px; padding:2px; cursor:pointer;
+  background:var(--panel2); border:1px solid var(--border); border-radius:9px;
+}
+.wm-cell.wm-range b{ color:var(--text); font-variant-numeric:tabular-nums; min-width:34px; }
+.wm-cell input[type="range"]{
+  width:112px; height:22px; -webkit-appearance:none; appearance:none; background:none;
+}
+.wm-cell input[type="range"]::-webkit-slider-runnable-track{
+  height:4px; border-radius:3px; background:rgba(255,255,255,.25);
+}
+.wm-cell input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:16px; height:16px; margin-top:-6px; border-radius:50%;
+  background:var(--accent); box-shadow:0 0 0 3px rgba(255,255,255,.12);
+}
+
+/* 水印：印在各玩法道具上的浅色字 */
+.wm{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  font-weight:900; letter-spacing:.14em; white-space:nowrap;
+  pointer-events:none; user-select:none; -webkit-user-select:none;
+  color:var(--wm-c, #ffffff);
+  opacity:var(--wm-a, .2);
+  z-index:1;
+}
+.wm-cab{ font-size:clamp(22px,7vw,32px); color:var(--wm-c, rgba(255,255,255,.62)); transform:translate(-50%,-50%) rotate(-8deg); }
+.wm-wheel{ font-size:clamp(20px,6.4vw,28px); color:rgba(255,255,255,.22); transform:translate(-50%,-50%) rotate(-18deg); z-index:1; }
+.wm-tube{ font-size:clamp(15px,4.6vw,20px); color:var(--wm-c, #4a2a08); transform:translate(-50%,-42%) rotate(-4deg); z-index:4; }
+.wm-card{ font-size:14px; color:var(--wm-c, #ffffff); z-index:6; }
+.wm-box{ font-size:12px; color:var(--wm-c, #7a1034); z-index:6; top:20%; transform:translate(-50%,-50%) rotate(-10deg); }
+.wm-egg{ font-size:11px; color:var(--wm-c, #6d4a0c); letter-spacing:.08em; top:30%; }
 .egg .prize{
   position:absolute; left:50%; top:calc(var(--rimy,40%) + 13%); z-index:4;
   width:max-content; max-width:90%;
@@ -861,6 +928,22 @@ body[data-theme="ink"]{
 }
 .btn-icon.sound-top:hover,.btn-icon.sound-top:active{ opacity:1; }
 .controls{ display:flex; gap:10px; align-items:center; margin-top:6px; }
+.next-bar{
+  display:flex; flex-direction:column; gap:8px; margin-top:10px; padding:10px 11px 11px;
+  background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); border-radius:13px;
+}
+.next-bar[hidden]{ display:none !important; }
+.nb-txt{ font-size:12.5px; line-height:1.5; font-weight:700; color:var(--text); text-align:center; }
+.nb-txt b{ color:var(--accent); font-size:14px; }
+.nb-acts{ display:flex; gap:7px; }
+.nb-ok,.nb-edit{
+  flex:1; border:0; border-radius:10px; cursor:pointer; font:inherit;
+  font-size:12.5px; font-weight:900; padding:9px 4px; white-space:nowrap;
+  transition:filter .2s ease, transform .12s ease;
+}
+.nb-ok{ color:var(--onAccent); background:linear-gradient(135deg,var(--accent),var(--accent2)); flex:1.25; }
+.nb-edit{ color:var(--text); background:rgba(255,255,255,.13); }
+.nb-ok:active,.nb-edit:active{ transform:scale(.96); }
 .btn-main{
   flex:1; border:0; border-radius:16px; cursor:pointer;
   padding:15px 18px; font:inherit; font-weight:900; font-size:17px; letter-spacing:1px;
@@ -969,6 +1052,26 @@ body[data-theme="ink"]{
   transition:.18s;
 }
 .btn-ghost:hover{ background:var(--panel2); border-color:var(--accent); color:var(--accent); }
+.btn-ghost.danger{ color:#ff7d8a; border-color:rgba(255,110,128,.45); }
+.btn-ghost.danger:hover{ color:#ff9aa4; border-color:#ff6e80; background:rgba(255,110,128,.1); }
+/* 恢复项勾选清单 */
+.fx-list{ display:grid; grid-template-columns:1fr 1fr; gap:7px; margin:10px 0 2px; }
+.fx-item{
+  display:flex; align-items:center; gap:7px; padding:9px 9px; border-radius:10px;
+  border:1px solid var(--border); font-size:13px; font-weight:600; color:var(--muted);
+  cursor:pointer; transition:.16s; user-select:none;
+}
+.fx-item:active{ transform:scale(.985); }
+.fx-item input{
+  appearance:none; -webkit-appearance:none; margin:0; flex:0 0 auto; position:relative;
+  width:15px; height:15px; border-radius:4px; border:1px solid var(--border); background:transparent;
+}
+.fx-item input:checked{ background:var(--accent); border-color:var(--accent); }
+.fx-item input:checked::after{
+  content:'✓'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:900; color:#0b0b12; line-height:1;
+}
+.fx-item:has(input:checked){ color:var(--text); border-color:var(--accent); background:var(--panel2); }
 /* 记录 */
 .log{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; max-height:340px; overflow:auto; }
 .log li{
@@ -1100,12 +1203,21 @@ body[data-theme="ink"]{
 
     <!-- 砸金蛋 -->
     <div id="eggBox" class="egg-box">
+      <div class="egg-bar"><button type="button" class="egg-toggle" id="eggGlyphBtn">识字 · 关</button></div>
       <div class="eggs" id="eggs"></div>
       <div class="scratch-tip" style="display:none"><span id="eggTip"></span></div>
       <div class="round-all" id="eggAll"></div>
     </div>
 
     <div class="result" id="result"></div>
+
+    <div class="next-bar" id="nextBar" hidden>
+      <span class="nb-txt" id="nextTxt"></span>
+      <div class="nb-acts">
+        <button class="nb-ok" id="nextOk">确认</button>
+        <button class="nb-edit" id="nextEdit">自己填</button>
+      </div>
+    </div>
 
     <div class="controls">
       <button class="btn-main" id="spinBtn">开始抽奖</button>
@@ -1185,6 +1297,31 @@ body[data-theme="ink"]{
     </div>
 
     <div class="set-block" data-fold>
+      <button class="set-head" type="button"><span>水印</span><span class="arw">▾</span></button>
+      <div class="set-fold">
+        <label class="num-row">
+          <span class="sw-label"><b>水印文字</b><i>最多 5 个字，留空不显示；会印在转盘、签筒、金蛋等道具上</i></span>
+          <input id="wmInput" type="text" maxlength="5" placeholder="如：七班" autocomplete="off">
+        </label>
+        <div class="wm-style">
+          <label class="wm-cell"><span>颜色</span><input id="wmColor" type="color" value="#ffffff"></label>
+          <label class="wm-cell wm-range"><span>透明度</span><input id="wmAlpha" type="range" min="5" max="60" step="5" value="22"><b id="wmAlphaVal">22%</b></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="set-block" data-fold>
+      <button class="set-head" type="button"><span>金蛋识字</span><span class="arw">▾</span></button>
+      <div class="set-fold">
+        <div class="set-tip">砸金蛋时每个蛋面中间显示一个字，砸开前给学生认；开关在金蛋页右上角。</div>
+        <label class="num-row">
+          <span class="sw-label"><b>要认的字</b><i>最多 9 个字，一蛋一个字，不足会循环；留空用内置生字库</i></span>
+          <input id="eggCharInput" type="text" maxlength="9" autocomplete="off" placeholder="如：踌躇满志">
+        </label>
+      </div>
+    </div>
+
+    <div class="set-block" data-fold>
       <button class="set-head" type="button"><span>抽奖人</span><span class="arw">▾</span></button>
       <div class="set-fold">
         <label class="switch-row">
@@ -1232,6 +1369,24 @@ body[data-theme="ink"]{
       <div class="set-fold">
         <div class="set-note">全部记录按场次归档，可查看、按场次筛选、复制。</div>
         <button class="btn-ghost wide" id="openLogPage">查看全部抽奖记录 ›</button>
+      </div>
+    </div>
+
+    <div class="set-block" data-fold>
+      <button class="set-head" type="button"><span>恢复初始数据</span><span class="arw">▾</span></button>
+      <div class="set-fold">
+        <div class="set-note">勾选要恢复的项，默认全选。记录与场次可分开处理。</div>
+        <div class="fx-list" id="fxList">
+          <label class="fx-item"><input type="checkbox" data-fx="prizes" checked><span>奖品清单</span></label>
+          <label class="fx-item"><input type="checkbox" data-fx="limit" checked><span>每人次数</span></label>
+          <label class="fx-item"><input type="checkbox" data-fx="require" checked><span>抽奖人必填</span></label>
+          <label class="fx-item"><input type="checkbox" data-fx="user" checked><span>当前抽奖人</span></label>
+          <label class="fx-item"><input type="checkbox" data-fx="log" checked><span>抽奖记录</span></label>
+          <label class="fx-item"><input type="checkbox" data-fx="rid" checked><span>场次编号</span></label>
+          <label class="fx-item"><input type="checkbox" data-fx="theme" checked><span>主题风格</span></label>
+          <label class="fx-item"><input type="checkbox" data-fx="wm" checked><span>水印·识字</span></label>
+        </div>
+        <button class="btn-ghost wide danger" id="factoryBtn">一键恢复初始数据（8 项）</button>
       </div>
     </div>
   </div>
@@ -1336,6 +1491,12 @@ body[data-theme="ink"]{
     requireUser:true,
     perUserLimit:1,
     roundId:1,
+    lastUser: '',
+    watermark: '',
+    wmColor: '',
+    wmAlpha: 22,
+    eggCharOn: false,
+    eggChars: '',
     prizes: withPid(DEFAULTS),
     history: []
   };
@@ -1351,6 +1512,12 @@ body[data-theme="ink"]{
         if(typeof s.requireUser === 'boolean') state.requireUser = s.requireUser;
         if(Number(s.perUserLimit) > 0) state.perUserLimit = Math.max(1, Math.min(10, Math.floor(Number(s.perUserLimit))));
         if(Number(s.roundId) > 0) state.roundId = Math.floor(Number(s.roundId));
+        if(typeof s.lastUser === 'string') state.lastUser = s.lastUser.slice(0, 6);
+        if(typeof s.watermark === 'string') state.watermark = s.watermark.slice(0, 5);
+        if(typeof s.wmColor === 'string') state.wmColor = s.wmColor.slice(0, 9);
+        if(Number(s.wmAlpha) > 0) state.wmAlpha = Math.max(5, Math.min(60, Math.round(Number(s.wmAlpha))));
+        if(typeof s.eggCharOn === 'boolean') state.eggCharOn = s.eggCharOn;
+        if(typeof s.eggChars === 'string') state.eggChars = s.eggChars.slice(0, 9);
         if(Object.prototype.toString.call(s.prizes) === '[object Array]' && s.prizes.length){
           state.prizes = withPid(s.prizes);
           /* 若仍是旧版默认奖池，自动换成当前默认奖品 */
@@ -1416,8 +1583,13 @@ body[data-theme="ink"]{
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
-  function currentUser(){
+  var USER_PH = '';      /* 默认留空；历史数据里的 000 仍按未填处理 */
+  function rawUser(){
     return String(userInput.value || '').replace(/\s+/g, ' ').trim();
+  }
+  function currentUser(){
+    var v = rawUser();
+    return /^0+$/.test(v) ? '' : v;   /* 000 / 全 0 / 空 都算没填 */
   }
 
   /* 抽奖前必须填抽奖人，方便记录归属 */
@@ -1444,6 +1616,39 @@ body[data-theme="ink"]{
       el.classList.remove('show');
       setTimeout(function(){ el.hidden = true; }, 220);
     }, 1800);
+  }
+
+  /* 必填时默认给个序号，用户可自行改掉 */
+  function seedDefaultUser(){
+    if(!state.requireUser || rawUser()) return;
+    /* 重新打开页面时，沿用上一次的抽奖序号 */
+    userInput.value = state.lastUser || USER_PH;
+  }
+  /* 001 → 002；带前缀（如「07 张三」无尾号）则返回空，提示手动填 */
+  function nextUserName(name){
+    var m = String(name || '').match(/^(.*?)(\d+)$/);
+    if(!m) return '';
+    var prefix = m[1], w = m[2].length, base = parseInt(m[2], 10);
+    var lim = Math.max(1, Number(state.perUserLimit) || 1);
+    /* 跳过已经抽满的序号，直接给出下一个还能抽的人 */
+    for(var k = 1; k <= 500; k++){
+      var nv = String(base + k);
+      while(nv.length < w) nv = '0' + nv;
+      var cand = (prefix + nv).slice(0, 6);
+      if(roundCount(cand) < lim) return cand;
+    }
+    return '';
+  }
+
+  /* 从 001 起找第一个还没抽满的序号 */
+  function firstFreeName(){
+    var lim = Math.max(1, Number(state.perUserLimit) || 1);
+    for(var k = 1; k <= 500; k++){
+      var nv = String(k);
+      while(nv.length < 3) nv = '0' + nv;
+      if(roundCount(nv) < lim) return nv;
+    }
+    return '';
   }
 
   function requireUser(){
@@ -1573,6 +1778,7 @@ body[data-theme="ink"]{
   }
 
   function setMode(mode, silent){
+    if(typeof hideNextBar === 'function') hideNextBar();
     state.mode = mode;
     var btns = tabsEl.querySelectorAll('.tab');
     for(var i=0;i<btns.length;i++){
@@ -1880,6 +2086,21 @@ body[data-theme="ink"]{
       for(var lk = 0; lk < plan.length; lk++){
         ctx.fillText(plan[lk], xo, y0 + lk * gfs * 1.16);
       }
+      ctx.restore();
+    }
+
+    /* 水印底纹（浅色压在各扇区上） */
+    var wmTxt = String(state.watermark || '').slice(0, 5);
+    if(wmTxt){
+      ctx.save();
+      ctx.globalAlpha = Math.max(.05, Math.min(.6, (Number(state.wmAlpha) || 22) / 100));
+      ctx.translate(cx, cy);
+      ctx.rotate(-Math.PI / 11);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 ' + Math.round(size * 0.2) + 'px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+      ctx.fillStyle = state.wmColor || '#ffffff';
+      ctx.fillText(wmTxt, 0, 0);
       ctx.restore();
     }
 
@@ -2594,6 +2815,71 @@ body[data-theme="ink"]{
     return { body: body, cap: cap, top: top };
   }
 
+  /* 拼音表：GB2312 一级常用字 + 生字库，用于蛋面注音；查不到就不显示 */
+  var PY_C = '啊阿埃挨哎唉哀皑癌蔼矮艾碍爱隘鞍氨安俺按暗岸胺案肮昂盎凹敖熬翱袄傲奥懊澳芭捌扒叭吧笆八疤巴拔跋靶把耙坝霸罢爸白柏百摆佰败拜稗斑班搬扳般颁板版扮拌伴瓣半办绊邦帮梆榜膀绑棒磅蚌镑傍谤苞胞包褒剥薄雹保堡饱宝抱报暴豹鲍爆杯碑悲卑北辈背贝钡倍狈备惫焙被奔苯本笨崩绷甭泵蹦迸逼鼻比鄙笔彼碧蓖蔽毕毙毖币庇痹闭敝弊必辟壁臂避陛鞭边编贬扁便变卞辨辩辫遍标彪膘表鳖憋别瘪彬斌濒滨宾摈兵冰柄丙秉饼炳病并玻菠播拨钵波博勃搏铂箔伯帛舶脖膊渤泊驳捕卜哺补埠不布步簿部怖擦猜裁材才财睬踩采彩菜蔡餐参蚕残惭惨灿苍舱仓沧藏操糙槽曹草厕策侧册测层蹭插叉茬茶查碴搽察岔差诧拆柴豺搀掺蝉馋谗缠铲产阐颤昌猖场尝常长偿肠厂敞畅唱倡超抄钞朝嘲潮巢吵炒车扯撤掣彻澈郴臣辰尘晨忱沉陈趁衬撑称城橙成呈乘程惩澄诚承逞骋秤吃痴持匙池迟弛驰耻齿侈尺赤翅斥炽充冲虫崇宠抽酬畴踌稠愁筹仇绸瞅丑臭初出橱厨躇锄雏滁除楚础储矗搐触处揣川穿椽传船喘串疮窗幢床闯创吹炊捶锤垂春椿醇唇淳纯蠢戳绰疵茨磁雌辞慈瓷词此刺赐次聪葱囱匆从丛凑粗醋簇促蹿篡窜摧崔催脆瘁粹淬翠村存寸磋撮搓措挫错搭达答瘩打大呆歹傣戴带殆代贷袋待逮怠耽担丹单郸掸胆旦氮但惮淡诞弹蛋当挡党荡档刀捣蹈倒岛祷导到稻悼道盗德得的蹬灯登等瞪凳邓堤低滴迪敌笛狄涤翟嫡抵底地蒂第帝弟递缔颠掂滇碘点典靛垫电佃甸店惦奠淀殿碉叼雕凋刁掉吊钓调跌爹碟蝶迭谍叠丁盯叮钉顶鼎锭定订丢东冬董懂动栋侗恫冻洞兜抖斗陡豆逗痘都督毒犊独读堵睹赌杜镀肚度渡妒端短锻段断缎堆兑队对墩吨蹲敦顿囤钝盾遁掇哆多夺垛躲朵跺舵剁惰堕蛾峨鹅俄额讹娥恶厄扼遏鄂饿恩而儿耳尔饵洱二贰发罚筏伐乏阀法珐藩帆番翻樊矾钒繁凡烦反返范贩犯饭泛坊芳方肪房防妨仿访纺放菲非啡飞肥匪诽吠肺废沸费芬酚吩氛分纷坟焚汾粉奋份忿愤粪丰封枫蜂峰锋风疯烽逢冯缝讽奉凤佛否夫敷肤孵扶拂辐幅氟符伏俘服浮涪福袱弗甫抚辅俯釜斧脯腑府腐赴副覆赋复傅付阜父腹负富讣附妇缚咐噶嘎该改概钙盖溉干甘杆柑竿肝赶感秆敢赣冈刚钢缸肛纲岗港杠篙皋高膏羔糕搞镐稿告哥歌搁戈鸽胳疙割革葛格蛤阁隔铬个各给根跟耕更庚羹埂耿梗工攻功恭龚供躬公宫弓巩汞拱贡共钩勾沟苟狗垢构购够辜菇咕箍估沽孤姑鼓古蛊骨谷股故顾固雇刮瓜剐寡挂褂乖拐怪棺关官冠观管馆罐惯灌贯光广逛瑰规圭硅归龟闺轨鬼诡癸桂柜跪贵刽辊滚棍锅郭国果裹过哈骸孩海氦亥害骇酣憨邯韩含涵寒函喊罕翰撼捍旱憾悍焊汗汉夯杭航壕嚎豪毫郝好耗号浩呵喝荷菏核禾和何合盒貉阂河涸赫褐鹤贺嘿黑痕很狠恨哼亨横衡恒轰哄烘虹鸿洪宏弘红喉侯猴吼厚候后呼乎忽瑚壶葫胡蝴狐糊湖弧虎唬护互沪户花哗华猾滑画划化话槐徊怀淮坏欢环桓还缓换患唤痪豢焕涣宦幻荒慌黄磺蝗簧皇凰惶煌晃幌恍谎灰挥辉徽恢蛔回毁悔慧卉惠晦贿秽会烩汇讳诲绘荤昏婚魂浑混豁活伙火获或惑霍货祸击圾基机畸稽积箕肌饥迹激讥鸡姬绩缉吉极棘辑籍集及急疾汲即嫉级挤几脊己蓟技冀季伎祭剂悸济寄寂计记既忌际妓继纪嘉枷夹佳家加荚颊贾甲钾假稼价架驾嫁歼监坚尖笺间煎兼肩艰奸缄茧检柬碱硷拣捡简俭剪减荐槛鉴践贱见键箭件健舰剑饯渐溅涧建僵姜将浆江疆蒋桨奖讲匠酱降蕉椒礁焦胶交郊浇骄娇嚼搅铰矫侥脚狡角饺缴绞剿教酵轿较叫窖揭接皆秸街阶截劫节桔杰捷睫竭洁结解姐戒藉芥界借介疥诫届巾筋斤金今津襟紧锦仅谨进靳晋禁近烬浸尽劲荆兢茎睛晶鲸京惊精粳经井警景颈静境敬镜径痉靖竟竞净炯窘揪究纠玖韭久灸九酒厩救旧臼舅咎就疚鞠拘狙疽居驹菊局咀矩举沮聚拒据巨具距踞锯俱句惧炬剧捐鹃娟倦眷卷绢撅攫抉掘倔爵觉决诀绝均菌钧军君峻俊竣浚郡骏喀咖卡咯开揩楷凯慨刊堪勘坎砍看康慷糠扛抗亢炕考拷烤靠坷苛柯棵磕颗科壳咳可渴克刻客课肯啃垦恳坑吭空恐孔控抠口扣寇枯哭窟苦酷库裤夸垮挎跨胯块筷侩快宽款匡筐狂框矿眶旷况亏盔岿窥葵奎魁傀馈愧溃坤昆捆困括扩廓阔垃拉喇蜡腊辣啦莱来赖蓝婪栏拦篮阑兰澜谰揽览懒缆烂滥琅榔狼廊郎朗浪捞劳牢老佬姥酪烙涝勒乐雷镭蕾磊累儡垒擂肋类泪棱楞冷厘梨犁黎篱狸离漓理李里鲤礼莉荔吏栗丽厉励砾历利傈例俐痢立粒沥隶力璃哩俩联莲连镰廉怜涟帘敛脸链恋炼练粮凉梁粱良两辆量晾亮谅撩聊僚疗燎寥辽潦了撂镣廖料列裂烈劣猎琳林磷霖临邻鳞淋凛赁吝拎玲菱零龄铃伶羚凌灵陵岭领另令溜琉榴硫馏留刘瘤流柳六龙聋咙笼窿隆垄拢陇楼娄搂篓漏陋芦卢颅庐炉掳卤虏鲁麓碌露路赂鹿潞禄录陆戮驴吕铝侣旅履屡缕虑氯律率滤绿峦挛孪滦卵乱掠略抡轮伦仑沦纶论萝螺罗逻锣箩骡裸落洛骆络妈麻玛码蚂马骂嘛吗埋买麦卖迈脉瞒馒蛮满蔓曼慢漫谩芒茫盲氓忙莽猫茅锚毛矛铆卯茂冒帽貌贸么玫枚梅酶霉煤没眉媒镁每美昧寐妹媚门闷们萌蒙檬盟锰猛梦孟眯醚靡糜迷谜弥米秘觅泌蜜密幂棉眠绵冕免勉娩缅面苗描瞄藐秒渺庙妙蔑灭民抿皿敏悯闽明螟鸣铭名命谬摸摹蘑模膜磨摩魔抹末莫墨默沫漠寞陌谋牟某拇牡亩姆母墓暮幕募慕木目睦牧穆拿哪呐钠那娜纳氖乃奶耐奈南男难囊挠脑恼闹淖呢馁内嫩能妮霓倪泥尼拟你匿腻逆溺蔫拈年碾撵捻念娘酿鸟尿捏聂孽啮镊镍涅您柠狞凝宁拧泞牛扭钮纽脓浓农弄奴努怒女暖虐疟挪懦糯诺哦欧鸥殴藕呕偶沤啪趴爬帕怕琶拍排牌徘湃派攀潘盘磐盼畔判叛乓庞旁耪胖抛咆刨炮袍跑泡呸胚培裴赔陪配佩沛喷盆砰抨烹澎彭蓬棚硼篷膨朋鹏捧碰坯砒霹批披劈琵毗啤脾疲皮匹痞僻屁譬篇偏片骗飘漂瓢票撇瞥拼频贫品聘乒坪苹萍平凭瓶评屏坡泼颇婆破魄迫粕剖扑铺仆莆葡菩蒲埔朴圃普浦谱曝瀑期欺栖戚妻七凄漆柒沏其棋奇歧畦崎脐齐旗祈祁骑起岂乞企启契砌器气迄弃汽泣讫掐恰洽牵扦钎铅千迁签仟谦乾黔钱钳前潜遣浅谴堑嵌欠歉枪呛腔羌墙蔷强抢橇锹敲悄桥瞧乔侨巧鞘撬翘峭俏窍切茄且怯窃钦侵亲秦琴勤芹擒禽寝沁青轻氢倾卿清擎晴氰情顷请庆琼穷秋丘邱球求囚酋泅趋区蛆曲躯屈驱渠取娶龋趣去圈颧权醛泉全痊拳犬券劝缺炔瘸却鹊榷确雀裙群然燃冉染瓤壤攘嚷让饶扰绕惹热壬仁人忍韧任认刃妊纫扔仍日戎茸蓉荣融熔溶容绒冗揉柔肉茹蠕儒孺如辱乳汝入褥软阮蕊瑞锐闰润若弱撒洒萨腮鳃塞赛三叁伞散桑嗓丧搔骚扫嫂瑟色涩森僧莎砂杀刹沙纱傻啥煞筛晒珊苫杉山删煽衫闪陕擅赡膳善汕扇缮墒伤商赏晌上尚裳梢捎稍烧芍勺韶少哨邵绍奢赊蛇舌舍赦摄射慑涉社设砷申呻伸身深娠绅神沈审婶甚肾慎渗声生甥牲升绳省盛剩胜圣师失狮施湿诗尸虱十石拾时什食蚀实识史矢使屎驶始式示士世柿事拭誓逝势是嗜噬适仕侍释饰氏市恃室视试收手首守寿授售受瘦兽蔬枢梳殊抒输叔舒淑疏书赎孰熟薯暑曙署蜀黍鼠属术述树束戍竖墅庶数漱恕刷耍摔衰甩帅栓拴霜双爽谁水睡税吮瞬顺舜说硕朔烁斯撕嘶思私司丝死肆寺嗣四伺似饲巳松耸怂颂送宋讼诵搜艘擞嗽苏酥俗素速粟僳塑溯宿诉肃酸蒜算虽隋随绥髓碎岁穗遂隧祟孙损笋蓑梭唆缩琐索锁所塌他它她塔獭挞蹋踏胎苔抬台泰酞太态汰坍摊贪瘫滩坛檀痰潭谭谈坦毯袒碳探叹炭汤塘搪堂棠膛唐糖倘躺淌趟烫掏涛滔绦萄桃逃淘陶讨套特藤腾疼誊梯剔踢锑提题蹄啼体替嚏惕涕剃屉天添填田甜恬舔腆挑条迢眺跳贴铁帖厅听烃汀廷停亭庭挺艇通桐酮瞳同铜彤童桶捅筒统痛偷投头透凸秃突图徒途涂屠土吐兔湍团推颓腿蜕褪退吞屯臀拖托脱鸵陀驮驼椭妥拓唾挖哇蛙洼娃瓦袜歪外豌弯湾玩顽丸烷完碗挽晚皖惋宛婉万腕汪王亡枉网往旺望忘妄威巍微危韦违桅围唯惟为潍维苇萎委伟伪尾纬未蔚味畏胃喂魏位渭谓尉慰卫瘟温蚊文闻纹吻稳紊问嗡翁瓮挝蜗涡窝我斡卧握沃巫呜钨乌污诬屋无芜梧吾吴毋武五捂午舞伍侮坞戊雾晤物勿务悟误昔熙析西硒矽晰嘻吸锡牺稀息希悉膝夕惜熄烯溪汐犀檄袭席习媳喜铣洗系隙戏细瞎虾匣霞辖暇峡侠狭下厦夏吓掀锨先仙鲜纤咸贤衔舷闲涎弦嫌显险现献县腺馅羡宪陷限线相厢镶香箱襄湘乡翔祥详想响享项巷橡像向象萧硝霄削哮嚣销消宵淆晓小孝校肖啸笑效楔些歇蝎鞋协挟携邪斜胁谐写械卸蟹懈泄泻谢屑薪芯锌欣辛新忻心信衅星腥猩惺兴刑型形邢行醒幸杏性姓兄凶胸匈汹雄熊休修羞朽嗅锈秀袖绣墟戌需虚嘘须徐许蓄酗叙旭序畜恤絮婿绪续轩喧宣悬旋玄选癣眩绚靴薛学穴雪血勋熏循旬询寻驯巡殉汛训讯逊迅压押鸦鸭呀丫芽牙蚜崖衙涯雅哑亚讶焉咽阉烟淹盐严研蜒岩延言颜阎炎沿奄掩眼衍演艳堰燕厌砚雁唁彦焰宴谚验殃央鸯秧杨扬佯疡羊洋阳氧仰痒养样漾邀腰妖瑶摇尧遥窑谣姚咬舀药要耀椰噎耶爷野冶也页掖业叶曳腋夜液一壹医揖铱依伊衣颐夷遗移仪胰疑沂宜姨彝椅蚁倚已乙矣以艺抑易邑屹亿役臆逸肄疫亦裔意毅忆义益溢诣议谊译异翼翌绎茵荫因殷音阴姻吟银淫寅饮尹引隐印英樱婴鹰应缨莹萤营荧蝇迎赢盈影颖硬映哟拥佣臃痈庸雍踊蛹咏泳涌永恿勇用幽优悠忧尤由邮铀犹油游酉有友右佑釉诱又幼迂淤于盂榆虞愚舆余俞逾鱼愉渝渔隅予娱雨与屿禹宇语羽玉域芋郁吁遇喻峪御愈欲狱育誉浴寓裕预豫驭鸳渊冤元垣袁原援辕园员圆猿源缘远苑愿怨院曰约越跃钥岳粤月悦阅耘云郧匀陨允运蕴酝晕韵孕匝砸杂栽哉灾宰载再在咱攒暂赞赃脏葬遭糟凿藻枣早澡蚤躁噪造皂灶燥责择则泽贼怎增憎曾赠扎喳渣札轧铡闸眨栅榨咋乍炸诈摘斋宅窄债寨瞻毡詹粘沾盏斩辗崭展蘸栈占战站湛绽樟章彰漳张掌涨杖丈帐账仗胀瘴障招昭找沼赵照罩兆肇召遮折哲蛰辙者锗蔗这浙珍斟真甄砧臻贞针侦枕疹诊震振镇阵蒸挣睁征狰争怔整拯正政帧症郑证芝枝支吱蜘知肢脂汁之织职直植殖执值侄址指止趾只旨纸志挚掷至致置帜峙制智秩稚质炙痔滞治窒中盅忠钟衷终种肿重仲众舟周州洲诌粥轴肘帚咒皱宙昼骤珠株蛛朱猪诸诛逐竹烛煮拄瞩嘱主著柱助蛀贮铸筑住注祝驻抓爪拽专砖转撰赚篆桩庄装妆撞壮状椎锥追赘坠缀谆准捉拙卓桌琢茁酌啄着灼浊兹咨资姿滋淄孜紫仔籽滓子自渍字鬃棕踪宗综总纵邹走奏揍租足卒族祖诅阻组钻纂嘴醉最罪尊遵昨左佐柞做作坐座亍丌兀丐廿卅丕亘丞鬲孬噩丨禺丿匕乇夭爻卮氐囟胤馗毓睾鼗丶亟鼐乜乩亓芈孛啬嘏仄厍厝厣厥厮靥赝匚叵匦匮匾赜卦卣刂刈刎刭刳刿剀剌剞剡剜蒯剽劂劁劐劓冂罔亻仃仉仂仨仡仫仞伛仳伢佤仵伥伧伉伫佞佧攸佚佝佟佗伲伽佶佴侑侉侃侏佾佻侪佼侬侔俦俨俪俅俚俣俜俑俟俸倩偌俳倬倏倮倭俾倜倌倥倨偾偃偕偈偎偬偻傥傧傩傺僖儆僭僬僦僮儇儋仝氽佘佥俎龠汆籴兮巽黉馘冁夔勹匍訇匐凫夙兕亠兖亳衮袤亵脔裒禀嬴蠃羸冫冱冽冼凇冖冢冥讠讦讧讪讴讵讷诂诃诋诏诎诒诓诔诖诘诙诜诟诠诤诨诩诮诰诳诶诹诼诿谀谂谄谇谌谏谑谒谔谕谖谙谛谘谝谟谠谡谥谧谪谫谮谯谲谳谵谶卩卺阝阢阡阱阪阽阼陂陉陔陟陧陬陲陴隈隍隗隰邗邛邝邙邬邡邴邳邶邺邸邰郏郅邾郐郄郇郓郦郢郜郗郛郫郯郾鄄鄢鄞鄣鄱鄯鄹酃酆刍奂劢劬劭劾哿勐勖勰叟燮矍廴凵凼鬯厶弁畚巯坌垩垡塾墼壅壑圩圬圪圳圹圮圯坜圻坂坩垅坫垆坼坻坨坭坶坳垭垤垌垲埏垧垴垓垠埕埘埚埙埒垸埴埯埸埤埝堋堍埽埭堀堞堙塄堠塥塬墁墉墚墀馨鼙懿艹艽艿芏芊芨芄芎芑芗芙芫芸芾芰苈苊苣芘芷芮苋苌苁芩芴芡芪芟苄苎芤苡茉苷苤茏茇苜苴苒苘茌苻苓茑茚茆茔茕苠苕茜荑荛荜茈莒茼茴茱莛荞茯荏荇荃荟荀茗荠茭茺茳荦荥荨茛荩荬荪荭荮莰荸莳莴莠莪莓莜莅荼莶莩荽莸荻莘莞莨莺莼菁萁菥菘堇萘萋菝菽菖萜萸萑萆菔菟萏萃菸菹菪菅菀萦菰菡葜葑葚葙葳蒇蒈葺蒉葸萼葆葩葶蒌蒎萱葭蓁蓍蓐蓦蒽蓓蓊蒿蒺蓠蒡蒹蒴蒗蓥蓣蔌甍蔸蓰蔹蔟蔺蕖蔻蓿蓼蕙蕈蕨蕤蕞蕺瞢蕃蕲蕻薤薨薇薏蕹薮薜薅薹薷薰藓藁藜藿蘧蘅蘩蘖蘼廾弈夼奁耷奕奚奘匏尢尥尬尴扌扪抟抻拊拚拗拮挢拶挹捋捃掭揶捱捺掎掴捭掬掊捩掮掼揲揸揠揿揄揞揎摒揆掾摅摁搋搛搠搌搦搡摞撄摭撖摺撷撸撙撺擀擐擗擤擢攉攥攮弋忒甙弑卟叱叽叩叨叻吒吖吆呋呒呓呔呖呃吡呗呙吣吲咂咔呷呱呤咚咛咄呶呦咝哐咭哂咴哒咧咦哓哔呲咣哕咻咿哌哙哚哜咩咪咤哝哏哞唛哧唠哽唔哳唢唣唏唑唧唪啧喏喵啉啭啁啕唿啐唼唷啖啵啶啷唳唰啜喋嗒喃喱喹喈喁喟啾嗖喑啻嗟喽喾喔喙嗪嗷嗉嘟嗑嗫嗬嗔嗦嗝嗄嗯嗥嗲嗳嗌嗍嗨嗵嗤辔嘞嘈嘌嘁嘤嘣嗾嘀嘧嘭噘嘹噗嘬噍噢噙噜噌噔嚆噤噱噫噻噼嚅嚓嚯囔囗囝囡囵囫囹囿圄圊圉圜帏帙帔帑帱帻帼帷幄幔幛幞幡岌屺岍岐岖岈岘岙岑岚岜岵岢岽岬岫岱岣峁岷峄峒峤峋峥崂崃崧崦崮崤崞崆崛嵘崾崴崽嵬嵛嵯嵝嵫嵋嵊嵩嵴嶂嶙嶝豳嶷巅彳彷徂徇徉後徕徙徜徨徭徵徼衢彡犭犰犴犷犸狃狁狎狍狒狨狯狩狲狴狷猁狳猃狺狻猗猓猡猊猞猝猕猢猹猥猬猸猱獐獍獗獠獬獯獾舛夥飧夤夂饣饧饨饩饪饫饬饴饷饽馀馄馇馊馍馐馑馓馔馕庀庑庋庖庥庠庹庵庾庳赓廒廑廛廨廪膺忄忉忖忏怃忮怄忡忤忾怅怆忪忭忸怙怵怦怛怏怍怩怫怊怿怡恸恹恻恺恂恪恽悖悚悭悝悃悒悌悛惬悻悱惝惘惆惚悴愠愦愕愣惴愀愎愫慊慵憬憔憧憷懔懵忝隳闩闫闱闳闵闶闼闾阃阄阆阈阊阋阌阍阏阒阕阖阗阙阚丬爿戕氵汔汜汊沣沅沐沔沌汨汩汴汶沆沩泐泔沭泷泸泱泗沲泠泖泺泫泮沱泓泯泾洹洧洌浃浈洇洄洙洎洫浍洮洵洚浏浒浔洳涑浯涞涠浞涓涔浜浠浼浣渚淇淅淞渎涿淠渑淦淝淙渖涫渌涮渫湮湎湫溲湟溆湓湔渲渥湄滟溱溘滠漭滢溥溧溽溻溷滗溴滏溏滂溟潢潆潇漤漕滹漯漶潋潴漪漉漩澉澍澌潸潲潼潺濑濉澧澹澶濂濡濮濞濠濯瀚瀣瀛瀹瀵灏灞宀宄宕宓宥宸甯骞搴寤寮褰寰蹇謇辶迓迕迥迮迤迩迦迳迨逅逄逋逦逑逍逖逡逵逶逭逯遄遑遒遐遨遘遢遛暹遴遽邂邈邃邋彐彗彖彘尻咫屐屙孱屣屦羼弪弩弭艴弼鬻屮妁妃妍妩妪妣妗姊妫妞妤姒妲妯姗妾娅娆姝娈姣姘姹娌娉娲娴娑娣娓婀婧婊婕娼婢婵胬媪媛婷婺媾嫫媲嫒嫔媸嫠嫣嫱嫖嫦嫘嫜嬉嬗嬖嬲嬷孀尕尜孚孥孳孑孓孢驵驷驸驺驿驽骀骁骅骈骊骐骒骓骖骘骛骜骝骟骠骢骣骥骧纟纡纣纥纨纩纭纰纾绀绁绂绉绋绌绐绔绗绛绠绡绨绫绮绯绱绲缍绶绺绻绾缁缂缃缇缈缋缌缏缑缒缗缙缜缛缟缡缢缣缤缥缦缧缪缫缬缭缯缰缱缲缳缵幺畿巛甾邕玎玑玮玢玟珏珂珑玷玳珀珉珈珥珙顼琊珩珧珞玺珲琏琪瑛琦琥琨琰琮琬琛琚瑁瑜瑗瑕瑙瑷瑭瑾璜璎璀璁璇璋璞璨璩璐璧瓒璺韪韫韬杌杓杞杈杩枥枇杪杳枘枧杵枨枞枭枋杷杼柰栉柘栊柩枰栌柙枵柚枳柝栀柃枸柢栎柁柽栲栳桠桡桎桢桄桤梃栝桕桦桁桧桀栾桊桉栩梵梏桴桷梓桫棂楮棼椟椠棹椤棰椋椁楗棣椐楱椹楠楂楝榄楫榀榘楸椴槌榇榈槎榉楦楣楹榛榧榻榫榭槔榱槁槊槟榕槠榍槿樯槭樗樘橥槲橄樾檠橐橛樵檎橹樽樨橘橼檑檐檩檗檫猷獒殁殂殇殄殒殓殍殚殛殡殪轫轭轱轲轳轵轶轸轷轹轺轼轾辁辂辄辇辋辍辎辏辘辚軎戋戗戛戟戢戡戥戤戬臧瓯瓴瓿甏甑甓攴旮旯旰昊昙杲昃昕昀炅曷昝昴昱昶昵耆晟晔晁晏晖晡晗晷暄暌暧暝暾曛曜曦曩贲贳贶贻贽赀赅赆赈赉赇赍赕赙觇觊觋觌觎觏觐觑牮犟牝牦牯牾牿犄犋犍犏犒挈挲掰搿擘耄毪毳毽毵毹氅氇氆氍氕氘氙氚氡氩氤氪氲攵敕敫牍牒牖爰虢刖肟肜肓肼朊肽肱肫肭肴肷胧胨胩胪胛胂胄胙胍胗朐胝胫胱胴胭脍脎胲胼朕脒豚脶脞脬脘脲腈腌腓腴腙腚腱腠腩腼腽腭腧塍媵膈膂膑滕膣膪臌朦臊膻臁膦欤欷欹歃歆歙飑飒飓飕飙飚殳彀毂觳斐齑斓於旆旄旃旌旎旒旖炀炜炖炝炻烀炷炫炱烨烊焐焓焖焯焱煳煜煨煅煲煊煸煺熘熳熵熨熠燠燔燧燹爝爨灬焘煦熹戾戽扃扈扉礻祀祆祉祛祜祓祚祢祗祠祯祧祺禅禊禚禧禳忑忐怼恝恚恧恁恙恣悫愆愍慝憩憝懋懑戆肀聿沓泶淼矶矸砀砉砗砘砑斫砭砜砝砹砺砻砟砼砥砬砣砩硎硭硖硗砦硐硇硌硪碛碓碚碇碜碡碣碲碹碥磔磙磉磬磲礅磴礓礤礞礴龛黹黻黼盱眄眍盹眇眈眚眢眙眭眦眵眸睐睑睇睃睚睨睢睥睿瞍睽瞀瞌瞑瞟瞠瞰瞵瞽町畀畎畋畈畛畲畹疃罘罡罟詈罨罴罱罹羁罾盍盥蠲钅钆钇钋钊钌钍钏钐钔钗钕钚钛钜钣钤钫钪钭钬钯钰钲钴钶钷钸钹钺钼钽钿铄铈铉铊铋铌铍铎铐铑铒铕铖铗铙铘铛铞铟铠铢铤铥铧铨铪铩铫铮铯铳铴铵铷铹铼铽铿锃锂锆锇锉锊锍锎锏锒锓锔锕锖锘锛锝锞锟锢锪锫锩锬锱锲锴锶锷锸锼锾锿镂锵镄镅镆镉镌镎镏镒镓镔镖镗镘镙镛镞镟镝镡镢镤镥镦镧镨镩镪镫镬镯镱镲镳锺矧矬雉秕秭秣秫稆嵇稃稂稞稔稹稷穑黏馥穰皈皎皓皙皤瓞瓠甬鸠鸢鸨鸩鸪鸫鸬鸲鸱鸶鸸鸷鸹鸺鸾鹁鹂鹄鹆鹇鹈鹉鹋鹌鹎鹑鹕鹗鹚鹛鹜鹞鹣鹦鹧鹨鹩鹪鹫鹬鹱鹭鹳疒疔疖疠疝疬疣疳疴疸痄疱疰痃痂痖痍痣痨痦痤痫痧瘃痱痼痿瘐瘀瘅瘌瘗瘊瘥瘘瘕瘙瘛瘼瘢瘠癀瘭瘰瘿瘵癃瘾瘳癍癞癔癜癖癫癯翊竦穸穹窀窆窈窕窦窠窬窨窭窳衤衩衲衽衿袂袢裆袷袼裉裢裎裣裥裱褚裼裨裾裰褡褙褓褛褊褴褫褶襁襦襻疋胥皲皴矜耒耔耖耜耠耢耥耦耧耩耨耱耋耵聃聆聍聒聩聱覃顸颀颃颉颌颍颏颔颚颛颞颟颡颢颥颦虍虔虬虮虿虺虼虻蚨蚍蚋蚬蚝蚧蚣蚪蚓蚩蚶蛄蚵蛎蚰蚺蚱蚯蛉蛏蚴蛩蛱蛲蛭蛳蛐蜓蛞蛴蛟蛘蛑蜃蜇蛸蜈蜊蜍蜉蜣蜻蜞蜥蜮蜚蜾蝈蜴蜱蜩蜷蜿螂蜢蝽蝾蝻蝠蝰蝌蝮螋蝓蝣蝼蝤蝙蝥螓螯螨蟒蟆螈螅螭螗螃螫蟥螬螵螳蟋蟓螽蟑蟀蟊蟛蟪蟠蟮蠖蠓蟾蠊蠛蠡蠹蠼缶罂罄罅舐竺竽笈笃笄笕笊笫笏筇笸笪笙笮笱笠笥笤笳笾笞筘筚筅筵筌筝筠筮筻筢筲筱箐箦箧箸箬箝箨箅箪箜箢箫箴篑篁篌篝篚篥篦篪簌篾篼簏簖簋簟簪簦簸籁籀臾舁舂舄臬衄舡舢舣舭舯舨舫舸舻舳舴舾艄艉艋艏艚艟艨衾袅袈裘裟襞羝羟羧羯羰羲籼敉粑粝粜粞粢粲粼粽糁糇糌糍糈糅糗糨艮暨羿翎翕翥翡翦翩翮翳糸絷綦綮繇纛麸麴赳趄趔趑趱赧赭豇豉酊酐酎酏酤酢酡酰酩酯酽酾酲酴酹醌醅醐醍醑醢醣醪醭醮醯醵醴醺豕鹾趸跫踅蹙蹩趵趿趼趺跄跖跗跚跞跎跏跛跆跬跷跸跣跹跻跤踉跽踔踝踟踬踮踣踯踺蹀踹踵踽踱蹉蹁蹂蹑蹒蹊蹰蹶蹼蹯蹴躅躏躔躐躜躞豸貂貊貅貘貔斛觖觞觚觜觥觫觯訾謦靓雩雳雯霆霁霈霏霎霪霭霰霾龀龃龅龆龇龈龉龊龌黾鼋鼍隹隼隽雎雒瞿雠銎銮鋈錾鍪鏊鎏鐾鑫鱿鲂鲅鲆鲇鲈稣鲋鲎鲐鲑鲒鲔鲕鲚鲛鲞鲟鲠鲡鲢鲣鲥鲦鲧鲨鲩鲫鲭鲮鲰鲱鲲鲳鲴鲵鲶鲷鲺鲻鲼鲽鳄鳅鳆鳇鳊鳋鳌鳍鳎鳏鳐鳓鳔鳕鳗鳘鳙鳜鳝鳟鳢靼鞅鞑鞒鞔鞯鞫鞣鞲鞴骱骰骷鹘骶骺骼髁髀髅髂髋髌髑魅魃魇魉魈魍魑飨餍餮饕饔髟髡髦髯髫髻髭髹鬈鬏鬓鬟鬣麽麾縻麂麇麈麋麒鏖麝麟黛黜黝黠黟黢黩黧黥黪黯鼢鼬鼯鼹鼷鼽鼾齄歔';
+  var PY_A = 'a,ā,āi,āi,āi,āi,āi,ái,ái,ǎi,ǎi,ài,ài,ài,ài,ān,ān,ān,ǎn,àn,àn,àn,àn,àn,āng,áng,àng,āo,áo,áo,áo,ǎo,ào,ào,ào,ào,bā,bā,bā,bā,ba,bā,bā,bā,bā,bá,bá,bǎ,bǎ,bà,bà,bà,bà,bà,bái,bǎi,bǎi,bǎi,bǎi,bài,bài,bài,bān,bān,bān,bān,bān,bān,bǎn,bǎn,bàn,bàn,bàn,bàn,bàn,bàn,bàn,bāng,bāng,bāng,bǎng,bǎng,bǎng,bàng,bàng,bàng,bàng,bàng,bàng,bāo,bāo,bāo,bāo,bō,báo,báo,bǎo,bǎo,bǎo,bǎo,bào,bào,bào,bào,bào,bào,bēi,bēi,bēi,bēi,běi,bèi,bèi,bèi,bèi,bèi,bèi,bèi,bèi,bèi,bèi,bēn,běn,běn,bèn,bēng,bēng,béng,bèng,bèng,bèng,bī,bí,bǐ,bǐ,bǐ,bǐ,bì,bì,bì,bì,bì,bì,bì,bì,bì,bì,bì,bì,bì,pì,bì,bì,bì,bì,biān,biān,biān,biǎn,biǎn,biàn,biàn,biàn,biàn,biàn,biàn,biàn,biāo,biāo,biāo,biǎo,biē,biē,bié,biě,bīn,bīn,bīn,bīn,bīn,bìn,bīng,bīng,bǐng,bǐng,bǐng,bǐng,bǐng,bìng,bìng,bō,bō,bō,bō,bō,bō,bó,bó,bó,bó,bó,bó,bó,bó,bó,bó,bó,pō,bó,bǔ,bo,bǔ,bǔ,bù,bù,bù,bù,bù,bù,bù,cā,cāi,cái,cái,cái,cái,cǎi,cǎi,cǎi,cǎi,cài,cài,cān,cān,cán,cán,cán,cǎn,càn,cāng,cāng,cāng,cāng,cáng,cāo,cāo,cáo,cáo,cǎo,cè,cè,cè,cè,cè,céng,cèng,chā,chā,chá,chá,chá,chá,chá,chá,chà,chà,chà,chāi,chái,chái,chān,càn,chán,chán,chán,chán,chǎn,chǎn,chǎn,chàn,chāng,chāng,chǎng,cháng,cháng,zhǎng,cháng,cháng,chǎng,chǎng,chàng,chàng,chàng,chāo,chāo,chāo,cháo,cháo,cháo,cháo,chǎo,chǎo,chē,chě,chè,chè,chè,chè,chēn,chén,chén,chén,chén,chén,chén,chén,chèn,chèn,chēng,chēng,chéng,chéng,chéng,chéng,chéng,chéng,chéng,chéng,chéng,chéng,chěng,chěng,chèng,chī,chī,chí,shi,chí,chí,chí,chí,chǐ,chǐ,chǐ,chǐ,chì,chì,chì,chì,chōng,chōng,chóng,chóng,chǒng,chōu,chóu,chóu,chóu,chóu,chóu,chóu,chóu,chóu,chǒu,chǒu,chòu,chū,chū,chú,chú,chú,chú,chú,chú,chú,chǔ,chǔ,chǔ,chù,chù,chù,chù,chuāi,chuān,chuān,chuán,chuán,chuán,chuǎn,chuàn,chuāng,chuāng,chuáng,chuáng,chuǎng,chuàng,chuī,chuī,chuí,chuí,chuí,chūn,chūn,chún,chún,chún,chún,chǔn,chuō,chuò,cī,cí,cí,cí,cí,cí,cí,cí,cǐ,cì,cì,cì,cōng,cōng,cōng,cōng,cóng,cóng,còu,cū,cù,cù,cù,cuān,cuàn,cuàn,cuī,cuī,cuī,cuì,cuì,cuì,cuì,cuì,cūn,cún,cùn,cuō,cuō,cuō,cuò,cuò,cuò,dā,dá,dá,dā,dǎ,dà,dāi,dǎi,dǎi,dài,dài,dài,dài,dài,dài,dài,dǎi,dài,dān,dān,dān,dān,dān,dǎn,dǎn,dàn,dàn,dàn,dàn,dàn,dàn,dàn,dàn,dāng,dǎng,dǎng,dàng,dàng,dāo,dǎo,dǎo,dào,dǎo,dǎo,dǎo,dào,dào,dào,dào,dào,dé,dé,de,dēng,dēng,dēng,děng,dèng,dèng,dèng,dī,dī,dī,dí,dí,dí,dí,dí,dí,dí,dǐ,dǐ,dì,dì,dì,dì,dì,dì,dì,diān,diān,diān,diǎn,diǎn,diǎn,diàn,diàn,diàn,diàn,diān,diàn,diàn,diàn,diàn,diàn,diāo,diāo,diāo,diāo,diāo,diào,diào,diào,diào,diē,diē,dié,dié,dié,dié,dié,dīng,dīng,dīng,dīng,dǐng,dǐng,dìng,dìng,dìng,diū,dōng,dōng,dǒng,dǒng,dòng,dòng,dòng,dòng,dòng,dòng,dōu,dǒu,dòu,dǒu,dòu,dòu,dòu,dōu,dū,dú,dú,dú,dú,dǔ,dǔ,dǔ,dù,dù,dù,dù,dù,dù,duān,duǎn,duàn,duàn,duàn,duàn,duī,duì,duì,duì,dūn,dūn,dūn,dūn,dùn,dùn,dùn,dùn,dùn,duō,duō,duō,duó,duǒ,duǒ,duǒ,duò,duò,duò,duò,duò,é,é,é,é,é,é,é,è,è,è,è,è,è,ēn,ér,ér,ěr,ěr,ěr,ěr,èr,èr,fā,fá,fá,fá,fá,fá,fǎ,fà,fān,fān,fān,fān,fán,fán,fán,fán,fán,fán,fǎn,fǎn,fàn,fàn,fàn,fàn,fàn,fāng,fāng,fāng,fáng,fáng,fáng,fáng,fǎng,fǎng,fǎng,fàng,fēi,fēi,fēi,fēi,féi,fěi,fěi,fèi,fèi,fèi,fèi,fèi,fēn,fēn,fēn,fēn,fēn,fēn,fén,fén,fén,fěn,fèn,fèn,fèn,fèn,fèn,fēng,fēng,fēng,fēng,fēng,fēng,fēng,fēng,fēng,féng,féng,fèng,fěng,fèng,fèng,fú,fǒu,fū,fū,fū,fū,fú,fú,fú,fú,fú,fú,fú,fú,fú,fú,fú,fú,fú,fú,fǔ,fǔ,fǔ,fǔ,fǔ,fǔ,pú,fǔ,fǔ,fǔ,fù,fù,fù,fù,fù,fù,fù,fù,fù,fù,fù,fù,fù,fù,fù,fù,fù,gá,gā,gāi,gǎi,gài,gài,gài,gài,gàn,gān,gān,gān,gān,gān,gǎn,gǎn,gǎn,gǎn,gàn,gāng,gāng,gāng,gāng,gāng,gāng,gǎng,gǎng,gāng,gāo,gāo,gāo,gāo,gāo,gāo,gǎo,gǎo,gǎo,gào,gē,gē,gē,gē,gē,gē,gē,gē,gé,gé,gé,há,gé,gé,gè,gè,gè,gěi,gēn,gēn,gēng,gèng,gēng,gēng,gěng,gěng,gěng,gōng,gōng,gōng,gōng,gōng,gōng,gōng,gōng,gōng,gōng,gǒng,gǒng,gǒng,gòng,gòng,gōu,gōu,gōu,gǒu,gǒu,gòu,gòu,gòu,gòu,gū,gū,gū,gū,gū,gū,gū,gū,gǔ,gǔ,gǔ,gǔ,gǔ,gǔ,gù,gù,gù,gù,guā,guā,guǎ,guǎ,guà,guà,guāi,guǎi,guài,guān,guān,guān,guān,guān,guǎn,guǎn,guàn,guàn,guàn,guàn,guāng,guǎng,guàng,guī,guī,guī,guī,guī,guī,guī,guǐ,guǐ,guǐ,guǐ,guì,guì,guì,guì,guì,gǔn,gǔn,gùn,guō,guō,guó,guǒ,guǒ,guò,hā,hái,hái,hǎi,hài,hài,hài,hài,hān,hān,hán,hán,hán,hán,hán,hán,hǎn,hǎn,hàn,hàn,hàn,hàn,hàn,hàn,hàn,hàn,hàn,hāng,háng,háng,háo,háo,háo,háo,hǎo,hǎo,hào,hào,hào,hē,hē,hé,hé,hé,hé,hé,hé,hé,hé,háo,hé,hé,hé,hè,hè,hè,hè,hēi,hēi,hén,hěn,hěn,hèn,hēng,hēng,héng,héng,héng,hōng,hǒng,hōng,hóng,hóng,hóng,hóng,hóng,hóng,hóu,hóu,hóu,hǒu,hòu,hòu,hòu,hū,hū,hū,hú,hú,hú,hú,hú,hú,hú,hú,hú,hǔ,hǔ,hù,hù,hù,hù,huā,huā,huá,huá,huá,huà,huà,huà,huà,huái,huái,huái,huái,huài,huān,huán,huán,hái,huǎn,huàn,huàn,huàn,huàn,huàn,huàn,huàn,huàn,huàn,huāng,huāng,huáng,huáng,huáng,huáng,huáng,huáng,huáng,huáng,huǎng,huǎng,huǎng,huǎng,huī,huī,huī,huī,huī,huí,huí,huǐ,huǐ,huì,huì,huì,huì,huì,huì,huì,huì,huì,huì,huì,huì,hūn,hūn,hūn,hún,hún,hùn,huō,huó,huǒ,huǒ,huò,huò,huò,huò,huò,huò,jī,jī,jī,jī,jī,jī,jī,jī,jī,jī,jì,jī,jī,jī,jī,jì,jī,jí,jí,jí,jí,jí,jí,jí,jí,jí,jí,jí,jí,jí,jǐ,jǐ,jí,jǐ,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jì,jiā,jiā,jiā,jiā,jiā,jiā,jiá,jiá,jiǎ,jiǎ,jiǎ,jiǎ,jià,jià,jià,jià,jià,jiān,jiān,jiān,jiān,jiān,jiān,jiān,jiān,jiān,jiān,jiān,jiān,jiǎn,jiǎn,jiǎn,jiǎn,jiǎn,jiǎn,jiǎn,jiǎn,jiǎn,jiǎn,jiǎn,jiàn,kǎn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiàn,jiāng,jiāng,jiāng,jiāng,jiāng,jiāng,jiǎng,jiǎng,jiǎng,jiǎng,jiàng,jiàng,jiàng,jiāo,jiāo,jiāo,jiāo,jiāo,jiāo,jiāo,jiāo,jiāo,jiāo,jué,jiǎo,jiǎo,jiǎo,jiǎo,jiǎo,jiǎo,jiǎo,jiǎo,jiǎo,jiǎo,jiǎo,jiào,jiào,jiào,jiào,jiào,jiào,jiē,jiē,jiē,jiē,jiē,jiē,jié,jié,jié,jú,jié,jié,jié,jié,jié,jié,jiě,jiě,jiè,jí,jiè,jiè,jiè,jiè,jiè,jiè,jiè,jīn,jīn,jīn,jīn,jīn,jīn,jīn,jǐn,jǐn,jǐn,jǐn,jìn,jìn,jìn,jìn,jìn,jìn,jìn,jǐn,jìn,jīng,jīng,jīng,jīng,jīng,jīng,jīng,jīng,jīng,jīng,jīng,jǐng,jǐng,jǐng,jǐng,jìng,jìng,jìng,jìng,jìng,jìng,jìng,jìng,jìng,jìng,jiǒng,jiǒng,jiū,jiū,jiū,jiǔ,jiǔ,jiǔ,jiǔ,jiǔ,jiǔ,jiù,jiù,jiù,jiù,jiù,jiù,jiù,jiù,jū,jū,jū,jū,jū,jū,jú,jú,jǔ,jǔ,jǔ,jǔ,jù,jù,jù,jù,jù,jù,jù,jù,jù,jù,jù,jù,jù,juān,juān,juān,juàn,juàn,juǎn,juàn,juē,jué,jué,jué,jué,jué,jué,jué,jué,jué,jūn,jūn,jūn,jūn,jūn,jùn,jùn,jùn,jùn,jùn,jùn,kā,kā,kǎ,gē,kāi,kāi,kǎi,kǎi,kǎi,kān,kān,kān,kǎn,kǎn,kàn,kāng,kāng,kāng,káng,kàng,kàng,kàng,kǎo,kǎo,kǎo,kào,kě,kē,kē,kē,kē,kē,kē,ké,ké,kě,kě,kè,kè,kè,kè,kěn,kěn,kěn,kěn,kēng,kēng,kōng,kǒng,kǒng,kòng,kōu,kǒu,kòu,kòu,kū,kū,kū,kǔ,kù,kù,kù,kuā,kuǎ,kuà,kuà,kuà,kuài,kuài,kuài,kuài,kuān,kuǎn,kuāng,kuāng,kuáng,kuāng,kuàng,kuàng,kuàng,kuàng,kuī,kuī,kuī,kuī,kuí,kuí,kuí,guī,kuì,kuì,kuì,kūn,kūn,kǔn,kùn,kuò,kuò,kuò,kuò,lā,lā,lǎ,là,là,là,la,lái,lái,lài,lán,lán,lán,lán,lán,lán,lán,lán,lán,lǎn,lǎn,lǎn,lǎn,làn,làn,láng,láng,láng,láng,láng,lǎng,làng,lāo,láo,láo,lǎo,lǎo,lǎo,lào,lào,lào,lēi,lè,léi,léi,lěi,lěi,lèi,lěi,lěi,léi,lē,lèi,lèi,léng,léng,lěng,lí,lí,lí,lí,lí,lí,lí,lí,lǐ,lǐ,lǐ,lǐ,lǐ,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lì,lí,lī,liǎ,lián,lián,lián,lián,lián,lián,lián,lián,liǎn,liǎn,liàn,liàn,liàn,liàn,liáng,liáng,liáng,liáng,liáng,liǎng,liàng,liàng,liàng,liàng,liàng,liāo,liáo,liáo,liáo,liáo,liáo,liáo,lǎo,le,liào,liào,liào,liào,liè,liè,liè,liè,liè,lín,lín,lín,lín,lín,lín,lín,lín,lǐn,lìn,lìn,līn,líng,líng,líng,líng,líng,líng,líng,líng,líng,líng,lǐng,lǐng,lìng,lìng,liū,liú,liú,liú,liú,liú,liú,liú,liú,liǔ,liù,lóng,lóng,lóng,lóng,lóng,lóng,lǒng,lǒng,lǒng,lóu,lóu,lǒu,lǒu,lòu,lòu,lú,lú,lú,lú,lú,lǔ,lǔ,lǔ,lǔ,lù,lù,lù,lù,lù,lù,lù,lù,lù,lù,lù,lǘ,lǚ,lǚ,lǚ,lǚ,lǚ,lǚ,lǚ,lǜ,lǜ,lǜ,lǜ,lǜ,lǜ,luán,luán,luán,luán,luǎn,luàn,lüè,lüè,lūn,lún,lún,lún,lún,lún,lùn,luó,luó,luó,luó,luó,luó,luó,luǒ,luò,luò,luò,luò,mā,má,mǎ,mǎ,mǎ,mǎ,mà,ma,ma,mái,mǎi,mài,mài,mài,mài,mán,mán,mán,mǎn,màn,màn,màn,màn,mán,máng,máng,máng,máng,máng,mǎng,māo,máo,máo,máo,máo,mǎo,mǎo,mào,mào,mào,mào,mào,me,méi,méi,méi,méi,méi,méi,méi,méi,méi,měi,měi,měi,mèi,mèi,mèi,mèi,mén,mèn,men,méng,méng,méng,méng,měng,měng,mèng,mèng,mī,mí,mí,mí,mí,mí,mí,mǐ,mì,mì,mì,mì,mì,mì,mián,mián,mián,miǎn,miǎn,miǎn,miǎn,miǎn,miàn,miáo,miáo,miáo,miǎo,miǎo,miǎo,miào,miào,miè,miè,mín,mǐn,mǐn,mǐn,mǐn,mǐn,míng,míng,míng,míng,míng,mìng,miù,mō,mó,mó,mó,mó,mó,mó,mó,mǒ,mò,mò,mò,mò,mò,mò,mò,mò,móu,móu,mǒu,mǔ,mǔ,mǔ,mǔ,mǔ,mù,mù,mù,mù,mù,mù,mù,mù,mù,mù,ná,nǎ,nà,nà,nà,nà,nà,nǎi,nǎi,nǎi,nài,nài,nán,nán,nán,náng,náo,nǎo,nǎo,nào,nào,ne,něi,nèi,nèn,néng,nī,ní,ní,ní,ní,nǐ,nǐ,nì,nì,nì,nì,niān,niān,nián,niǎn,niǎn,niǎn,niàn,niáng,niàng,niǎo,niào,niē,niè,niè,niè,niè,niè,niè,nín,níng,níng,níng,níng,níng,nìng,niú,niǔ,niǔ,niǔ,nóng,nóng,nóng,nòng,nú,nǔ,nù,nǚ,nuǎn,nüè,nüè,nuó,nuò,nuò,nuò,ó,ōu,ōu,ōu,ǒu,ǒu,ǒu,ōu,pā,pā,pá,pà,pà,pá,pāi,pái,pái,pái,pài,pài,pān,pān,pán,pán,pàn,pàn,pàn,pàn,pāng,páng,páng,pǎng,pàng,pāo,páo,páo,pào,páo,pǎo,pào,pēi,pēi,péi,péi,péi,péi,pèi,pèi,pèi,pēn,pén,pēng,pēng,pēng,pēng,péng,péng,péng,péng,péng,péng,péng,péng,pěng,pèng,pī,pī,pī,pī,pī,pī,pí,pí,pí,pí,pí,pí,pǐ,pǐ,pì,pì,pì,piān,piān,piàn,piàn,piāo,piāo,piáo,piào,piē,piē,pīn,pín,pín,pǐn,pìn,pīng,píng,píng,píng,píng,píng,píng,píng,píng,pō,pō,pǒ,pó,pò,pò,pò,pò,pōu,pū,pù,pū,pú,pú,pú,pú,pǔ,pǔ,pǔ,pǔ,pǔ,pǔ,pù,pù,qī,qī,qī,qī,qī,qī,qī,qī,qī,qī,qí,qí,qí,qí,qí,qí,qí,qí,qí,qí,qí,qí,qǐ,qǐ,qǐ,qǐ,qǐ,qì,qì,qì,qì,qì,qì,qì,qì,qì,qiā,qià,qià,qiān,qiān,qiān,qiān,qiān,qiān,qiān,qiān,qiān,qián,qián,qián,qián,qián,qián,qiǎn,qiǎn,qiǎn,qiàn,qiàn,qiàn,qiàn,qiāng,qiāng,qiāng,qiāng,qiáng,qiáng,qiáng,qiǎng,qiāo,qiāo,qiāo,qiāo,qiáo,qiáo,qiáo,qiáo,qiǎo,qiào,qiào,qiào,qiào,qiào,qiào,qiè,jiā,qiě,qiè,qiè,qīn,qīn,qīn,qín,qín,qín,qín,qín,qín,qǐn,qìn,qīng,qīng,qīng,qīng,qīng,qīng,qíng,qíng,qíng,qíng,qǐng,qǐng,qìng,qióng,qióng,qiū,qiū,qiū,qiú,qiú,qiú,qiú,qiú,qū,qū,qū,qū,qū,qū,qū,qú,qǔ,qǔ,qǔ,qù,qù,quān,quán,quán,quán,quán,quán,quán,quán,quǎn,quàn,quàn,quē,guì,qué,què,què,què,què,què,qún,qún,rán,rán,rǎn,rǎn,ráng,rǎng,rǎng,rǎng,ràng,ráo,rǎo,rào,rě,rè,rén,rén,rén,rěn,rèn,rèn,rèn,rèn,rèn,rèn,rēng,réng,rì,róng,rōng,róng,róng,róng,róng,róng,róng,róng,rǒng,róu,róu,ròu,rú,rú,rú,rú,rú,rǔ,rǔ,rǔ,rù,rù,ruǎn,ruǎn,ruǐ,ruì,ruì,rùn,rùn,ruò,ruò,sā,sǎ,sà,sāi,sāi,sāi,sài,sān,sān,sǎn,sàn,sāng,sǎng,sàng,sāo,sāo,sǎo,sǎo,sè,sè,sè,sēn,sēng,shā,shā,shā,shā,shā,shā,shǎ,shá,shā,shāi,shài,shān,shān,shān,shān,shān,shān,shān,shǎn,shǎn,shàn,shàn,shàn,shàn,shàn,shàn,shàn,shāng,shāng,shāng,shǎng,shǎng,shàng,shàng,shang,shāo,shāo,shāo,shāo,sháo,sháo,sháo,shǎo,shào,shào,shào,shē,shē,shé,shé,shě,shè,shè,shè,shè,shè,shè,shè,shēn,shēn,shēn,shēn,shēn,shēn,shēn,shēn,shén,shěn,shěn,shěn,shèn,shèn,shèn,shèn,shēng,shēng,shēng,shēng,shēng,shéng,shěng,shèng,shèng,shèng,shèng,shī,shī,shī,shī,shī,shī,shī,shī,shí,shí,shí,shí,shén,shí,shí,shí,shí,shǐ,shǐ,shǐ,shǐ,shǐ,shǐ,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shì,shōu,shǒu,shǒu,shǒu,shòu,shòu,shòu,shòu,shòu,shòu,shū,shū,shū,shū,shū,shū,shū,shū,shū,shū,shū,shú,shú,shú,shǔ,shǔ,shǔ,shǔ,shǔ,shǔ,shǔ,shǔ,shù,shù,shù,shù,shù,shù,shù,shù,shù,shù,shù,shuā,shuǎ,shuāi,shuāi,shuǎi,shuài,shuān,shuān,shuāng,shuāng,shuǎng,shuí,shuǐ,shuì,shuì,shǔn,shùn,shùn,shùn,shuō,shuò,shuò,shuò,sī,sī,sī,sī,sī,sī,sī,sǐ,sì,sì,sì,sì,cì,shì,sì,sì,sōng,sǒng,sǒng,sòng,sòng,sòng,sòng,sòng,sōu,sōu,sǒu,sòu,sū,sū,sú,sù,sù,sù,sù,sù,sù,sù,sù,sù,suān,suàn,suàn,suī,suí,suí,suí,suǐ,suì,suì,suì,suì,suì,suì,sūn,sǔn,sǔn,suō,suō,suō,suō,suǒ,suǒ,suǒ,suǒ,tā,tā,tā,tā,tǎ,tǎ,tà,tà,tà,tāi,tái,tái,tái,tài,tài,tài,tài,tài,tān,tān,tān,tān,tān,tán,tán,tán,tán,tán,tán,tǎn,tǎn,tǎn,tàn,tàn,tàn,tàn,tāng,táng,táng,táng,táng,táng,táng,táng,tǎng,tǎng,tǎng,tàng,tàng,tāo,tāo,tāo,tāo,táo,táo,táo,táo,táo,tǎo,tào,tè,téng,téng,téng,téng,tī,tī,tī,tī,tí,tí,tí,tí,tǐ,tì,tì,tì,tì,tì,tì,tiān,tiān,tián,tián,tián,tián,tiǎn,tiǎn,tiāo,tiáo,tiáo,tiào,tiào,tiē,tiě,tiē,tīng,tīng,tīng,tīng,tíng,tíng,tíng,tíng,tǐng,tǐng,tōng,tóng,tóng,tóng,tóng,tóng,tóng,tóng,tǒng,tǒng,tǒng,tǒng,tòng,tōu,tóu,tóu,tòu,tū,tū,tū,tú,tú,tú,tú,tú,tǔ,tǔ,tù,tuān,tuán,tuī,tuí,tuǐ,tuì,tuì,tuì,tūn,tún,tún,tuō,tuō,tuō,tuó,tuó,tuó,tuó,tuǒ,tuǒ,tuò,tuò,wā,wa,wā,wā,wá,wǎ,wà,wāi,wài,wān,wān,wān,wán,wán,wán,wán,wán,wǎn,wǎn,wǎn,wǎn,wǎn,wǎn,wǎn,wàn,wàn,wāng,wáng,wáng,wǎng,wǎng,wǎng,wàng,wàng,wàng,wàng,wēi,wēi,wēi,wēi,wéi,wéi,wéi,wéi,wéi,wéi,wèi,wéi,wéi,wěi,wēi,wěi,wěi,wěi,wěi,wěi,wèi,wèi,wèi,wèi,wèi,wèi,wèi,wèi,wèi,wèi,wèi,wèi,wèi,wēn,wēn,wén,wén,wén,wén,wěn,wěn,wěn,wèn,wēng,wēng,wèng,wō,wō,wō,wō,wǒ,wò,wò,wò,wò,wū,wū,wū,wū,wū,wū,wū,wú,wú,wú,wú,wú,wú,wǔ,wǔ,wǔ,wǔ,wǔ,wǔ,wǔ,wù,wù,wù,wù,wù,wù,wù,wù,wù,xī,xī,xī,xī,xī,xì,xī,xī,xī,xī,xī,xī,xī,xī,xī,xī,xī,xī,xī,xī,xī,xī,xī,xí,xí,xí,xí,xí,xǐ,xǐ,xǐ,xì,xì,xì,xì,xiā,xiā,xiá,xiá,xiá,xiá,xiá,xiá,xiá,xià,shà,xià,xià,xiān,xiān,xiān,xiān,xiān,xiān,xián,xián,xián,xián,xián,xián,xián,xián,xiǎn,xiǎn,xiàn,xiàn,xiàn,xiàn,xiàn,xiàn,xiàn,xiàn,xiàn,xiàn,xiāng,xiāng,xiāng,xiāng,xiāng,xiāng,xiāng,xiāng,xiáng,xiáng,xiáng,xiǎng,xiǎng,xiǎng,xiàng,xiàng,xiàng,xiàng,xiàng,xiàng,xiāo,xiāo,xiāo,xuē,xiāo,xiāo,xiāo,xiāo,xiāo,xiáo,xiǎo,xiǎo,xiào,xiào,xiào,xiào,xiào,xiào,xiē,xiē,xiē,xiē,xié,xié,xié,xié,xié,xié,xié,xié,xiě,xiè,xiè,xiè,xiè,xiè,xiè,xiè,xiè,xīn,xīn,xīn,xīn,xīn,xīn,xīn,xīn,xìn,xìn,xīng,xīng,xīng,xīng,xīng,xíng,xíng,xíng,xíng,xíng,xǐng,xìng,xìng,xìng,xìng,xiōng,xiōng,xiōng,xiōng,xiōng,xióng,xióng,xiū,xiū,xiū,xiǔ,xiù,xiù,xiù,xiù,xiù,xū,xū,xū,xū,xū,xū,xú,xǔ,xù,xù,xù,xù,xù,chù,xù,xù,xù,xù,xù,xuān,xuān,xuān,xuán,xuán,xuán,xuǎn,xuǎn,xuàn,xuàn,xuē,xuē,xué,xué,xuě,xuè,xūn,xūn,xún,xún,xún,xún,xùn,xún,xùn,xùn,xùn,xùn,xùn,xùn,yā,yā,yā,yā,ya,yā,yá,yá,yá,yá,yá,yá,yǎ,yǎ,yà,yà,yān,yàn,yān,yān,yān,yán,yán,yán,yán,yán,yán,yán,yán,yán,yán,yán,yǎn,yǎn,yǎn,yǎn,yǎn,yàn,yàn,yàn,yàn,yàn,yàn,yàn,yàn,yàn,yàn,yàn,yàn,yāng,yāng,yāng,yāng,yáng,yáng,yáng,yáng,yáng,yáng,yáng,yǎng,yǎng,yǎng,yǎng,yàng,yàng,yāo,yāo,yāo,yáo,yáo,yáo,yáo,yáo,yáo,yáo,yǎo,yǎo,yào,yào,yào,yē,yē,yé,yé,yě,yě,yě,yè,yē,yè,yè,yè,yè,yè,yè,yī,yī,yī,yī,yī,yī,yī,yī,yí,yí,yí,yí,yí,yí,yí,yí,yí,yí,yí,yǐ,yǐ,yǐ,yǐ,yǐ,yǐ,yǐ,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yì,yīn,yīn,yīn,yīn,yīn,yīn,yīn,yín,yín,yín,yín,yǐn,yǐn,yǐn,yǐn,yìn,yīng,yīng,yīng,yīng,yīng,yīng,yíng,yíng,yíng,yíng,yíng,yíng,yíng,yíng,yǐng,yǐng,yìng,yìng,yō,yōng,yōng,yōng,yōng,yōng,yōng,yǒng,yǒng,yǒng,yǒng,yǒng,yǒng,yǒng,yǒng,yòng,yōu,yōu,yōu,yōu,yóu,yóu,yóu,yóu,yóu,yóu,yóu,yǒu,yǒu,yǒu,yòu,yòu,yòu,yòu,yòu,yòu,yū,yū,yú,yú,yú,yú,yú,yú,yú,yú,yú,yú,yú,yú,yú,yú,yǔ,yú,yǔ,yǔ,yǔ,yǔ,yǔ,yǔ,yǔ,yù,yù,yù,yù,xū,yù,yù,yù,yù,yù,yù,yù,yù,yù,yù,yù,yù,yù,yù,yù,yuān,yuān,yuān,yuán,yuán,yuán,yuán,yuán,yuán,yuán,yuán,yuán,yuán,yuán,yuán,yuǎn,yuàn,yuàn,yuàn,yuàn,yuē,yuē,yuè,yuè,yào,yuè,yuè,yuè,yuè,yuè,yún,yún,yún,yún,yǔn,yǔn,yùn,yùn,yùn,yūn,yùn,yùn,zā,zá,zá,zāi,zāi,zāi,zǎi,zài,zài,zài,zán,zǎn,zàn,zàn,zāng,zàng,zàng,zāo,zāo,záo,zǎo,zǎo,zǎo,zǎo,zǎo,zào,zào,zào,zào,zào,zào,zé,zé,zé,zé,zéi,zěn,zēng,zēng,céng,zèng,zhā,zhā,zhā,zhá,yà,zhá,zhá,zhǎ,zhà,zhà,zǎ,zhà,zhà,zhà,zhāi,zhāi,zhái,zhǎi,zhài,zhài,zhān,zhān,zhān,zhān,zhān,zhǎn,zhǎn,niǎn,zhǎn,zhǎn,zhàn,zhàn,zhàn,zhàn,zhàn,zhàn,zhàn,zhāng,zhāng,zhāng,zhāng,zhāng,zhǎng,zhǎng,zhàng,zhàng,zhàng,zhàng,zhàng,zhàng,zhàng,zhàng,zhāo,zhāo,zhǎo,zhǎo,zhào,zhào,zhào,zhào,zhào,zhào,zhē,zhé,zhé,zhé,zhé,zhě,zhě,zhè,zhè,zhè,zhēn,zhēn,zhēn,zhēn,zhēn,zhēn,zhēn,zhēn,zhēn,zhěn,zhěn,zhěn,zhèn,zhèn,zhèn,zhèn,zhēng,zhēng,zhēng,zhēng,zhēng,zhēng,zhēng,zhěng,zhěng,zhèng,zhèng,zhēn,zhèng,zhèng,zhèng,zhī,zhī,zhī,zhī,zhī,zhī,zhī,zhī,zhī,zhī,zhī,zhí,zhí,zhí,zhí,zhí,zhí,zhí,zhǐ,zhǐ,zhǐ,zhǐ,zhǐ,zhǐ,zhǐ,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhì,zhōng,zhōng,zhōng,zhōng,zhōng,zhōng,zhǒng,zhǒng,zhòng,zhòng,zhòng,zhōu,zhōu,zhōu,zhōu,zhōu,zhōu,zhóu,zhǒu,zhǒu,zhòu,zhòu,zhòu,zhòu,zhòu,zhū,zhū,zhū,zhū,zhū,zhū,zhū,zhú,zhú,zhú,zhǔ,zhǔ,zhǔ,zhǔ,zhǔ,zhù,zhù,zhù,zhù,zhù,zhù,zhù,zhù,zhù,zhù,zhù,zhuā,zhǎo,zhuāi,zhuān,zhuān,zhuǎn,zhuàn,zhuàn,zhuàn,zhuāng,zhuāng,zhuāng,zhuāng,zhuàng,zhuàng,zhuàng,chuí,zhuī,zhuī,zhuì,zhuì,zhuì,zhūn,zhǔn,zhuō,zhuō,zhuó,zhuō,zuó,zhuó,zhuó,zhuó,zhe,zhuó,zhuó,zī,zī,zī,zī,zī,zī,zī,zǐ,zǎi,zǐ,zǐ,zi,zì,zì,zì,zōng,zōng,zōng,zōng,zōng,zǒng,zòng,zōu,zǒu,zòu,zòu,zū,zú,zú,zú,zǔ,zǔ,zǔ,zǔ,zuān,zuǎn,zuǐ,zuì,zuì,zuì,zūn,zūn,zuó,zuǒ,zuǒ,zhà,zuò,zuò,zuò,zuò,chù,jī,wù,gài,niàn,sà,pī,gèn,chéng,gé,nāo,è,gǔn,yú,piě,bǐ,tuō,yāo,yáo,zhī,dī,xìn,yìn,kuí,yù,gāo,táo,zhǔ,jí,nài,miē,jī,qí,mǐ,bèi,sè,gǔ,zè,shè,cuò,yǎn,jué,sī,yè,yàn,fāng,pǒ,guǐ,kuì,biǎn,zé,guà,yǒu,dāo,yì,wěn,jǐng,kū,guì,kǎi,lá,jī,shàn,wān,kuǎi,piāo,jué,qiāo,huō,yì,jiōng,wǎng,rén,dīng,zhǎng,lè,sā,gē,mù,rèn,yǔ,pǐ,yá,wǎ,wǔ,chāng,cāng,kàng,zhù,nìng,kǎ,yōu,yì,gōu,tóng,tuó,nì,gā,jí,èr,yòu,kuǎ,kǎn,zhū,yì,tiāo,chái,jiǎo,nóng,móu,chóu,yǎn,lì,qiú,lǐ,yǔ,pīng,yǒng,qí,fèng,qiàn,ruò,pái,zhuō,shū,luǒ,wō,bǐ,tì,guān,kōng,jù,fèn,yǎn,xié,jì,wēi,zǒng,lóu,tǎng,bīn,nuó,chì,xī,jǐng,jiàn,jiāo,jiù,tóng,xuān,dān,tóng,tǔn,shé,qiān,zǔ,yuè,cuān,dí,xī,xùn,hóng,guó,chǎn,kuí,bāo,pú,hōng,fú,fú,sù,sì,tóu,yǎn,bó,gǔn,mào,xiè,luán,póu,bǐng,yíng,luǒ,léi,bīng,hù,liè,xiǎn,sōng,mì,zhǒng,míng,yán,jié,hòng,shàn,ōu,jù,nè,gǔ,hē,dǐ,zhào,qū,yí,kuāng,lěi,guà,jí,huī,shēn,gòu,quán,zhèng,hùn,xǔ,qiào,gào,kuáng,éi,zōu,zhuó,wěi,yú,shěn,chǎn,suì,chén,jiàn,xuè,yè,è,yù,xuān,ān,dì,zī,pián,mó,dǎng,sù,shì,mì,zhé,jiǎn,zèn,qiáo,jué,yàn,zhān,chèn,jié,jǐn,fù,wù,qiān,jǐng,bǎn,diàn,zuò,bēi,xíng,gāi,zhì,niè,zōu,chuí,pí,wēi,huáng,kuí,xí,hán,qióng,kuàng,máng,wū,fāng,bǐng,pī,bèi,yè,dǐ,tái,jiá,zhì,zhū,kuài,qiè,huán,yùn,lì,yǐng,gào,xī,fú,pí,tán,yǎn,juàn,yān,yín,zhāng,pó,shàn,zōu,líng,fēng,chú,huàn,mài,qú,shào,hé,gě,měng,xù,xié,sǒu,xiè,jué,yǐn,qiǎn,dàng,chàng,sī,biàn,běn,qiú,bèn,è,fá,shú,jī,yōng,hè,wéi,wū,gē,zhèn,kuàng,pǐ,yí,lì,qí,bǎn,gān,lǒng,diàn,lú,chè,chí,tuó,ní,mǔ,ào,yā,dié,dòng,kǎi,shān,shǎng,nǎo,gāi,yín,chéng,shí,guō,xūn,liè,yuàn,zhí,ǎn,yì,pí,niàn,péng,tù,sào,dài,kū,dié,yīn,léng,hòu,gé,yuán,màn,yōng,liáng,chí,xīn,pí,yì,cǎo,jiāo,nǎi,dù,qiān,jī,wán,qiōng,qǐ,xiāng,fú,yán,yún,fèi,jì,lì,è,jù,pí,zhǐ,ruì,xiàn,cháng,cōng,qín,wù,qiàn,qí,shān,biàn,zhù,kōu,yǐ,mò,gān,piě,lóng,bá,mù,jū,rǎn,qǐng,chí,fú,líng,niǎo,yìn,máo,yíng,qióng,mín,sháo,qiàn,tí,ráo,bì,cí,jǔ,tóng,huí,zhū,tíng,qiáo,fú,rěn,xìng,quán,huì,xún,míng,jì,jiāo,chōng,jiāng,luò,xíng,xún,gèn,jìn,mǎi,sūn,hóng,zhòu,kǎn,bí,shí,wō,yǒu,é,méi,yóu,lì,tú,xiān,fú,suī,yóu,dí,shēn,guǎn,làng,yīng,chún,jīng,qí,xī,sōng,jǐn,nài,qī,bá,shū,chāng,tiē,yú,huán,bì,fú,tú,dàn,cuì,yān,jū,dàng,jiān,wǎn,yíng,gū,hàn,qiā,fēng,rèn,xiāng,wēi,chǎn,kǎi,qì,kuì,xǐ,è,bǎo,pā,tíng,lóu,pài,xuān,jiā,zhēn,shī,rù,mò,ēn,bèi,wěng,hāo,jí,lí,bàng,jiān,shuò,làng,yíng,yù,sù,méng,dōu,xǐ,liǎn,cù,lìn,qú,kòu,xu,liǎo,huì,xùn,jué,ruí,zuì,jí,méng,fān,qí,hóng,xiè,hōng,wēi,yì,wèng,sǒu,bì,hāo,tái,rú,xūn,xiǎn,gǎo,lí,huò,qú,héng,fán,niè,mí,gǒng,yì,kuǎng,lián,dā,yì,xī,zàng,páo,yóu,liào,gà,gān,shou,mén,tuán,chēn,fǔ,pàn,ǎo,jié,jiǎo,zā,yì,lǚ,jùn,tiàn,yé,ái,nà,jǐ,guāi,bǎi,jū,póu,liè,qián,guàn,dié,zhā,yà,qìn,yú,ǎn,xuān,bǐng,kuí,yuàn,shū,èn,chuāi,jiān,shuò,zhǎn,nuò,sǎng,luò,yīng,zhí,hàn,zhé,xié,lū,zǔn,cuān,gǎn,huàn,pǐ,xǐng,zhuó,huō,zuàn,nǎng,yì,tè,dài,shì,bǔ,chì,jī,kòu,dāo,lè,zhā,yā,yāo,fū,wǔ,yì,dāi,lì,è,bǐ,bei,guō,qìn,yǐn,zā,kā,gā,gū,lìng,dōng,níng,duō,náo,yōu,sī,kuāng,jī,shěn,huī,dá,liě,yí,xiāo,bì,cī,guāng,huì,xiū,yī,pài,kuài,duǒ,jì,miē,mī,zhà,nóng,gén,mōu,mà,chī,láo,gěng,wú,zhā,suǒ,zào,xī,zuò,jī,fěng,zé,nuò,miāo,lín,zhuàn,zhāo,táo,hū,cuì,shà,yō,dàn,bō,dìng,lāng,lì,shuā,chuài,dié,dā,nán,lí,kuí,jiē,yóng,kuì,jiū,sōu,yīn,chì,jiē,lóu,kù,ō,huì,qín,áo,sù,dū,kē,niè,hē,chēn,suo,gé,á,ń,háo,diē,āi,ài,suō,hāi,tōng,chī,pèi,lei,cáo,piào,qī,yīng,bēng,sǒu,dí,mì,pēng,juē,liáo,pū,chuài,jiào,ō,qín,lū,cēng,dēng,hāo,jìn,jué,yī,sāi,pī,rú,cā,huò,nāng,wéi,jiǎn,nān,lún,hú,líng,yòu,yǔ,qīng,yǔ,huán,wéi,zhì,pèi,tǎng,chóu,zé,guó,wéi,wò,màn,zhàng,fú,fān,jí,qǐ,qiān,qí,qū,yá,xiàn,ào,cén,lán,bā,hù,kě,dōng,jiǎ,xiù,dài,gǒu,mǎo,mín,yì,dòng,jiào,xún,zhēng,láo,lái,sōng,yān,gù,xiáo,guō,kōng,jué,róng,yǎo,wǎi,zǎi,wéi,yú,cuó,lǒu,zī,méi,shèng,sōng,jǐ,zhàng,lín,dèng,bīn,yí,diān,chì,páng,cú,xùn,yáng,hòu,lái,xǐ,cháng,huáng,yáo,zhēng,jiǎo,qú,shān,quǎn,qiú,àn,guǎng,mà,niǔ,yǔn,xiá,páo,fèi,róng,kuài,shòu,sūn,bì,juàn,lì,yú,xiǎn,yín,suān,yī,guǒ,luó,ní,shē,cù,mí,hú,chá,wěi,wèi,méi,náo,zhāng,jìng,jué,liáo,xiè,xūn,huān,chuǎn,huǒ,sūn,yín,zhǐ,shí,táng,tún,xì,rèn,yù,chì,yí,xiǎng,bō,yú,hún,chā,sōu,mó,xiū,jǐn,sǎn,zhuàn,náng,pǐ,wǔ,guǐ,páo,xiū,xiáng,tuǒ,ān,yǔ,bì,gēng,áo,jǐn,chán,xiè,lǐn,yīng,xin,dāo,cǔn,chàn,wǔ,zhì,òu,chōng,wǔ,kài,chàng,chuàng,sōng,biàn,niǔ,hù,chù,pēng,dá,yàng,zuò,ní,fú,chāo,yì,yí,tòng,yān,cè,kǎi,xún,kè,yùn,bèi,sǒng,qiān,kuī,kǔn,yì,tì,quān,qiè,xìng,fěi,chǎng,wǎng,chóu,hū,cuì,yùn,kuì,è,lèng,zhuì,qiǎo,bì,sù,qiàn,yōng,jǐng,qiáo,chōng,chù,lǐn,měng,tiǎn,huī,shuān,yán,wéi,hóng,mǐn,kāng,tà,lǘ,kǔn,jiū,láng,yù,chāng,xì,wén,hūn,è,qù,què,hé,tián,quē,hǎn,qiáng,pán,qiāng,shui,qì,sì,chà,fēng,yuán,mù,miǎn,dùn,mì,gǔ,biàn,wèn,hàng,wéi,lè,gān,shù,lóng,lú,yāng,sì,tuó,líng,mǎo,luò,xuàn,pàn,tuó,hóng,mǐn,jīng,huán,wěi,liè,jiā,zhēn,yīn,huí,zhū,jì,xù,huì,táo,xún,jiàng,liú,hǔ,xún,rù,sù,wú,lái,wéi,zhuó,juān,cén,bāng,xī,měi,huàn,zhǔ,qí,xī,sōng,dú,zhuō,pì,miǎn,gàn,féi,cóng,shěn,guàn,lù,shuàn,xiè,yān,miǎn,jiǎo,sōu,huáng,xù,pén,jiān,xuàn,wò,méi,yàn,qín,kè,shè,mǎng,yíng,pǔ,lì,rù,tā,hùn,bì,xiù,fǔ,táng,pāng,míng,huáng,yíng,xiāo,lǎn,cáo,hū,luò,huàn,liàn,zhū,yī,lù,xuán,gǎn,shù,sī,shān,shào,tóng,chán,lài,suī,lǐ,dàn,chán,lián,rú,pú,bì,háo,zhuó,hàn,xiè,yíng,yuè,fèn,hào,bà,mián,guǐ,dàng,mì,yòu,chén,níng,qiān,qiān,wù,liáo,qiān,huán,jiǎn,jiǎn,chuò,yà,wù,jiǒng,zé,yí,ěr,jiā,jìng,dài,hòu,páng,bū,lǐ,qiú,xiāo,tì,qūn,kuí,wēi,huàn,lù,chuán,huáng,qiú,xiá,áo,gòu,tà,liú,xiān,lín,jù,xiè,miǎo,suì,lā,jì,huì,tuàn,zhì,kāo,zhǐ,jī,ē,càn,xǐ,jù,chàn,jìng,nǔ,mǐ,fú,bì,yù,chè,shuò,fēi,yán,wǔ,yù,bǐ,jìn,zǐ,guī,niū,yú,sì,dá,zhóu,shān,qiè,yà,ráo,shū,luán,jiāo,pīn,chà,lǐ,pīng,wā,xián,suō,dì,wěi,ē,jìng,biǎo,jié,chāng,bì,chán,nǔ,ǎo,yuàn,tíng,wù,gòu,mó,pì,ài,pín,chī,lí,yān,qiáng,piáo,cháng,léi,zhāng,xī,shàn,bì,niǎo,mā,shuāng,gǎ,gá,fú,nú,zī,jié,jué,bāo,zǎng,sì,fù,zōu,yì,nú,dài,xiāo,huá,pián,lí,qí,kè,zhuī,cān,zhì,wù,ào,liú,shàn,biāo,cōng,chǎn,jì,xiāng,sī,yū,zhòu,gē,wán,kuàng,yún,pī,shū,gàn,xiè,fú,zhòu,fú,chù,dài,kù,háng,jiàng,gěng,xiāo,tí,líng,qǐ,fēi,shàng,gǔn,duǒ,shòu,liǔ,quǎn,wǎn,zī,kè,xiāng,tí,miǎo,huì,sī,biàn,gōu,zhuì,mín,jìn,zhěn,rù,gǎo,lí,yì,jiān,bīn,piāo,màn,léi,móu,sāo,xié,liáo,zēng,jiāng,qiǎn,qiāo,huán,zuǎn,yāo,jī,chuān,zāi,yōng,dīng,jī,wěi,bīn,wén,jué,kē,lóng,diàn,dài,pò,mín,jiā,ěr,gǒng,xū,yá,háng,yáo,luò,xǐ,huī,liǎn,qí,yīng,qí,hǔ,kūn,yǎn,cóng,wǎn,chēn,jū,mào,yú,yuàn,xiá,nǎo,ài,táng,jǐn,huáng,yīng,cuǐ,cōng,xuán,zhāng,pú,càn,qú,lù,bì,zàn,wèn,wěi,yùn,tāo,wù,biāo,qǐ,chā,mà,lì,pí,miǎo,yǎo,ruì,jiǎn,chǔ,chéng,cōng,xiāo,fāng,pá,zhù,nài,zhì,zhè,lóng,jiù,píng,lú,xiá,xiāo,yòu,zhǐ,tuò,zhī,líng,gǒu,dǐ,lì,duò,chēng,kǎo,lǎo,yā,ráo,zhì,zhēn,guāng,qī,tǐng,guā,jiù,huà,héng,guì,jié,luán,juàn,ān,xǔ,fàn,gù,fú,jué,zǐ,suō,líng,chǔ,fén,dú,qiàn,zhào,luó,chuí,liáng,guǒ,jiàn,dì,jū,zòu,shèn,nán,zhā,liàn,lǎn,jí,pǐn,jǔ,qiū,duàn,chuí,chèn,lǘ,chá,jǔ,xuàn,méi,yíng,zhēn,fěi,tà,sǔn,xiè,gāo,cuī,gǎo,shuò,bīn,róng,zhū,xiè,jǐn,qiáng,qī,chū,táng,zhū,hú,gǎn,yuè,qíng,tuó,jué,qiáo,qín,lǔ,zūn,xī,jú,yuán,léi,yán,lǐn,bò,chá,yóu,áo,mò,cú,shāng,tiǎn,yǔn,liàn,piǎo,dān,jí,bìn,yì,rèn,è,gū,kē,lú,zhǐ,yì,zhěn,hū,lì,yáo,shì,zhì,quán,lù,zhé,niǎn,wǎng,chuò,zī,còu,lù,lín,wèi,jiān,qiāng,jiá,jǐ,jí,kān,děng,gài,jiǎn,zāng,ōu,líng,bù,bèng,zèng,pì,pū,gā,lá,gàn,hào,tán,gǎo,zè,xīn,yún,jiǒng,hé,zǎn,mǎo,yù,chǎng,nì,qí,chéng,yè,cháo,yàn,huī,bū,hán,guǐ,xuān,kuí,ài,míng,tūn,xūn,yào,xī,nǎng,bēn,shì,kuàng,yí,zhì,zī,gāi,jìn,zhèn,lài,qiú,jī,dǎn,fù,chān,jì,xí,dí,yú,gòu,jìn,qù,jiàn,jiàng,pìn,máo,gǔ,wǔ,gù,jī,jù,jiān,piān,kào,qiè,sā,bāi,gé,bāi,mào,mú,cuì,jiàn,sān,shū,chǎng,lu,pǔ,qú,piē,dāo,xiān,chuān,dōng,yà,yīn,kè,yūn,pū,chì,jiǎo,dú,dié,yǒu,yuán,guó,yuè,wò,róng,huāng,jǐng,ruǎn,tài,gōng,zhūn,nà,yáo,qiǎn,lóng,dòng,kǎ,lú,jiǎ,shèn,zhòu,zuò,guā,zhēn,qú,zhī,jìng,guāng,dòng,yān,kuài,sà,hǎi,pián,zhèn,mǐ,tún,luó,cuǒ,pāo,wǎn,niào,jīng,yān,féi,yú,zōng,dìng,jiàn,còu,nǎn,miǎn,wà,è,shù,chéng,yìng,gé,lǚ,bìn,téng,zhì,chuài,gǔ,méng,sāo,shān,lián,lìn,yú,xī,yī,shà,xīn,shè,biāo,sà,jù,sōu,biāo,biāo,shū,gòu,gǔ,hú,fěi,jī,lán,yú,pèi,máo,zhān,jīng,nǐ,liú,yǐ,yáng,wěi,dùn,qiàng,shí,hū,zhù,xuàn,tái,yè,yáng,wù,hán,mèn,chāo,yàn,hú,yù,wēi,duàn,bāo,xuān,biān,tuì,liū,màn,shāng,yùn,yì,yù,fán,suì,xiǎn,jué,cuàn,biāo,dào,xù,xī,lì,hù,jiōng,hù,fēi,shì,sì,xiān,zhǐ,qū,hù,fú,zuò,mí,zhī,cí,zhēn,tiāo,qí,chán,xì,zhuó,xǐ,ráng,tè,tǎn,duì,jiá,huì,nǜ,nèn,yàng,zì,què,qiān,mǐn,tè,qì,duì,mào,mèn,gàng,yù,yù,dá,xué,miǎo,jī,gān,dàng,huò,chē,dùn,yà,zhuó,biān,fēng,fá,ài,lì,lóng,zhǎ,tóng,dǐ,lá,tuó,fú,xíng,máng,xiá,qiāo,zhài,dòng,náo,gè,wò,qì,duì,bèi,dìng,chěn,dú,jié,dì,xuàn,biǎn,zhé,gǔn,sǎng,qìng,qú,dūn,dèng,jiāng,cǎ,méng,bó,kān,zhǐ,fú,fǔ,xū,miǎn,kōu,dǔn,miǎo,dān,shěng,yuān,yí,suī,zì,chī,móu,lài,jiǎn,dì,suō,yá,nì,suī,pì,ruì,sǒu,kuí,mào,kē,míng,piǎo,chēng,kàn,lín,gǔ,tīng,bì,quǎn,tián,fàn,zhěn,shē,wǎn,tuǎn,fú,gāng,gǔ,lì,yǎn,pí,lǎn,lí,jī,zēng,hé,guàn,juān,jīn,gá,yǐ,pō,zhāo,liǎo,tǔ,chuàn,shān,mén,chāi,nǚ,bù,tài,jù,bǎn,qián,fāng,kàng,tǒu,huǒ,bǎ,yù,zhēng,gǔ,kē,pǒ,bū,bó,yuè,mù,tǎn,diàn,shuò,shì,xuàn,tā,bì,ní,pī,duó,kào,lǎo,ěr,yǒu,chéng,jiá,náo,yé,dāng,diào,yīn,kǎi,zhū,dìng,diū,huá,quán,hā,shā,diào,zhēng,sè,chòng,tāng,ǎn,rú,láo,lái,tè,kēng,zèng,lǐ,gào,é,cuò,lüè,liǔ,kāi,jiǎn,láng,qǐn,jū,ā,qiāng,nuò,bēn,dé,kè,kūn,gù,huō,péi,juǎn,tán,zī,qiè,kǎi,sī,è,chā,sōu,huán,āi,lòu,qiāng,fèi,méi,mò,gé,juān,ná,liú,yì,jiā,bīn,biāo,tāng,màn,luó,yōng,zú,xuàn,dī,chán,jué,pú,lǔ,duì,lán,pǔ,cuān,qiāng,dèng,huò,zhuó,yì,chǎ,biāo,zhōng,shěn,cuó,zhì,bǐ,zǐ,mò,shú,lǚ,jī,fū,láng,kē,rěn,zhěn,jì,sè,nián,fù,ráng,guī,jiǎo,hào,xī,pó,dié,hù,yǒng,jiū,yuān,bǎo,zhèn,gū,dōng,lú,qú,chī,sī,ér,zhì,guā,xiū,luán,bó,lí,gǔ,yù,xián,tí,wǔ,miáo,ān,bēi,chún,hú,è,cí,méi,wù,yào,jiān,yīng,zhè,liù,liáo,jiāo,jiù,yù,hù,lù,guàn,nè,dīng,jiē,lì,shàn,lì,yóu,gān,kē,dǎn,zhà,pào,zhù,xuán,jiā,yǎ,yí,zhì,láo,wù,cuó,xián,shā,zhú,fèi,gù,wěi,yǔ,yū,dān,là,yì,hóu,chài,lòu,jiǎ,sào,chì,mò,bān,jí,huáng,biāo,luǒ,yǐng,zhài,lóng,yǐn,chōu,bān,lài,yì,diàn,pǐ,diān,qú,yì,sǒng,xī,qióng,zhūn,biǎn,yǎo,tiǎo,dòu,kē,yú,xūn,jù,yǔ,yī,chǎ,nà,rèn,jīn,mèi,pàn,dāng,jiá,gē,kèn,lián,chéng,liǎn,jiǎn,biǎo,chǔ,tì,bì,jū,duō,dā,bèi,bǎo,lǚ,biǎn,lán,chǐ,zhě,qiǎng,rú,pàn,pǐ,xū,jūn,cūn,jīn,lěi,zǐ,chào,sì,huō,lào,tāng,ǒu,lóu,jiǎng,nòu,mò,dié,dīng,dān,líng,níng,guā,kuì,áo,tán,hān,qí,háng,jié,hé,yǐng,kē,hàn,è,zhuān,niè,mān,sǎng,hào,rú,pín,hū,qián,qiú,jǐ,chài,huī,gè,méng,fú,pí,ruì,xiǎn,háo,jiè,gōng,dǒu,yǐn,chī,hān,gū,hé,lì,yóu,rán,zhà,qiū,líng,chēng,yòu,qióng,jiá,náo,zhì,sī,qū,tíng,kuò,qí,jiāo,yáng,móu,shèn,zhē,shāo,wú,lí,chú,fú,qiāng,qīng,qí,xī,yù,fēi,guǒ,guō,yì,pí,tiáo,quán,wān,láng,měng,chūn,róng,nǎn,fú,kuí,kē,fù,sōu,yú,yóu,lóu,qiú,biān,máo,qín,áo,mǎn,mǎng,má,yuán,xī,chī,táng,páng,shì,huáng,cáo,piāo,táng,xī,xiàng,zhōng,zhāng,shuài,máo,péng,huì,pán,shàn,huò,měng,chán,lián,miè,lí,dù,qú,fǒu,yīng,qìng,xià,shì,zhú,yú,jí,dǔ,jī,jiǎn,zhào,zǐ,hù,qióng,pǒ,dá,shēng,zé,gǒu,lì,sì,tiáo,jiā,biān,chī,kòu,bì,xiǎn,yán,quán,zhēng,yún,shì,gàng,pá,shāo,xiǎo,qìng,zé,qiè,zhù,ruò,qián,tuò,bì,dān,kōng,yuān,xiāo,zhēn,kuì,huáng,hóu,gōu,fěi,lì,bì,chí,sù,miè,dōu,lù,duàn,guǐ,diàn,zān,dēng,bǒ,lài,zhòu,yú,yú,chōng,xì,niè,nǜ,chuán,shān,yǐ,bǐ,zhōng,bǎn,fǎng,gě,lú,zhú,zé,xī,shāo,wěi,měng,shǒu,cáo,chōng,méng,qīn,niǎo,jiā,qiú,shā,bì,dī,qiǎng,suō,jié,tāng,xī,xiān,mǐ,bā,lì,tiào,xī,zī,càn,lín,zòng,sǎn,hóu,zān,cí,xǔ,róu,qiǔ,jiàng,gěn,jì,yì,líng,xī,zhù,fěi,jiǎn,piān,hé,yì,mì,zhí,qí,qǐ,yáo,dào,fū,qū,jiū,jū,liè,zī,zǎn,nǎn,zhě,jiāng,shì,dīng,gān,zhòu,yǐ,gū,cù,tuó,xiān,mǐng,zhǐ,yàn,shāi,chéng,tú,lèi,kūn,pēi,hú,tí,xǔ,hǎi,táng,láo,bú,jiào,xī,jù,lǐ,xūn,shǐ,cuó,dǔn,qióng,xué,cù,bié,bào,tā,jiǎn,fū,qiāng,zhí,fū,shān,lì,tuó,jiā,bǒ,tái,kuǐ,qiāo,bì,xiǎn,xiān,jī,jiāo,liáng,jì,chuō,huái,chí,zhì,diǎn,bó,zhí,jiàn,dié,chuài,zhǒng,jǔ,duó,cuō,pián,róu,niè,pán,qī,chú,jué,pǔ,fán,cù,zhú,lìn,chán,liè,zuān,xiè,zhì,diāo,mò,xiū,mò,pí,hú,jué,shāng,gū,zī,gōng,sù,zhì,zī,qǐng,jìng,yú,lì,wén,tíng,jì,pèi,fēi,shà,yín,ǎi,xiàn,mái,chèn,jǔ,bāo,tiáo,zī,kěn,yǔ,chuò,wò,mǐn,yuán,tuó,zhuī,sǔn,juàn,jū,luò,qú,chóu,qióng,luán,wù,zàn,móu,ào,liú,bèi,xīn,yóu,fáng,bà,píng,nián,lú,sū,fù,hòu,tái,guī,jié,wěi,ér,jì,jiāo,xiǎng,xún,gěng,lí,lián,jiān,shí,tiáo,gǔn,shā,huàn,jì,qīng,líng,zōu,fēi,kūn,chāng,gù,ní,nián,diāo,shī,zī,fèn,dié,è,qiū,fù,huáng,biān,sāo,áo,qí,tǎ,guān,yáo,lè,biào,xuě,mán,mǐn,yōng,guì,shàn,zūn,lǐ,dá,yāng,dá,qiáo,mán,jiān,jū,róu,gōu,bèi,jiè,tóu,kū,gǔ,dǐ,hóu,gé,kē,bì,lóu,qià,kuān,bìn,dú,mèi,bá,yǎn,liǎng,xiāo,wǎng,chī,xiǎng,yàn,tiè,tāo,yōng,biāo,kūn,máo,rán,tiáo,jì,zī,xiū,quán,jiū,bìn,huán,liè,mó,huī,mí,jǐ,jūn,zhǔ,mí,qí,áo,shè,lín,dài,chù,yǒu,xiá,yī,qū,dú,lí,qíng,cǎn,àn,fén,yòu,wú,yǎn,xī,qiú,hān,zhā,xū';
+  /* 组词表：与 PY_C 同序，每字占 2 个字符（无词则留空），用来在蛋面下方给学生看一个常用词 */
+  var CY_W = '啊哟阿哥埃及挨着哎呀唉叹悲哀皑皑癌症和蔼矮子艾伦障碍爱国狭隘马鞍氨基安全俺们按照黑暗两岸酰胺方案肮脏激昂盎然凹陷敖包煎熬翱翔棉袄骄傲奥运懊悔澳门芭蕾  扒开喇叭网吧篱笆八年伤疤巴黎海拔拓跋靶子一把耙子大坝霸权罢了爸爸明白柏林百科摆脱  失败崇拜稗子斑竹航班搬运扳机一般颁布老板出版打扮搅拌伙伴花瓣一半办法绊倒城邦帮助梆子榜眼肩膀捆绑铁棒磅礴蚌埠万镑傍晚诽谤苞片细胞包括褒奖剥削薄弱冰雹保护城堡饱和宝玉抱住报告暴露豹子鲍鱼爆发一杯石碑悲剧鲜卑北京前辈背景宝贝钡剂一倍狼狈准备疲惫焙烧被迫奔跑联苯日本笨重崩溃绷带甭管水泵蹦跳迸发逼近鼻子比较卑鄙笔架彼此碧绿蓖麻隐蔽毕业毙命  货币庇护麻痹闭会凋敝弊端必须开辟壁画手臂避免陛下鞭子一边编辑贬值扁平便是变化  分辨辩论辫子普遍目标林彪膘情代表鱼鳖憋气特别干瘪孙彬杨斌濒临海滨宾馆摈弃士兵冰川叶柄丙酮秉性烧饼炳发疾病并且玻璃菠萝传播拨款衣钵波斯博士蓬勃搏斗铂金金箔伯伯帛书船舶脖子胳膊渤海湖泊反驳被捕萝卜哺乳补充商埠不是分布一步簿记部分恐怖摩擦猜测总裁材料人才财产理睬踩踏采用色彩蔬菜蔡锷套餐参加蚕豆残酷惭愧惨案灿烂苍白船舱仓库沧海西藏操作粗糙跳槽曹操草原厕所政策两侧图册测量一层磨蹭插入交叉一茬茶叶调查碴儿搽着考察岔开差别诧异拆除柴禾豺狼搀扶掺杂蝉联眼馋谗言纠缠铲除生产阐述颤抖宜昌猖獗市场尝试非常增长补偿肠子工厂敞开畅销演唱提倡超过抄家钞票朝廷嘲笑高潮卵巢争吵炒菜汽车牵扯撤销掣肘彻底清澈郴州大臣时辰拂尘早晨热忱沉重陈述趁机衬衫支撑称为城市橙色成为呈现乘机过程惩罚澄清真诚承认得逞驰骋扭秤吃饭白痴支持钥匙池河迟疑松弛奔驰无耻牙齿奢侈尺寸赤壁翅膀排斥炽热充分冲突昆虫崇祯宠爱抽出报酬范畴踌躇稠密发愁筹备报仇丝绸瞅见丑陋臭味初步出来橱窗厨房踌躇锄头雏形滁州除了清楚基础储量矗立抽搐接触处理揣摩四川穿过椽子传统船舶喘息一串痔疮窗口一幢临床闯王创造鼓吹炊烟捶打铁锤垂直春秋椿树乙醇嘴唇淳朴单纯愚蠢戳穿绰号瑕疵盖茨磁场雌雄辞职慈禧陶瓷词条因此刺激赏赐一次聪明青葱烟囱匆匆从而草丛凑巧粗大吃醋簇拥促进蹿升篡夺逃窜摧毁崔健催促干脆劳瘁纯粹淬火翡翠农村存在尺寸磋商撮合揉搓措施挫折错误搭配达到回答疙瘩打击大学呆子好歹傣族拥戴带来殆尽代表贷款脑袋等待逮捕怠慢耽误担任契丹单位邯郸掸邦大胆一旦氮肥但是忌惮淡水诞生导弹鸡蛋当时抵挡政党动荡档案一刀捣乱舞蹈打倒青岛祈祷领导得到水稻悼念知道强盗德国得到目的脚蹬灯光登时等等瞪视凳子邓肯新堤降低点滴启迪敌人笛子北狄洗涤  嫡系抵触到底地方芥蒂第一皇帝兄弟递增缔结颠倒掂量滇池碘盐一点典型靛蓝铺垫电话佃户缅甸酒店惦记奠定沉淀宫殿碉堡  雕刻凋零刁钻杀掉吊舱钓鱼调整下跌爹爹碟子蝴蝶更迭间谍重叠马丁盯住叮嘱铁钉头顶鼎立一锭决定签订丢失东西冬季董事懂得活动一栋侗族恫吓冻结门洞兜里颤抖斗争陡然豆腐逗留水痘首都监督病毒牛犊独立阅读堵塞目睹赌博杜甫镀金鱼肚制度过渡嫉妒极端短期锻炼阶段不断绸缎一堆兑换部队对于桥墩万吨蹲下伦敦一顿囤积迟钝矛盾逃遁撺掇哆嗦许多夺取垛口躲避耳朵跺脚舵主剁碎懒惰堕落蛾眉峨嵋天鹅俄国总额讹诈嫦娥恶劣厄运扼杀遏制鄂西饿死恩施而且儿子耳朵偶尔饵料洱海第二贰心发展处罚木筏步伐缺乏军阀法律珐琅藩镇帆船一番翻译襄樊明矾钒铁繁殖凡是麻烦反对返回范围贩卖犯罪吃饭广泛牌坊流芳地方脂肪房子国防不妨仿佛采访纺织开放不菲非常咖啡飞机化肥土匪诽谤犬吠肺癌废除沸点消费芬兰色酚吩咐气氛部分纷纷坟墓焚烧临汾米粉兴奋股份忿怒愤怒粪便丰富封建枫叶蜜蜂高峰先锋风险疯狂烽火每逢冯武缝隙讽刺供奉凤凰仿佛是否夫人敷衍皮肤孵化扶贫拂尘辐射大幅氟化符合起伏俘虏服务浮雕涪陵幸福包袱弗拉杜甫巡抚首辅俯身釜山斧头胸脯脏腑政府腐败奔赴一副覆盖赋予恢复师傅支付曲阜父亲腹部负责丰富讣告附近妇女束缚吩咐噶尔嘎嘎应该改革概念钙质覆盖灌溉干部甘肃栏杆柑橘竹竿肝脏赶快感到秸秆不敢湘赣黄冈刚才钢铁水缸肛门纲领岗位香港杠杆竹篙如皋提高石膏羔羊糟糕搞笑镐头稿子报告哥哥诗歌耽搁戈壁鸽子胳膊疙瘩分割改革纠葛价格蛤蟆内阁隔离铬铁一个各种给予根据跟随耕地更加庚子调羹田埂耿直梗阻工作进攻成功恭敬龚睿提供躬身公司宫廷弓箭巩固汞柱拱手贡献共同挂钩勾结沟通苟且搜狗污垢机构购买能够无辜蘑菇嘀咕铁箍估计塘沽孤立姑娘鼓励古代蛊惑骨干河谷股东故事照顾固定雇佣搜刮瓜分  寡头悬挂褂子乖乖拐杖奇怪棺材关系官员冠军观点管理使馆罐子习惯灌溉贯彻阳光广泛逛逛玫瑰规定白圭硅谷回归乌龟闺女轨道鬼子诡异癸卯桂林掌柜跪下贵族  轧辊滚滚棍子锅巴城郭中国如果包裹通过哈哈残骸孩子上海液氦辛亥厉害骇然正酣憨厚邯郸韩国包含内涵寒冷函数呐喊罕见约翰震撼捍卫干旱遗憾强悍焊接冷汗武汉夯土杭州航空壕沟嚎啕豪华毫米  良好消耗称号浩劫呵护喝道荷兰菏泽核心柴禾和平如何合作盒子貉子隔阂河流干涸显赫褐色鹤峰祝贺嘿嘿黑暗痕迹很多狠狠仇恨哼哼亨利横贯平衡恒星轰炸起哄烘烤长虹鸿才洪水宏观弘扬红色咽喉诸侯猴子吼声浓厚时候以后呼吸几乎忽然珊瑚酒壶葫芦胡同蝴蝶搜狐模糊湖北弧形老虎吓唬保护相互京沪用户桃花喧哗华北狡猾下滑画家计划文化说话槐树徘徊怀疑淮南破坏喜欢环境乌桓还有缓缓交换患者呼唤瘫痪豢养焕发涣散宦官幻想荒漠慌忙黄河硫磺蝗虫弹簧皇帝凤凰惶恐辉煌摇晃幌子恍惚撒谎灰色指挥辉煌安徽恢复蛔虫回来摧毁后悔智慧花卉优惠晦气贿赂污秽社会烩面汇报忌讳教诲绘画荤腥黄昏结婚灵魂浑身混合豁然生活伙伴火箭获得或者疑惑霍地货币大祸攻击垃圾基本机关畸形滑稽面积簸箕肌肉饥饿古迹激烈讥讽鸡蛋舞姬成绩通缉吉祥积极棘手编辑书籍集团以及紧急疾病汲取立即嫉妒各级拥挤几个屋脊自己蓟州技术冀州季节伎俩祭祀溶剂心悸经济寄托寂寞计划记者既然禁忌国际妓女继续世纪嘉靖枷锁夹击最佳国家参加荚果脸颊商贾装甲钾盐假定庄稼价值笔架驾驶出嫁歼灭监督坚持尖椒信笺时间煎熬兼备肩头艰难汉奸缄默蚕茧检查请柬纯碱  拣选捡拾简单俭朴剪刀减少推荐门槛鉴定实践贱人意见关键火箭条件健康舰队长剑蜜饯逐渐飞溅深涧建设僵尸生姜将军岩浆长江新疆蒋家划桨奖励讲话工匠酱油下降香蕉尖椒礁石焦点橡胶交通城郊浇注骄傲娇嫩咀嚼搅拌铰链矫正侥幸脚步狡猾角度饺子缴纳绞盘围剿教育发酵轿子比较叫做地窖揭露直接皆佳秸秆街道阶段截止抢劫季节桔梗杰出捷克睫毛竭力清洁结构解决小姐八戒慰藉芥蒂世界凭借介绍疥疮告诫两届毛巾钢筋公斤资金今天天津衣襟紧张锦州不仅谨慎进行  西晋不禁附近灰烬沉浸尽管使劲荆州克兢阴茎眼睛晶体捕鲸北京惊人精神粳稻已经藻井军警背景瓶颈平静环境尊敬墨镜途径痉挛嘉靖竟然竞争干净炯炯窘迫揪心研究纠正玖艘韭菜不久针灸九年酒店马厩挽救仍旧臼齿舅舅归咎就是内疚鞠躬拘留狙击炭疽居民马驹菊花局面咀嚼规矩举行沮丧聚集拒绝根据巨大具有距离盘踞锯齿俱全一句恐惧火炬戏剧捐款杜鹃恩娟疲倦侨眷试卷手绢  攫取抉择发掘倔强伯爵觉得决定秘诀绝对平均细菌钧道军事君主严峻李俊竣工疏浚郡主骏马喀什咖啡卡车咯咯开始揩拭楷书凯旋感慨刊物不堪勘探坎坷乱砍看到健康慷慨筛糠扛下抗日高亢炕头考虑拷打烧烤依靠坎坷苛刻柯达一棵磕头一颗百科地壳咳嗽可以渴望坦克立刻游客课程肯定啃上开垦诚恳坑道吭声航空恐怕孔明控制抠门人口回扣倭寇枯燥大哭石窟痛苦残酷文库裤子夸张垮台挎包跨度胯骨一块筷子市侩很快宽阔贷款匡扶箩筐疯狂框架矿产眼眶旷野情况亏损头盔岿然窥探葵花奎宁魁梧傀儡反馈惭愧崩溃乾坤昆明捆绑困难包括扩大轮廓广阔垃圾拉开喇嘛蜡烛希腊辣味哗啦莱茵起来依赖蓝色贪婪栏杆拦截篮球阑尾荷兰波澜谰言包揽概览懒得光缆灿烂滥用施琅槟榔狼狈走廊侍郎伊朗浪费捕捞劳动牢牢老师仡佬姥姥奶酪烙印洪涝贝勒音乐雷达镭射芭蕾磊落累计傀儡堡垒擂台肋骨人类眼泪棱形楞次冷笑厘米梨花伊犁巴黎篱笆狐狸离开淋漓管理李逵这里鲤鱼礼部茉莉荔枝官吏板栗美丽厉害鼓励砾石历史利用傈僳例如伶俐痢疾建立粒子沥青奴隶能力玻璃咖哩咱俩联系莲子连续镰刀廉价可怜涟漪帘子收敛脸上链接恋爱锻炼训练粮食荒凉桥梁高粱良好两个车辆大量晾干点亮原谅撩拨聊天官僚治疗燎原寥寥辽东潦草为了撂下镣铐  材料列为分裂强烈恶劣狩猎芙琳森林磷矿甘霖临时邻近鳞片淋巴凛然租赁吝啬拎包玲珑菱花零售年龄铃声伶俐羚羊凌辱灵魂江陵秦岭领导另外命令一溜琉璃榴弹硫酸蒸馏留下刘备肿瘤河流杨柳六年小龙耳聋喉咙笼罩窟窿乾隆垄断拉拢陇西城楼娄底搂抱篓子漏洞丑陋葫芦卢布头颅庐山炉子掳掠卤鸡俘虏鲁迅山麓忙碌露出铁路贿赂麋鹿潞城荣禄录取大陆杀戮驴子吕布铝土伴侣旅游履行屡次一缕考虑二氯法律率领过滤绿色山峦痉挛孪生滦河产卵混乱掠夺战略  一轮伦敦昆仑沦为涤纶理论萝卜螺旋罗马逻辑锣鼓箩筐骡子裸露落后洛阳骆驼网络妈妈麻烦玛瑙码头蚂蚁人马骂人喇嘛干吗埋伏购买小麦买卖迈进山脉隐瞒馒头野蛮满足蔓延阿曼慢慢漫长谩骂光芒茫然盲目流氓急忙王莽熊猫茅屋铁锚毛病矛盾铆接丁卯茂密冒险帽子地貌贸易什么玫瑰一枚梅花激酶倒霉煤炭没有眉头媒体镁质每年美国愚昧梦寐妹妹媚外部门郁闷我们萌芽蒙古柠檬联盟锰矿猛地梦想孟子眯缝甲醚风靡糜烂球迷谜底弥补毫米秘密寻觅分泌甜蜜密切乘幂棉花睡眠绵延卫冕任免勉强分娩缅甸方面鱼苗描述瞄准藐视每秒渺小太庙巧妙轻蔑消灭人民抿住器皿敏感怜悯闽西明白螟蛾鸣叫铭文著名革命荒谬抚摸临摹蘑菇规模粘膜折磨摩擦魔教涂抹那末莫非墨镜沉默泡沫沙漠寂寞陌生阴谋牟利某些拇指牡丹万亩保姆母亲古墓暮色开幕募集慕容木材目前和睦游牧肃穆拿出哪里呐喊钠灯那么安娜纳入氖管乃是奶奶耐心无奈南京男人困难气囊阻挠电脑烦恼热闹泥淖呢绒气馁内容鲜嫩不能安妮霓裳端倪水泥印尼模拟你们隐匿细腻逆转沉溺蔫蔫拈阄年代碾子撵走捻军概念姑娘酿成鸟类尿道捏造聂耳余孽啮齿镊子铜镍海涅您老柠檬狰狞凝聚咸宁拧紧泥泞牛肉扭转按钮纽约脓包浓厚农业弄清奴隶努力愤怒女人温暖虐待疟疾挪威懦弱糯米承诺吟哦欧洲海鸥殴打莲藕呕吐偶尔沤肥噼啪趴在爬行手帕害怕琵琶拍摄安排品牌徘徊澎湃派出攀升松潘棋盘磐石盼望河畔判断叛乱乒乓庞大旁边耪地胖子抛弃咆哮刨床炮弹龙袍逃跑泡沫  胚胎培养裴济赔偿陪同分配佩服充沛喷出盆地砰砰抨击烹制澎湃彭真莲蓬天棚硼酸帐篷膨胀朋友李鹏追捧碰到土坯砒霜霹雳批准披露劈头琵琶毗邻啤酒脾气疲劳皮肤一匹地痞偏僻屁股譬如一篇偏偏一片欺骗飘荡漂亮一瓢投票撇开一瞥拼命频率贫困产品招聘乒乓草坪苹果萍乡水平凭借瓶颈评价屏幕山坡活泼颇具老婆破坏气魄被迫糟粕解剖扑通店铺仆人莆田葡萄菩萨蒲圻黄埔朴实花圃普通浦东光谱曝光瀑布时期欺骗栖息亲戚妻子七年凄凉漆黑  沏茶其中棋盘奇怪分歧菜畦崎岖肚脐一齐旗帜祈祷祁山骑兵起来岂能乞丐企业启动契丹堆砌武器气候迄今放弃汽车哭泣起讫掐死恰好融洽牵引扦插钢钎铅笔千米变迁签订仟克谦虚乾隆黔北金钱钳制目前潜艇派遣浅水谴责天堑镶嵌欠缺道歉步枪够呛口腔羌族城墙蔷薇加强抢救雪橇铁锹敲门悄悄大桥瞧瞧乔木华侨技巧出鞘撬棍翘首峭壁俊俏窍门一切茄汁而且胆怯盗窃钦差侵略父亲秦岭钢琴辛勤芹菜擒拿畜禽寝宫沁源青年年轻氢气倾向九卿清楚擎天晴雯氰化情况公顷邀请重庆琼斯穷人春秋丘陵大邱全球要求死囚酋长泅水趋势地区蛆虫曲折躯体委屈驱逐渠道取得迎娶龋齿兴趣过去圈子颧骨权力甲醛甘泉全国痊愈拳头警犬证券劝说缺乏乙炔瘸腿却是喜鹊商榷确定麻雀裙子群众虽然燃烧冉冉污染瓤子土壤扰攘叫嚷不让富饶干扰围绕招惹热情壬午仁兄人民忍受坚韧任务认为兵刃妊娠缝纫扔下仍然日本戎装鹿茸芙蓉荣誉金融熔点溶液内容绒毛冗长揉搓温柔肌肉竹茹蠕动儒家妇孺如果凌辱乳房汝南进入被褥软件阮咸雄蕊瑞士尖锐闰年利润若干削弱撒谎潇洒菩萨腮帮鳃裂活塞比赛三个叁天伞兵分散洛桑嗓子丧失搔头骚扰扫描嫂子瑟瑟特色苦涩森林僧人莎车砂土杀人罗刹长沙棉纱傻子为啥煞白筛选防晒珊瑚苫布杉木山东删除煽动衣衫闪电陕西擅长赡养药膳完善汕头扇子修缮保墒受伤商品欣赏半晌以上尚书衣裳树梢捎带稍微燃烧芍药勺子韶关多少前哨邵阳介绍奢侈赊购毒蛇舌头宿舍特赦拍摄发射威慑涉及社会建设  申请呻吟伸手身上深入妊娠绅士精神沈阳审议婶子甚至肾脏谨慎渗透一声生产外甥牺牲上升绳子全省盛产剩下胜利神圣师父失败狮子实施湿润诗人尸体虱子十分石首收拾时间什么食品侵蚀实行认识历史矢量使用拉屎驾驶开始方式表示人士世界柿子军事擦拭誓死逝世优势不是嗜好吞噬适应仕途侍卫解释装饰氏族市场自恃王室重视考试收入手段石首遵守寿命教授销售受到瘦子野兽蔬菜枢纽梳理特殊抒情运输叔叔舒服淑女奏疏书记赎回孰料成熟红薯避暑曙光部署巴蜀黍子老鼠属于技术上述树立结束卫戍竖起别墅庶民人数漱口宽恕印刷玩耍摔倒衰落甩开统帅血栓拴上霜降双方爽口谁知水平睡觉税收吮吸瞬间顺利舜天说道硕士朔风闪烁波斯撕下嘶哑思想私人公司丝毫死亡大肆寺院子嗣四个伺候似乎饲养癸巳轻松高耸怂恿歌颂送到宋江诉讼背诵搜狐一艘抖擞咳嗽苏联酥油俗称因素迅速粟裕傈僳塑料追溯宿舍告诉严肃酸性大蒜计算虽然隋唐随着绥远骨髓粉碎万岁麦穗遂行隧道作祟子孙损失竹笋蓑衣穿梭唆使缩小繁琐探索封锁所以倒塌他们它们她们炮塔水獭鞭挞糟蹋踏上胎儿苔藓抬头台湾泰国酚酞太阳状态淘汰坍塌摊开贪污瘫痪沙滩论坛檀木化痰水潭谭家谈判坦克地毯偏袒碳酸探索叹息煤炭鸡汤池塘搪瓷教堂海棠胸膛唐代制糖倘若躺倒流淌一趟滚烫掏出波涛滔滔绦虫葡萄桃花逃走淘汰陶器讨论一套特别藤椅折腾疼痛誊写阶梯挑剔踢球锑矿提出问题马蹄啼哭政体代替喷嚏警惕鼻涕剃头抽屉今天添加填报罗田甜酒恬静舔食腼腆挑战条件迢迢远眺跳槽津贴铁路帖子大厅听说烯烃汀江朝廷停止龙亭家庭挺进潜艇通过油桐丙酮瞳孔同时青铜彤云儿童水桶捅射话筒系统痛苦偷偷投资寡头透露凸出秃头突然图片徒弟途径糊涂屠杀土地吐蕃兔子湍流集团推进颓然双腿蜕变褪色退出吞并屯田臀部拖延委托摆脱鸵鸟头陀驮运骆驼椭圆妥协开拓唾沫挖掘哇哇青蛙洼地娃娃瓦屋袜子歪曲另外豌豆弯曲台湾玩具顽强睾丸甲烷完成一碗挽救晚上鄂皖惋惜宛如委婉万元手腕汪洋闯王死亡冤枉网络往往旺盛希望忘记妄图威胁巍峨微笑危机韦伯违反桅杆范围唯一惟一成为潍坊维护芦苇萎缩委员伟大伪装尾巴北纬未来蔚蓝风味畏惧胃口喂养北魏单位渭河所谓太尉安慰卫生瘟疫温度蚊子文化新闻纹饰口吻稳定紊乱问题嗡嗡富翁瓮城老挝蜗牛涡轮被窝我们斡旋卧室掌握肥沃巫山呜咽钨矿乌云污染诬陷屋里无法芜湖魁梧支吾东吴毋宁武汉五年捂住下午舞蹈队伍欺侮船坞戊戌云雾会晤人物切勿任务觉悟错误昔日康熙分析东西硒片矽肺清晰嘻笑吸收无锡牺牲珍稀信息希望熟悉膝盖前夕可惜熄灭乙烯竹溪潮汐犀利檄文袭击主席学习媳妇喜欢铣床清洗关系缝隙游戏细胞瞎子虾子匣子朝霞管辖闲暇三峡大侠狭窄下来厦门夏天吓坏掀起铁锨先生仙桃朝鲜纤维咸宁贤良衔接船舷休闲垂涎琴弦嫌疑明显风险现在贡献县级腺瘤馅饼羡慕宪法陷入限制路线相关厢房镶嵌香港箱子襄阳潇湘城乡刘翔吉祥详细思想影响分享项目街巷橡胶好像方向现象萧条硝烟云霄剥削哮喘喧嚣销售消息通宵混淆晓得小时孝感学校肖像呼啸微笑有效楔形这些歇息蝎子皮鞋协议要挟携带辟邪倾斜威胁和谐描写机械装卸河蟹不懈泄露腹泻感谢不屑薪水芯片铅锌欣赏辛勤新闻忻口中心信息挑衅卫星血腥猩猩惺忪高兴刑部大型形成邢台进行提醒幸福银杏性质百姓兄弟凶猛胸口匈奴汹涌英雄熊掌休息修改羞愧腐朽嗅觉生锈优秀领袖刺绣废墟戊戌需要虚假吹嘘必须徐州许多积蓄酗酒叙述旭日程序牲畜抚恤花絮女婿情绪继续轩辕喧哗宣布悬挂旋转玄武选举疥癣眩晕绚丽靴子怯薛学生穴道白雪血液勋章熏陶循环中旬咨询寻找驯鹿巡抚殉国汛期训练通讯谦逊迅速压力抵押鸦片鸭子哎呀丫头萌芽牙齿蚜虫悬崖衙门生涯雅典哑巴亚洲惊讶焉耆咽喉阉党烟草淹没食盐严重研究蜿蜒岩石延伸语言颜色阎王炎帝沿海奄奄掩护眼睛繁衍演出鲜艳十堰燕京讨厌心砚雁湖吊唁彦涵火焰宴会谚语经验遭殃中央鸳鸯秧歌意杨扬州佯装溃疡羊皮海洋襄阳氧化信仰痒痒培养这样荡漾邀请腰间妖精瑶族摇头尧舜遥远窑洞谣言余姚咬牙舀儿药物主要照耀椰子抽噎耶稣老爷野生冶金也许一页张掖企业茶叶摇曳腋下一夜血液一个壹号医院作揖铱星依据伊朗衣服颐养夷陵遗址转移仪式胰腺怀疑临沂宜昌阿姨彝族椅子蚂蚁倚重已经乙醇矣哉可以艺术抑制容易采邑屹立亿元战役胸臆飘逸肄业免疫亦可后裔意见毅然记忆意义利益洋溢造诣会议友谊翻译异常左翼翌年演绎莱茵林荫因为殷勤声音阴谋婚姻沉吟银行奸淫唐寅饮食府尹引起隐藏印度英国樱桃婴儿天鹰应该请缨晶莹萤石经营荧光苍蝇欢迎赢得盈盈影响新颖硬件反映啊哟拥有雇佣臃肿痈疽庸俗雍正踊跃蚕蛹歌咏游泳涌现永远怂恿勇气使用幽默优势悠久担忧尤其由于邮政铀矿犹如石油旅游辛酉没有朋友左右保佑釉瓷诱惑又称自幼迂回淤积由于肾盂榆林上虞愚蠢舆论其余俞允逾越鱼类愉快渝州渔业一隅给予娱乐小雨参与岛屿大禹宇宙语言项羽宝玉领域洋芋浓郁呼吁遇到比喻峪口防御愈合欲望监狱教育荣誉沐浴公寓富裕预算犹豫驾驭鸳鸯渊源冤枉亿元城垣袁绍原来支援行辕公园人员圆形猿猴资源边缘永远学苑愿意抱怨学院名曰条约超越活跃钥匙南岳粤剧日月喜悦阅读耕耘云南郧阳均匀陨石允许运动蕴藏酝酿头晕神韵怀孕匝地砸烂复杂栽培善哉灾难宰相记载不再现在咱们攒动暂时赞成分赃心脏墓葬遭到糟糕开凿海藻蜜枣早已洗澡跳蚤烦躁噪声造成肥皂灶台干燥负责选择原则沼泽流贼怎么增长憎恨曾经赠送挣扎喳喳残渣札记倾轧铡刀闸门眨眼栅栏榨菜咋样乍得爆炸欺诈摘要斋戒住宅狭窄债务山寨瞻仰毡帽詹森粘膜沾染一盏斩首辗转崭新发展饱蘸客栈占领战争网站精湛破绽樟脑文章表彰南漳主张掌握上涨廷杖丈夫帐篷账户打仗膨胀瘴气保障招生昭君找到沼泽赵家按照笼罩征兆肇庆召开遮住曲折哲学蛰伏车辙记者锗石甘蔗这个浙江珍贵斟酌真正甄别砧木日臻贞观方针侦察枕头皮疹诊断地震振动镇压一阵清蒸挣扎睁开特征狰狞战争怔住整个拯救真正政治装帧症状郑州保证芝麻树枝支持吱声蜘蛛知道四肢脂肪茄汁之间组织职业一直植物繁殖执行价值侄儿遗址指出停止脚趾只要宗旨报纸志愿真挚投掷甚至导致位置旗帜对峙制度智慧秩序幼稚物质炙热痔疮停滞政治窒息中国茶盅忠诚分钟初衷终于这种肿瘤重要仲裁群众舟曲周围荆州欧洲胡诌米粥轴瓦手肘扫帚诅咒褶皱宇宙昼夜步骤珍珠一株蜘蛛朱德猪肉诸多诛杀逐渐竹溪蜡烛煮沸拄杖瞩目嘱咐主要著名支柱帮助蛀虫贮藏铸造建筑抓住注意庆祝驻地抓住爪哇拖拽专业砖头转移撰写赚钱篆刻一桩庄严装备化妆碰撞壮丽状态颈椎锥形追求累赘坠落点缀谆谆准备捕捉笨拙卓越桌上琢磨茁壮斟酌啄食随着灼热浑浊龟兹咨询资源姿态滋味淄博甘孜紫色仔细瓜籽渣滓孩子自己血渍名字鬃毛棕色跟踪宗教综合总理操纵邹容走向节奏挨揍地租不足士卒民族祖国诅咒阻止组织钻进编纂嘴里陶醉最后犯罪尊重遵守昨天左右辅佐柞蚕叫做工作坐在一座彳亍  突兀丐帮廿四五卅曹丕横亘丞相  孬种噩梦  曹禺  匕首  夭折爻辞    囟门  钟馗毓婷睾丸    亟待  乜斜扶乩      吝啬  平仄  古厝  突厥厮杀笑靥赝品  叵耐  匮乏匾额  八卦    刈包自刎      剀切泼剌  剡溪剜除  剽悍          罔顾亻尔伶仃    仨月仡佬仫佬  伛偻  伢子佤族仵作作伥寒伧伉俪伫立佞臣  攸县散佚佝偻  华佗  瑜伽      侉子调侃侏儒  轻佻侪辈佼佼      俨然伉俪  俚俗    陶俑万俟俸禄倩影偌大俳句  倏地  倭寇俾能倜傥堂倌倥偬倨傲  偃师偕同偈语依偎倥偬佝偻倜傥傧相傩戏  僖宗儆戒      书僮  儋州        刀俎    平籴兮兮巽他      夔门  匍匐阿訇匍匐凫水夙愿    兖州亳州沙衮广袤亵渎禁脔  禀报嬴政蜾蠃羸弱    凛冽  雾凇  大冢幽冥讠式攻讦内讧搭讪讴歌  木讷训诂诃子诋毁诏书    诓骗    诘问诙谐  诟病诠释谏诤诨号自诩讥诮诰命诳语    谣诼推诿谄谀  谄媚    纳谏戏谑拜谒  谕旨  熟谙真谛谘文  休谟    谥号静谧贬谪    谯楼诡谲  谵妄谶纬  合卺    阡陌陷阱大阪    黄陂井陉  武陟    边陲    城隍  隰县邗沟邛崃  邙山  什邡  邳县    官邸  郏县          郓城  郢州      郫县郯城郾城鄄城鄢陵鄞县  鄱阳鄯善      反刍    劬劳  弹劾  勐腊    老叟燮理矍铄          马弁畚斗巯基  白垩垡头私塾  壅塞沟壑圩场  圪节深圳川圹    中坜蒲圻长坂坩埚沙垅      宝坻坨子    山坳垭口            垓下无垠    坩埚陶埙  堤垸            桥堍    堀内雉堞        北塬      丹墀温馨  懿旨  秦艽芋艿茳芏芊绵白芨  川芎  芗城芙蓉芫荽芸香米芾      莴苣  芷江芮城苋菜  苁蓉黄芩  芡实黄芪芟除氨苄苎麻芤脉薏苡茉莉腺苷苤蓝葱茏  苜蓿苴蓿荏苒苘麻茌平  茯苓    白茆坟茔    红苕茜草  刍荛蓬荜  莒县茼蒿茴香茱萸  荞麦茯苓荏苒  荃湾荟萃荀子品茗荸荠茭白  茳芏荦荦荥阳荨麻毛茛    竹荪      荸荠莳秧莴苣良莠莪术草莓莜麦莅临荼毒    芫荽  芦荻莘县东莞莨菪黄莺莼菜蔓菁芒萁    堇菜萘胺  菝葜菽粟菖蒲萜类茱萸    莱菔玄菟菡萏萃取菸丝  莨菪草菅紫菀萦绕  菡萏菝葜  桑葚  葳蕤    修葺  畏葸绿萼  奇葩      萱草  蓁蓁蓍草  蓦地蒽醌蓓蕾蓊郁蒿草蒺藜江蓠牛蒡  蒴果宁蒗华蓥薯蓣        白蔹  古蔺  豆蔻苜蓿蓼花蕙兰毒蕈蕨类蕤宾  蕺菜  吐蕃蕲春  薤白  蔷薇薏苡蕹菜渊薮薜荔  蒜薹香薷香薰苔藓藁城蒺藜藿香  杜蘅  分蘖蘼芜  博弈  妆奁耷拉奕奕奚落玄奘  尢溪  尴尬尴尬  扪住      拚命违拗拮据    挹娄捋奶    揶揄捱上按捺    捭阖掬水  转捩掮客掼跤      揿下揶揄    摒弃              搌布搐搦推搡一摞      摺叠采撷撸子撙省撺掇擀杖      拔擢    攮子游弋差忒总甙弑君  叱喝叽叽叩头唠叨呵叻哪吒吖啶吆喝呋喃呒啥呓语  呖呖呃逆吡啶梵呗  胡吣吲哚咂嘴咔嚓  呱呱嘌呤咚咚叮咛咄咄    咝咝哐啷  哂笑  滴哒咧嘴  哓哓哔叽  咣当    咿呀哌啶  吲哚    咪唑叱咤咕哝捧哏    噗哧唠叨哽咽吱唔  唢呐罗唣唏嘘咪唑唧唧  啧啧唱喏  喹啉鸣啭啁啾嚎啕唿哨    咿唷    吡啶当啷鹤唳  啜泣喋血吧嗒喃喃咖喱喹啉    喟叹啁啾嗖嗖喑哑不啻嗟叹喽罗帝喾  下喙噻嗪嗷嗷嗉囊咕嘟唠嗑嗫嚅嗬哟嗔怪哆嗦打嗝    狼嗥嗲地嗳气    嗨哟  噗嗤辔头  嘈杂嘌呤        嘀咕嘧啶  噘嘴嘹亮噗哧        咕噜  咯噔  寒噤噱头  噻嗪噼啪嗫嚅咔嚓  嘟囔    阿囡囫囵囫囵囹圄苑囿囹圄  圉限圜丘帏幕卷帙霞帔公帑    巾帼帷幕帷幄地幔挽幛  旗幡岌岌    岐山崎岖  岘港  岑寂岚山    岢岚  岬角岫岩马岱    岷江峄城崆峒  嶙峋峥嵘崂山邛崃          崆峒崛起峥嵘    崽子崔嵬  嵯峨    峨嵋嵊县嵩山  叠嶂嶙峋      巅峰彳亍彷徨  徇私徜徉  招徕迁徙徜徉彷徨徭役徵兵  通衢    犰狳狴犴粗犷猛犸    狎妓狍子狒狒  狡狯狩猎猢狲狴犴  猞猁犰狳    狻猊临猗    狻猊猞猁猝然猕猴猢狲  猥琐刺猬    獐子  猖獗獠牙獬豸  狼獾舛误    夤夜    饧糖馄饨  烹饪  整饬饴糖军饷饽饽  馄饨  馊味馍馍珍馐饥馑馓子肴馔    廊庑  庖厨  庠序  庵堂庾信        市廛  仓廪荣膺    思忖忏悔怃然  怄气怔忡忤逆愤忾惆怅悲怆惺忪  忸怩怙恃发怵怦怦  怏怏  忸怩      怡悦悲恸恹恹凄恻恺切  恪守  悖论悚惧悭吝李悝  郁悒孝悌  惬意悻悻悱恻惝恍迷惘惆怅恍惚憔悴愠怒昏愦愕然愣住惴惴  刚愎情愫  慵懒憧憬憔悴憧憬发憷  懵懂    门闩  宫闱  闵河    尾闾  拈阄阆中阈限  阋墙    阏氏阒寂一阕捭阖  宫阙      戕害氵去    港汊沣河沅江沐浴沔阳混沌汨罗汩汩汴梁汶川沆瀣沩山  泔水沭河  泸州泱泱泗水  西泠        沱江  泯灭泾河    清洌    洇湿洄游    沟洫  临洮苏洵  浏览水浒浔江沮洳涑水浯屿涞水    涓涓涔涔河浜浠水  浣熊良渚淇县淅川吴淞亵渎涿州  渑池  淝河淙淙渖海    开涮  湮没沉湎龙湫  湟水溆浦    渲染优渥湄州潋滟  溘然      溥仪溧阳溽暑  溷浊  溴苯滏阳水溏滂沱  装潢  潇湘  漕运滹沱漯河漫漶潋滟潴留涟漪  漩涡澉浦    潸潸潲水潼关潺潺濑户濉溪澧水澹台澶渊宋濂濡养濮阳漾濞濠头洗濯浩瀚沆瀣瀛台      灞河  奸宄跌宕  宽宥  安甯张骞  寤寐中寮  寰宇          迥异  迤逦遐迩萨迦迳寄  邂逅    迤逦好逑逍遥  逡巡李逵逶迤      遑论遒劲遐想遨游  邋遢遛马暹罗遴选急遽邂逅邈远深邃邋遢  彗星      咫尺木屐  孱弱敝屣      弓弩消弭  辅弼    媒妁贵妃争妍妩媚老妪先妣妗子姊妹  妞儿婕妤    妯娌姗姗臣妾莉娅妖娆  娈童姣好姘头  妯娌娉婷女娲娴熟婆娑  娓娓婀娜  婊子婕妤娼妓奴婢婵娟胬肉老媪令媛娉婷婺源媾和  媲美令嫒嫔妃妍媸  金嫣  嫖娼嫦娥嫘祖  嬉戏嬗变    嬷嬷遗孀尕玛  美孚  孳生孑遗孑孓孢子  驷马驸马  驿站驽钝  骁骑黄骅骈文骊山骐骥骒马    阴骘旁骛桀骜骅骝  骠骑    骐骥    纡回纣王回纥纨绔  纷纭纰漏林纾紫绀缧绁  湖绉  支绌  纨绔  新绛  鲛绡  绫罗绮丽绯红  绲边  印绶  缱绻    缂丝    缥缈            缙绅缜密繁缛缟素结缡自缢  缤纷缥缈  缧绁纰缪缫丝缬草缭绕  缰绳缱绻      老幺畿辅  甾醇邕江  璇玑瑰玮  金玟  安珂玲珑玷污玳瑁琥珀  珞珈日珥珙桐颛顼  珩磨  珞狮玉玺珲春  琪琪  集琦琥珀        亚琛  玳瑁周瑜  瑕疵玛瑙    秋瑾唐璜璎珞璀璨  璇玑弄璋璞玉璀璨    合璧    不韪  韬略  杓子枸杞树杈    枇杷  杳然    铁杵  枞树枭雄枋头枇杷机杼  栉比柘林  灵柩  黄栌    柚木枳实  栀子  枸杞根柢麻栎  柽柳栲胶栲栳枝桠桡骨桎梏崇桢桄榔桤木梃子栝楼乌桕白桦桁梁秦桧桀骜栾城  桉树栩栩梵文桎梏  桁桷梓树桫椤窗棂          桫椤棒棰椋鸟棺椁  棠棣    桑椹楠木山楂苦楝橄榄舟楫    花楸椴树棒槌舆榇棕榈星槎榉树鞋楦门楣楹联榛子香榧下榻榫卯水榭    枯槁  槟榔榕树甜槠  木槿帆樯  樗蒲    槲栎橄榄    橐驼橛子樵夫林檎摇橹樽俎木樨柑橘枸橼檑木重檐檩条小檗    藏獒    国殇殄灭殒命装殓饿殍殚力  殡葬    共轭轱辘荆轲辘轳  轶闻轸念  凌轹  苏轼轩轾    动辄步辇轮辋辍学辎重辐辏辘轳辚辚    够戗戛纳铁戟  戡乱      臧否瓯江      甑子    旮旯旮旯旰食昊天昙花杲杲    纪昀        程昱  亲昵焉耆  范晔晁错晏子余晖  吴晗日晷寒暄暌违暧昧  温暾  七曜晨曦  虎贲    贻误李贽赀财    赈济镇赉      赙仪  觊觎    觊觎  朝觐小觑  倔犟牝马牦牛牯牛抵牾  犄角  犍为  犒劳带挈摩挲掰开  巨擘耄耋    毽子  氍毹大氅氆氇氆氇氍毹  氘化氙灯    氩气氤氲  氤氲  敕令  简牍通牒窗牖          膏肓苯肼  多肽股肱鸭肫  佳肴  朦胧      肩胛  贵胄      临朐胼胝胫骨膀胱胴体胭脂脍炙    胼胝朕兆  江豚      胃脘脲醛腈纶腌制腓力丰腴    肌腱腠理鱼腩腼腆  软腭腧穴田塍  噎膈膂力孙膑滕州  囊膪臌胀朦胧害臊腥膻      欷歔  歃血歆羡歙县  飒然飓风飕飕飙升狂飚    毂辘觳觫斐济齑粉斑斓於乎    旃檀旌旗旖旎冕旒旖旎炀帝  清炖  炻器  艾炷炫耀    打烊    焖饭      李煜  煅烧煲汤煊赫煸动    烂熳负熵熨斗熠熠燠热  燧石兵燹        和煦朱熹暴戾    跋扈门扉  祭祀  福祉祛风拉祜  践祚祢衡神祗祠堂崇祯宗祧商祺禅杖    慈禧  忐忑忐忑怨怼      恁般无恙恣意  罪愆    憩息  懋功愤懑戆直    一沓  浩淼洛矶矸石砀山  砗磲      针砭聚砜砝码  磨砺砻谷砟子  砥砺砬子秤砣      硖石  鹿砦  硇洲    冰碛水碓北碚石碇寒碜碌碡石碣        石磙拔磉编磬砗磲  磴口砂礓    磅礴神龛针黹    盱眙    打盹  眈眈    盱眙  睚眦眼眵眸子青睐眼睑凝睇  睚眦斜睨睢县睥睨睿智  睽合  瞌睡瞑目瞟向瞠目鸟瞰    畹町    畋猎  畛域畲族畹町  芝罘天罡网罟        罹患羁縻    盥洗蠲免                    金钗    钛铁钜子  钤印              钴粉      铙钹斧钺钼矿  螺钿矍铄  徐铉  化铋    司铎手铐          铙钹  铃铛    铠甲泰铢    犁铧铨叙  铩羽  铮铮化铯火铳铴锣铵盐        铿锵锃亮锂电锆石  锉刀        锒铛      锖色        曹锟禁锢        锱铢锲鹄  锶盐蔡锷        镂空铿锵        镌刻  镏金    镔铁镖局镗床      箭镞  鸣镝  镢头          冰镩镪水马镫  镯子          矬子角雉糠秕秭归粮秣秫秸    外稃稂莠青稞熟稔  社稷稼穑黏膜馥郁  皈依皎洁皓月白皙    瓠子甬道斑鸠鸢尾老鸨鸩毒鹧鸪  鸬鹚鸲鹆鸱吻鹭鸶鸸鹋阴鸷老鸹  鸾凤鹁鸽黄鹂鸿鹄鸲鹆白鹇鹈鹕鹦鹉鸸鹋鹌鹑  鹌鹑鹈鹕  鸬鹚    鹞子  鹦鹉鹧鸪田鹨鹩哥鹪鹩秃鹫鹬类  白鹭白鹳  沈疔疖子疫疠疝气瘰疬赘疣疳积沉疴黄疸痄腮疱疹疰夏  结痂  疮痍黑痣痨病痦子痤疮癫痫刮痧  痱子痼疾阳痿  血瘀  疤瘌  瘊子  瘘管  瘙痒    瘢痕贫瘠    瘰疬虫瘿  癃闭过瘾    癞痢癔病紫癜癖好癫痫清癯    窀穸苍穹窀穸  窈窕窈窕疑窦窠臼穿窬窨井      裤衩老衲裣衽青衿联袂袷袢裤裆袷袢    褡裢  裣衽褶裥装裱    裨益裙裾直裰褡裢裱褙襁褓褴褛褊狭褴褛褫夺褶皱襁褓  扣襻  胥吏皲裂皴法矜持耒耜    耒耜      耦合      耙耱耄耋耵聍  聆听耵聍聒噪昏聩聱牙  颟顸颀长颉颃仓颉下颌颍川颏兜颔首下颚颛顼颞颥颟顸  程颢颞颥效颦  虔诚虬髯  水虿  虼蚤牛虻  蚍蜉  蚬壳蚝油蛤蚧蜈蚣蝌蚪蚯蚓蚩尤毛蚶蝼蛄  牡蛎蚰蜒  蚂蚱蚯蚓白蛉缢蛏尾蚴  蛱蝶蛲虫水蛭螺蛳蛐蛐蜻蜓蛞蝓蛴螬蛟龙  蝤蛑蜃景海蜇螵蛸蜈蚣蛤蜊蟾蜍蜉蝣蜣螂蜻蜓  蜥蜴鬼蜮蜚声蜾蠃蝈蝈蜥蜴    蜷缩蜿蜒蟑螂蚱蜢  蝾螈蝗蝻蝙蝠蝰蛇蝌蚪蝮蛇  蛞蝓蜉蝣蝼蚁蝤蛑蝙蝠斑蝥  螯合螨虫巨蟒蛤蟆蝾螈水螅蟠螭  螃蟹螫针蚂蟥蛴螬螵蛸螳螂蟋蟀  螽斯蟑螂蟋蟀蟊贼  蟪蛄蟠龙  尺蠖蠓虫蟾蜍蜚蠊  范蠡蠹虫  击缶罂粟告罄罅隙舐吃天竺山竽秘笈笃信及笄  笊篱  象笏筇竹笸箩  笙歌    斗笠  笤帚胡笳  鞭笞  筚篥  筵席  风筝筠连卜筮  筢子筲箕      书箧下箸箬帽箝制  箅子  箜篌  箫声箴言  新篁箜篌篝火  筚篥篦子  簌簌竹篾          簪子  颠簸天籁  须臾      圭臬    舢板        画舫  舳舻舳舻舴艋舾装艄公  蠓艋    艨艟艨艟  袅袅袈裟貂裘袈裟皱襞  羟基羧酸羯鼓羰基伏羲籼稻敉平糍粑粗粝      粲然粼粼粽子    糌粑糍粑  糅合  糨糊儒艮诸暨后羿翎毛翕张  翡翠  翩翩  云翳    綦江  钟繇  麸皮  赳赳趔趄趔趄趑趄  羞赧赭黄豇豆豆豉酊剂酸酐      酬酢  酰胺酩酊聚酯          蒽醌  醍醐醍醐    醣化醪糟  斋醮    醴陵微醺    趸船    蹙眉蹩脚趵突趿拉老趼趺坐踉跄跖骨跗蹠蹒跚  蹉跎跏趺跛子跆拳跬步蹊跷驻跸跣足蹁跹跻身摔跤踉跄    脚踝踟蹰  踮着  踯躅踺子蹀躞  接踵踽踽踱步蹉跎蹁跹蹂躏蹑足蹒跚蹊跷踟蹰蹶子蹼泳  蹴鞠踯躅蹂躏      蹀躞虫豸貂皮  貔貅  貔貅石斛  滥觞    觥筹觳觫  訾议  靓丽舞雩霹雳晴雯雷霆霁月  霏霏霎时霪雨雾霭霰弹阴霾  龃龉龅牙  龇牙牙龈龃龉龌龊龌龊黾勉鼋鱼    鹰隼隽永雎鸠        銮驾  錾刀兜鍪鏊子鎏金  鑫诺鱿鱼  鲅鱼牙鲆鲇鱼鲈鱼耶稣      鲑鱼        鲛绡茄鲞鲟鱼骨鲠鳗鲡鲢鱼鲣鸟鲥鱼    鲨鱼  鲫鱼  鲮鲤  鲱鱼鲲鹏鲳鱼  大鲵鲶鱼鲷鱼        鳄鱼泥鳅  鳇鱼鳊鱼  博鳌尾鳍舌鳎鳏夫    鱼鳔鳕鱼鳗鲡  鳙鱼鳜鱼黄鳝鳟鱼乌鳢鞑靼商鞅鞑靼    鞍鞯  鞣酸      骰子骷髅回鹘骶骨  骨骼  髀关骷髅髂骨髋骨髌骨髑髅魅力旱魃梦魇魍魉山魈魍魉魑魅飨客  饕餮饕餮      时髦虬髯垂髫发髻髭须      两鬓丫鬟鬣狗  麾下羁縻麂皮    麋鹿麒麟鏖战麝香麒麟粉黛废黜黝黑狡黠黟县黢黑黩武黧黑    黯然鼢鼠黄鼬鼯鼠鼹鼠鼷鼠  鼾声  欷歔';
+  var PY_MAP = null;
+  function pinyinOf(ch){
+    if(!PY_MAP){
+      PY_MAP = {};
+      var arr = PY_A.split(',');
+      for(var i = 0; i < PY_C.length; i++){ if(arr[i]) PY_MAP[PY_C.charAt(i)] = arr[i]; }
+    }
+    return PY_MAP[ch] || '';
+  }
+  function wordOf(ch){
+    var i = PY_C.indexOf(ch);
+    if(i < 0) return '';
+    return (CY_W.substr(i * 2, 2) || '').trim();
+  }
+
+  /* 内置生字库：中小学课内出现、但容易认错/认不出，适合做识字练习 */
+  var GLYPH_LIB = '嶙峋潺涟漪氤氲缱绻霭霏杳渺娉婷亵渎峥嵘蹒跚欷歔斟酌踌躇旖旎蹁跹恬谧虔诚矗兀缥缈'.split('');
+
+  function dealGlyphs(count){
+    var out = [];
+    if(!state.eggCharOn) return out;
+    var custom = String(state.eggChars || '').replace(/[^\u4e00-\u9fa5]/g, '').split('');
+    var pool = (custom.length ? custom : GLYPH_LIB).slice();
+    /* 洗一遍，避免每次顺序一样 */
+    for(var i = pool.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+    }
+    for(var k = 0; k < count; k++) out.push(pool[k % pool.length]);
+    return out;
+  }
+
+  var eggGlyphBtn = $('eggGlyphBtn'), eggCharInput = $('eggCharInput');
+  function syncGlyphUI(){
+    if(eggGlyphBtn){
+      eggGlyphBtn.classList.toggle('on', !!state.eggCharOn);
+      eggGlyphBtn.textContent = state.eggCharOn ? '识字 · 开' : '识字 · 关';
+    }
+    var box = $('eggBox');
+    if(box) box.classList.toggle('glyph-on', !!state.eggCharOn);
+    if(eggCharInput) eggCharInput.value = state.eggChars || '';
+  }
+  if(eggGlyphBtn){
+    eggGlyphBtn.addEventListener('click', function(){
+      state.eggCharOn = !state.eggCharOn;
+      save(); syncGlyphUI();
+      if(state.mode === 'egg') dealEgg();
+      beep(720, 0.06, 'sine', 0.04);
+      resultEl.innerHTML = '<span>' + (state.eggCharOn ? '蛋面已显示识字，砸开前先认字' : '已关闭蛋面识字') + '</span>';
+    });
+  }
+  if(eggCharInput){
+    eggCharInput.addEventListener('input', function(){
+      state.eggChars = String(eggCharInput.value || '').replace(/\s/g, '').slice(0, 9);
+      save();
+      if(state.mode === 'egg' && state.eggCharOn) dealEgg();
+    });
+  }
+  syncGlyphUI();
+
   function dealEgg(){
     if(!state.prizes.length){
       resultEl.innerHTML = '<span>奖品池是空的，先在下面添加奖品吧</span>';
@@ -2606,6 +2892,7 @@ body[data-theme="ink"]{
     eggLock = false;
     eggAllEl.innerHTML = '';
     var picked = dealNine();
+    var glyphs = dealGlyphs(count);
     var html = '';
     for(var i = 0; i < count; i++){
       eggRound.push(picked[i]);
@@ -2651,6 +2938,11 @@ body[data-theme="ink"]{
             +   chips
             +   '<span class="flash"></span>'
             +   '<span class="prize">' + esc(picked[i]) + '</span>'
+            +   (glyphs[i] ? '<span class="glyph">'
+                 + (pinyinOf(glyphs[i]) ? '<i class="py">' + esc(pinyinOf(glyphs[i])) + '</i>' : '')
+                 + '<b class="zi">' + esc(glyphs[i]) + '</b>'
+                 + (wordOf(glyphs[i]) ? '<i class="cz">' + esc(wordOf(glyphs[i])) + '</i>' : '')
+                 + '</span>' : '')
             +   '<span class="no">' + (i + 1) + ' 号</span>'
             +   '<span class="hammer">🔨</span>'
             +   shards
@@ -2952,13 +3244,84 @@ body[data-theme="ink"]{
     armConfirm(this, '恢复默认', function(){
       state.prizes = withPid(DEFAULTS);
       state.roundId = (state.roundId || 1) + 1;
+      /* 默认值一并归位：每人 1 次、抽奖人必填 */
+      state.perUserLimit = 1;
+      state.requireUser = true;
+      if(limitInput) limitInput.value = 1;
+      if(reqToggle) reqToggle.checked = true;
+      state.lastUser = '';
       save();
       renderPrizes();
       scheduleWheel();
       renderReelStatic();
       refreshRound();
-      resultEl.innerHTML = '<span>已恢复默认 5 项奖品</span>';
+      renderRoundNote();
+      seedDefaultUser();
+      updateUserUI();
+      renderCount();
+      hideNextBar();
+      resultEl.innerHTML = '<span>已恢复默认：5 项奖品、每人 1 次、抽奖人必填</span>';
     });
+  });
+
+  /* 一键恢复初始数据：按勾选项恢复 */
+  var fxList = $('fxList'), factoryBtn = $('factoryBtn');
+  function fxSelected(){
+    var out = [];
+    var boxes = fxList ? fxList.querySelectorAll('input[data-fx]') : [];
+    for(var i=0;i<boxes.length;i++){ if(boxes[i].checked) out.push(boxes[i].getAttribute('data-fx')); }
+    return out;
+  }
+  function fxSync(){
+    var n = fxSelected().length;
+    factoryBtn.textContent = '一键恢复初始数据（' + n + ' 项）';
+    factoryBtn.disabled = n === 0;
+  }
+  if(fxList) fxList.addEventListener('change', fxSync);
+  fxSync();
+
+  factoryBtn.addEventListener('click', function(){
+    var sel = fxSelected();
+    if(!sel.length) return;
+    var label = '一键恢复初始数据（' + sel.length + ' 项）';
+    armConfirm(this, label, function(){
+      function has(k){ return sel.indexOf(k) >= 0; }
+      var done = [];
+      if(has('prizes')){ state.prizes = withPid(DEFAULTS); done.push('奖品'); }
+      if(has('limit')){ state.perUserLimit = 1; if(limitInput) limitInput.value = 1; done.push('每人次数'); }
+      if(has('require')){ state.requireUser = true; done.push('抽奖人必填'); }
+      if(has('user')){ state.lastUser = ''; done.push('抽奖人'); }
+      if(has('log')){ state.history = []; done.push('抽奖记录'); }
+      if(has('rid')){ state.roundId = 1; done.push('场次'); }
+      if(has('theme')){ state.theme = 'neon'; done.push('主题'); }
+      if(has('wm')){
+        state.watermark = ''; state.wmColor = ''; state.wmAlpha = 22;
+        var wi = $('wmInput'), wc = $('wmColor'), wa = $('wmAlpha'), wv = $('wmAlphaVal');
+        if(wi) wi.value = '';
+        if(wc) wc.value = '#ffffff';
+        if(wa) wa.value = 22;
+        if(wv) wv.textContent = '22%';
+        state.eggCharOn = false; state.eggChars = ''; syncGlyphUI();
+        done.push('水印');
+      }
+      save();
+      if(has('theme')) applyTheme();
+      if(has('wm')){ applyWmStyle(); paintWatermarks(); }
+      if(has('prizes')){ renderPrizes(); scheduleWheel(); renderReelStatic(); refreshRound(); }
+      if(has('log')) renderLog();
+      if(has('log') || has('rid') || has('limit')) renderRoundNote();
+      if(has('user') && userInput){
+        /* 勾了「当前抽奖人」就一定要清掉：必填时回到占位 000，可选时留空 */
+        userInput.value = '';
+      }
+      if(has('require')) seedDefaultUser();
+      updateUserUI();
+      renderCount();
+      hideNextBar();
+      if(state.mode === 'wheel') drawWheel();
+      resultEl.innerHTML = '<span>已恢复：' + done.join('、') + '</span>';
+      beep(660, 0.08, 'sine', 0.05);
+    }, '再点一次确认');
   });
 
   /* ================= 记录 ================= */
@@ -2985,12 +3348,13 @@ body[data-theme="ink"]{
         tip.innerHTML = '';
       }
     }
-    if(out && !spinningNow){
-      spinBtn.disabled = true;
-      spinBtn.classList.add('locked');
-    }else if(!spinningNow){
+    if(tip && out){
+      tip.innerHTML = '<b>' + esc(name) + '</b> 次数已用完 · 点抽奖切到下一位';
+    }
+    if(!spinningNow){
+      /* 保留可点：点一下变成「切到下一位」二次确认，不再直接开奖 */
       spinBtn.disabled = false;
-      spinBtn.classList.remove('locked');
+      spinBtn.classList.toggle('locked', out);
     }
   }
 
@@ -3205,19 +3569,22 @@ body[data-theme="ink"]{
   });
 
   /* 需要谨慎的操作：第一次点击变成「再点一次确认」 */
-  function armConfirm(btn, label, fn){
+  function armConfirm(btn, label, fn, armedText){
     if(btn.getAttribute('data-armed') === '1'){
       btn.removeAttribute('data-armed');
-      btn.textContent = label;
+      btn.textContent = btn._armLabel || label;
+      btn._armLabel = null;
       fn();
       return;
     }
     btn.setAttribute('data-armed', '1');
-    btn.textContent = '再点一次确认';
+    btn._armLabel = label;                 /* 记住原始文案，二次点击后复原 */
+    btn.textContent = armedText || '再点一次确认';
     clearTimeout(btn._armT);
     btn._armT = setTimeout(function(){
       btn.removeAttribute('data-armed');
-      btn.textContent = label;
+      btn.textContent = btn._armLabel || label;
+      btn._armLabel = null;
     }, 3200);
   }
 
@@ -3321,7 +3688,7 @@ body[data-theme="ink"]{
     if(e.key === 'Escape') closeSheet();
   });
 
-  userInput.addEventListener('input', function(){ renderCount(); });
+  userInput.addEventListener('input', function(){ hideNextBar(); renderCount(); });
 
   var limitInput = $('limitInput');
   var newRoundBtn = $('newRoundBtn');
@@ -3348,26 +3715,124 @@ body[data-theme="ink"]{
 
   newRoundBtn.addEventListener('click', function(){
     state.roundId = (state.roundId || 1) + 1;
+    /* 新一轮：抽奖人一并清空，点抽奖时再提示从 001 开始 */
+    state.lastUser = '';
+    if(userInput) userInput.value = '';
+    hideNextBar();
     save();
     renderRoundNote();
     renderCount();
     renderLog();
-    resultEl.innerHTML = '<span>已开始新一轮：第 ' + state.roundId + ' 轮，所有人的次数清零</span>';
+    resultEl.innerHTML = '<span>已开始新一轮：第 ' + state.roundId + ' 轮，次数清零、抽奖人已清空</span>';
     beep(880, 0.08, 'sine', 0.05);
   });
 
   reqToggle.addEventListener('change', function(){
     state.requireUser = !!reqToggle.checked;
     save();
+    seedDefaultUser();
     updateUserUI();
+    renderCount();
     resultEl.innerHTML = '<span>' + (state.requireUser
       ? '已开启必填：开奖前要填学号或昵称'
       : '已关闭必填：不填也能开奖，记录里显示“未填写”') + '</span>';
   });
 
+  /* 独立的确认条：抽奖按钮与确认按钮分开 */
+  var nextBar = $('nextBar'), nextTxt = $('nextTxt'), nextOk = $('nextOk'), nextNo = $('nextNo');
+  var nextKind = '', nextTarget = '';
+  function showNextBar(kind, name){
+    nextKind = kind;
+    nextBar.hidden = false;
+    var tipEl = $('lockTip');
+    if(tipEl) tipEl.hidden = true;      /* 交给确认条，避免重复提示 */
+    /* 选人之前不能抽奖：主按钮置灰（位置不变） */
+    spinBtn.disabled = true;
+    spinBtn.classList.add('locked');
+    if(kind === 'start'){
+      nextTarget = name || '';
+      nextTxt.innerHTML = nextTarget
+        ? '还没有抽奖人，用 <b>' + esc(nextTarget) + '</b> 开始？或者自己填一个'
+        : '还没有抽奖人，请自己填一个学号或姓名';
+      nextOk.textContent = '用 ' + (nextTarget || '序号');
+      nextOk.hidden = !nextTarget;
+    }else if(kind === 'switch'){
+      nextTxt.innerHTML = '下一位是 <b>' + esc(name) + '</b>，换吗？也可以自己填';
+      nextOk.textContent = '用 ' + name;
+      nextOk.hidden = false;
+    }else{
+      nextTxt.innerHTML = '请把抽奖人改成下一位（学号带尾号才会自动 +1）';
+      nextOk.hidden = true;
+    }
+  }
+  function hideNextBar(){
+    if(nextBar) nextBar.hidden = true;
+    nextKind = '';
+    spinBtn.classList.remove('locked');
+    refreshActionLock(false);   /* 恢复主按钮可用状态 */
+  }
+  if(nextOk){
+    nextOk.addEventListener('click', function(){
+      if(nextKind === 'start' && nextTarget){
+        /* 确认按钮只改抽奖人，绝不代替抽奖 */
+        userInput.value = nextTarget;
+        state.lastUser = nextTarget;
+        save();
+        renderCount();
+        hideNextBar();
+        resultEl.innerHTML = '<span>现在是 <b>' + esc(nextTarget) + '</b> · 点“开始抽奖”即可</span>';
+      }else if(nextKind === 'switch'){
+        hideNextBar();
+        switchToNextUser();
+      }
+    });
+  }
+  var nextEdit = $('nextEdit');
+  if(nextEdit){
+    nextEdit.addEventListener('click', function(){
+      hideNextBar();
+      userInput.value = '';
+      renderCount();
+      resultEl.innerHTML = '<span>请输入自己的学号或姓名，再点“开始抽奖”</span>';
+      try{ userInput.focus(); }catch(e){}
+    });
+  }
+  if(nextNo) nextNo.addEventListener('click', hideNextBar);
+
+  /* 切到下一位：只把序号加一并填入，不自动开奖 */
+  function switchToNextUser(){
+    var nm = currentUser();
+    var nn = nextUserName(nm);
+    if(nn){
+      userInput.value = nn;
+      state.lastUser = nn;
+      save();
+      renderCount();
+      resultEl.innerHTML = '<span>现在是 <b>' + esc(nn) + '</b> · 点“开始抽奖”即可（也可改成自己的名字）</span>';
+      beep(660, 0.08, 'sine', 0.05);
+    }else{
+      resultEl.innerHTML = '<span>请把抽奖人改成下一位（学号带尾号才会自动 +1）</span>';
+    }
+  }
+
   function primaryAction(){
     if(spinning) return;
     normalizeNames();
+    var nmNow = currentUser();
+    var limNow = Math.max(1, Number(state.perUserLimit) || 1);
+    if(nmNow && nmNow !== state.lastUser){ state.lastUser = nmNow; save(); }
+    /* 还没有抽奖人（000 占位或空）：确认后从 001 开始，直接开奖 */
+    if(state.requireUser && !nmNow){
+      resultEl.innerHTML = '<span>还没有抽奖人</span>';
+      showNextBar('start', firstFreeName());
+      return;
+    }
+    if(nmNow && state.perUserLimit > 0 && roundCount(nmNow) >= limNow){
+      var nx = nextUserName(nmNow);
+      resultEl.innerHTML = '<span>' + esc(nmNow) + ' 已抽完 ' + limNow + ' 次</span>';
+      showNextBar(nx ? 'switch' : 'edit', nx);
+      return;
+    }
     if(!requireUser()) return;
     activeUser = currentUser();
     if(state.mode === 'scratch'){ dealCard(); return; }
@@ -3414,8 +3879,88 @@ body[data-theme="ink"]{
     }, 160);
   });
 
+  /* ================= 水印 ================= */
+  var WM_HOSTS = [
+    ['.slot-cab', 'wm-cab'],
+    ['.tube-body', 'wm-tube'],
+  ];
+  var wmTimer = null;
+  function paintWatermarks(){
+    var t = String(state.watermark || '').slice(0, 5);
+    if(!t){
+      Array.prototype.forEach.call(document.querySelectorAll('.wm'), function(el){
+        if(el.parentNode) el.parentNode.removeChild(el);
+      });
+      return;
+    }
+    function put(host, cls){
+      if(!host) return;
+      var el = host.querySelector(':scope > .wm');
+      if(!el){
+        el = document.createElement('span');
+        el.className = 'wm ' + cls;
+        host.appendChild(el);
+      }
+      if(el.textContent !== t) el.textContent = t;
+    }
+    WM_HOSTS.forEach(function(h){ put(document.querySelector(h[0]), h[1]); });
+    Array.prototype.forEach.call(document.querySelectorAll('.scard, .mbox, .egg'), function(host){
+      put(host, host.classList.contains('scard') ? 'wm-card' : (host.classList.contains('mbox') ? 'wm-box' : 'wm-egg'));
+    });
+  }
+  function wmRefreshSoon(){
+    clearTimeout(wmTimer);
+    wmTimer = setTimeout(paintWatermarks, 60);
+  }
+  try{
+    if(window.MutationObserver){
+      new MutationObserver(function(){ wmRefreshSoon(); })
+        .observe(document.querySelector('.stage'), { childList:true, subtree:true });
+    }
+  }catch(e){}
+
   /* ================= 初始化 ================= */
+  function applyWmStyle(){
+    var root = document.documentElement;
+    if(state.wmColor) root.style.setProperty('--wm-c', state.wmColor);
+    else root.style.removeProperty('--wm-c');
+    root.style.setProperty('--wm-a', (Math.max(5, Math.min(60, Number(state.wmAlpha) || 22)) / 100).toFixed(2));
+  }
+
+  var wmInput = $('wmInput'), wmColor = $('wmColor'), wmAlpha = $('wmAlpha'), wmAlphaVal = $('wmAlphaVal');
+  if(wmInput){
+    wmInput.value = state.watermark || '';
+    wmInput.addEventListener('input', function(){
+      state.watermark = String(wmInput.value || '').slice(0, 5);
+      save();
+      paintWatermarks();
+    });
+  }
+  if(wmColor){
+    wmColor.value = state.wmColor || '#ffffff';
+    wmColor.addEventListener('input', function(){
+      state.wmColor = wmColor.value;
+      save();
+      applyWmStyle();
+      if(state.mode === 'wheel') drawWheel();
+    });
+  }
+  if(wmAlpha){
+    wmAlpha.value = state.wmAlpha;
+    if(wmAlphaVal) wmAlphaVal.textContent = state.wmAlpha + '%';
+    wmAlpha.addEventListener('input', function(){
+      state.wmAlpha = Math.max(5, Math.min(60, Math.round(Number(wmAlpha.value) || 22)));
+      if(wmAlphaVal) wmAlphaVal.textContent = state.wmAlpha + '%';
+      save();
+      applyWmStyle();
+      if(state.mode === 'wheel') drawWheel();
+    });
+  }
+  applyWmStyle();
+  paintWatermarks();
+
   soundBtn.textContent = state.sound ? '🔊' : '🔕';
+  seedDefaultUser();
   updateUserUI();
   renderRoundNote();
   applyTheme();
