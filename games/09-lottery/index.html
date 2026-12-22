@@ -625,6 +625,19 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
 .lp .sheet-head{ padding:14px 16px 10px; }
 .lp .log .ht{ flex:0 0 62px; width:62px; white-space:nowrap; font-size:11px; }
 .lp-wrap{ flex:1; min-height:0; overflow:auto; padding:0 16px 10px; }
+.lp-scope{
+  display:flex; align-items:center; gap:8px; margin:0 0 10px;
+  padding:9px 12px; border-radius:12px; font-size:12px; font-weight:600;
+  color:var(--muted); background:rgba(255,255,255,.05); border:1px solid var(--border);
+}
+.lp-scope b{ color:var(--text); font-weight:800; }
+.lp-scope button{
+  margin-left:auto; flex:0 0 auto; padding:5px 10px; border-radius:9px; cursor:pointer;
+  font-size:11.5px; font-weight:700; color:var(--text);
+  background:rgba(255,255,255,.08); border:1px solid var(--border);
+}
+.lp-scope button:active{ opacity:.7; }
+.lp-scope[hidden]{ display:none !important; }
 .lp-chips{ display:flex; gap:8px; overflow-x:auto; padding:2px 0 12px; scrollbar-width:none; }
 .lp-chips::-webkit-scrollbar{ display:none; }
 .lp-chip{
@@ -1241,12 +1254,23 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
   border:1px solid rgba(255,255,255,.14); background:rgba(0,0,0,.18); color:var(--text); font-size:14px;
 }
 .thanks-card .tc-note{ margin-top:8px; font-size:11px; line-height:1.5; color:var(--muted); opacity:.85; }
+.log-entry{
+  display:flex; align-items:center; gap:10px; padding:18px; cursor:pointer;
+  -webkit-tap-highlight-color:transparent; user-select:none;
+}
+.log-entry .le-t{ font-size:16.5px; font-weight:800; letter-spacing:.4px; }
+.log-entry .le-s{ margin-left:auto; font-size:12px; font-weight:600; color:var(--muted); }
+.log-entry .chev{ font-size:16px; color:var(--muted); line-height:1; margin-left:2px; }
+.log-entry:active{ opacity:.72; }
+.log-entry:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .ver-line{
   margin:16px 0 6px; text-align:center;
   font-size:11px; letter-spacing:.4px; color:var(--muted); opacity:.55;
   font-variant-numeric:tabular-nums;
 }
 .ver-line b{ font-weight:800; opacity:.9; }
+.ver-line a{ color:inherit; text-decoration:none; border-bottom:1px dotted rgba(255,255,255,.35); }
+.ver-line a:active{ opacity:.7; }
 .log .hn{ font-weight:700; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .log .ht{ flex:0 0 42px; width:42px; text-align:right; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
 .log .empty{ color:var(--muted); border:0; justify-content:center; padding:18px 0; font-size:13px; }
@@ -1407,19 +1431,13 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
 
   <!-- ============ 奖品设置 ============ -->
   <!-- ============ 记录 ============ -->
-  <details class="card fold" id="logBox">
-    <summary class="sec-head">
-      <h2>抽奖记录</h2>
-      <span class="hint" id="logCount">共 0 次</span>
-    </summary>
-    <ul class="log" id="log"></ul>
-    <div class="plist-foot" id="clearWrap" style="display:none">
-      <button class="btn-ghost" id="copyBtn">复制记录</button>
-      <button class="btn-ghost" id="clearBtn">清空记录</button>
-    </div>
-  </details>
+  <div class="card log-entry" id="logBox" role="button" tabindex="0" aria-label="打开抽奖记录">
+    <span class="le-t">抽奖记录</span>
+    <span class="le-s" id="logCount">共 0 次</span>
+    <span class="chev">›</span>
+  </div>
 
-  <div class="ver-line" id="verLine" title="当前页面版本；若与最新发布不一致，刷新页面即可">幸运抽奖屋 <b>v1.4.6</b> · 2026-12-22</div>
+  <div class="ver-line" id="verLine" title="当前页面版本；若与最新发布不一致，刷新页面即可"><a href="https://games.ximyan.com" target="_blank" rel="noopener">点点游戏</a> · 幸运抽奖屋 <b>v1.4.7</b> · 2026-12-22</div>
 
 </main>
 
@@ -1431,6 +1449,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     <button class="sheet-x" id="lpClose" aria-label="关闭记录">✕</button>
   </div>
   <div class="lp-wrap">
+    <div class="lp-scope" id="lpScope" hidden></div>
     <div class="lp-chips" id="lpChips"></div>
     <div class="lp-body" id="lpBody"></div>
   </div>
@@ -1473,7 +1492,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     <button class="set-row" type="button" data-page="pagePrize" id="openPrizePage">
       <span>奖品设置</span><span class="sum" id="sumPrize"></span><span class="chev">›</span>
     </button>
-    <button class="set-row" type="button" data-page="pageLog">
+    <button class="set-row" type="button" id="openLogPage">
       <span>抽奖记录</span><span class="sum" id="sumLog"></span><span class="chev">›</span>
     </button>
     </div>
@@ -1552,17 +1571,6 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
         </label>
         <button class="btn-ghost wide" id="newRoundBtn">开始新一轮（清零次数）</button>
         <div class="set-note" id="roundNote"></div>
-    </div>
-  </section>
-
-  <section class="sheet-page" id="pageLog" aria-label="抽奖记录">
-    <div class="page-head">
-      <button class="page-back" type="button" id="logBack" aria-label="返回设置">‹ 返回</button>
-      <b class="page-title">抽奖记录</b>
-    </div>
-    <div class="page-body">
-        <div class="set-note">全部记录按场次归档，可查看、按场次筛选、复制。</div>
-        <button class="btn-ghost wide" id="openLogPage">查看全部抽奖记录 ›</button>
     </div>
   </section>
 
@@ -1855,9 +1863,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
   var spinBtn = $('spinBtn');
   var soundBtn = $('soundBtn');
   var plist = $('plist');
-  var logEl = $('log');
   var logCount = $('logCount');
-  var clearWrap = $('clearWrap');
   var scratchBox = $('scratchBox');
   var scardsEl = $('scards');
   var scratchTip = $('scratchTip');
@@ -3865,6 +3871,9 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
   var lpPage = $('lpPage'), lpMask = $('lpMask');
   var lpChips = $('lpChips'), lpBody = $('lpBody');
   var lpPick = 'all';
+  var lpMode = null;      /* null=全部玩法；否则只看该玩法 */
+  var lpHomeMode = null;  /* 从抽奖页进入时记住当前玩法，用于在两种视图间来回切 */
+  var lpFromSheet = false; /* 从设置进来的：关掉记录页要回到设置，而不是抽奖页 */
   var lpOpen = false;
 
   function roundStats(){
@@ -3878,14 +3887,34 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
   }
 
   function renderLp(){
-    var stats = roundStats();
+    var hist = state.history.filter(function(h){ return !lpMode || h.mode === lpMode; });
     var curRid = state.roundId || 1;
-    var all = state.history.length;
+    var all = hist.length;
+
+    /* 作用域提示：从抽奖页进来默认只看当前玩法 */
+    var scopeEl = $('lpScope');
+    if(lpHomeMode){
+      /* 从抽奖页进入：这一行常驻，两种视图都能一键切回去 */
+      scopeEl.hidden = false;
+      if(lpMode){
+        scopeEl.innerHTML = '<span>只看<b>' + esc(modeLabel(lpMode)) + '</b>的记录</span>'
+          + '<button type="button" id="lpScopeAll">查看全部玩法 ›</button>';
+        $('lpScopeAll').addEventListener('click', function(){ lpMode = null; renderLp(); });
+      }else{
+        scopeEl.innerHTML = '<span>全部玩法的记录</span>'
+          + '<button type="button" id="lpScopeMine">‹ 只看' + esc(modeLabel(lpHomeMode)) + '</button>';
+        $('lpScopeMine').addEventListener('click', function(){ lpMode = lpHomeMode; renderLp(); });
+      }
+    }else{
+      scopeEl.hidden = true;
+      scopeEl.innerHTML = '';
+    }
 
     /* 没有任何记录时，连场次筛选都不出现 */
     if(!all){
       lpChips.innerHTML = '';
-      lpBody.innerHTML = '<div class="lp-empty">还没有抽奖记录</div>';
+      lpBody.innerHTML = '<div class="lp-empty">'
+        + (lpMode ? '这个玩法还没有抽奖记录' : '还没有抽奖记录') + '</div>';
       $('lpCopy').disabled = true;
       $('lpClear').disabled = true;
       return;
@@ -3895,8 +3924,9 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
 
     /* 场次从第 1 场到当前场都在，没抽过的场次显示 0 */
     var countOf = {};
-    stats.forEach(function(st){ countOf[st.rid] = st.n; });
-    var maxRid = Math.max(curRid, stats.length ? stats[0].rid : 1);
+    hist.forEach(function(h){ var r = h.rid || 1; countOf[r] = (countOf[r] || 0) + 1; });
+    var maxUsed = Object.keys(countOf).map(Number);
+    var maxRid = Math.max(curRid, maxUsed.length ? Math.max.apply(null, maxUsed) : 1);
     var rounds = [];
     for(var r = maxRid; r >= 1; r--){ rounds.push(r); }
 
@@ -3908,12 +3938,13 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     lpChips.innerHTML = chips;
 
     var list = rounds.map(function(r){ return { rid:r, n:countOf[r] || 0 }; })
+                     .filter(function(st){ return st.n > 0; })          /* 空场次不占版面 */
                      .filter(function(st){ return lpPick === 'all' || st.rid === lpPick; });
     var html = '';
     list.forEach(function(st){
       html += '<div class="lp-group"><div class="lp-gh"><span>第 ' + st.rid + ' 场'
             + (st.rid === curRid ? ' · 进行中' : '') + '</span><i>' + st.n + ' 次</i></div><ul class="log">';
-      state.history.filter(function(h){ return (h.rid || 1) === st.rid; })
+      hist.filter(function(h){ return (h.rid || 1) === st.rid; })
         .forEach(function(h){
           html += '<li><span class="hu">' + esc(h.user || '未填写') + '</span>'
                 + '<span class="hm">' + esc(modeLabel(h.mode)) + '</span>'
@@ -3922,11 +3953,15 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
         });
       html += '</ul></div>';
     });
-    lpBody.innerHTML = html || '<div class="lp-empty">本场还没有记录</div>';
+    lpBody.innerHTML = html || '<div class="lp-empty">'
+      + (lpPick === 'all' ? '还没有抽奖记录' : '本场还没有记录') + '</div>';
   }
 
-  function openLp(){
+  function openLp(mode, fromSheet){
     lpPick = 'all';
+    lpMode = mode || null;
+    lpHomeMode = mode || null;
+    lpFromSheet = !!fromSheet;
     lpOpen = true;
     lpPage.hidden = false;
     lpMask.hidden = false;
@@ -3939,14 +3974,24 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
   function closeLp(){
     if(!lpOpen) return;
     lpOpen = false;
+    var backToSheet = lpFromSheet;
+    lpFromSheet = false;
     lpPage.classList.remove('open');
     lpMask.classList.remove('open');
     setTimeout(function(){
-      if(!lpOpen){ lpPage.hidden = true; lpMask.hidden = true; }
+      if(!lpOpen){
+        lpPage.hidden = true;
+        lpMask.hidden = true;
+        if(backToSheet) openSheet();   /* 从设置来的：回到设置页面 */
+      }
     }, 260);
   }
 
-  $('openLogPage').addEventListener('click', function(){ closeSheet(); setTimeout(openLp, 120); });
+  /* 设置里进：一步直达，看完关掉回设置 */
+  $('openLogPage').addEventListener('click', function(){
+    closeSheet();
+    setTimeout(function(){ openLp(null, true); }, 120);
+  });
   $('lpClose').addEventListener('click', closeLp);
   lpMask.addEventListener('click', closeLp);
   lpChips.addEventListener('click', function(e){
@@ -3957,9 +4002,13 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
   });
   $('lpCopy').addEventListener('click', function(){
     var rid = lpPick === 'all' ? null : lpPick;
-    var rows = state.history.filter(function(h){ return rid === null || (h.rid || 1) === rid; });
+    var rows = state.history.filter(function(h){
+      if(lpMode && h.mode !== lpMode) return false;
+      return rid === null || (h.rid || 1) === rid;
+    });
     if(!rows.length){ resultEl.innerHTML = '<span>还没有记录可复制</span>'; return; }
-    var lines = ['班级抽奖记录（' + (rid === null ? '全部' : '第 ' + rid + ' 场') + '，共 ' + rows.length + ' 次）'];
+    var lines = ['班级抽奖记录（' + (lpMode ? modeLabel(lpMode) + ' · ' : '')
+               + (rid === null ? '全部' : '第 ' + rid + ' 场') + '，共 ' + rows.length + ' 次）'];
     rows.forEach(function(h, i){
       lines.push((i + 1) + '. ' + h.time + '  ' + (h.user || '未填写') + '  '
                + (h.mode ? '[' + modeLabel(h.mode) + '] ' : '') + h.name);
@@ -3986,69 +4035,20 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
 
   function renderLog(){
     var rid = state.roundId || 1;
-    var cur = state.history.filter(function(h){ return (h.rid || 1) === rid; });
-    if(!cur.length){
-      /* 本场还没人抽：整块留空 */
-      logEl.innerHTML = '';
-      logCount.textContent = '';
-      renderCount();
-      clearWrap.style.display = 'none';
-      return;
-    }
-    var LIMIT = 6;
-    var html = '';
-    cur.slice(0, LIMIT).forEach(function(h){
-      html += '<li><span class="hu">' + esc(h.user || '未填写') + '</span>'
-            + '<span class="hm">' + esc(modeLabel(h.mode)) + '</span>'
-            + '<span class="hn">' + esc(h.name) + '</span>'
-            + '<span class="ht">' + esc(h.time) + '</span></li>';
-    });
-    logEl.innerHTML = html;
+    var mine = state.history.filter(function(h){ return h.mode === state.mode; });
+    var cur = mine.filter(function(h){ return (h.rid || 1) === rid; });
     if(lpOpen) renderLp();
-    logCount.textContent = '本场 ' + cur.length + ' 次'
-      + (cur.length > LIMIT ? ' · 显示最近 ' + LIMIT + ' 条' : '');
-    clearWrap.style.display = state.history.length ? 'flex' : 'none';
+    logCount.textContent = cur.length
+      ? '本场 ' + cur.length + ' 次'
+      : (mine.length ? '本玩法 ' + mine.length + ' 次' : '暂无');
     renderCount();
   }
 
-  $('clearBtn').addEventListener('click', function(){
-    armConfirm(this, '清空记录', function(){
-      state.history = [];
-      state.roundId = (state.roundId || 1) + 1;
-      save();
-      renderLog();
-      resultEl.innerHTML = '<span>记录已清空</span>';
-    });
-  });
-
-  $('copyBtn').addEventListener('click', function(){
-    if(!state.history.length){
-      resultEl.innerHTML = '<span>还没有记录可复制</span>';
-      return;
-    }
-    var lines = ['班级抽奖记录（共 ' + state.history.length + ' 次）'];
-    state.history.forEach(function(h, i){
-      lines.push((i + 1) + '. ' + h.time + '  ' + (h.user || '未填写') + '  '
-               + (h.mode ? '[' + modeLabel(h.mode) + '] ' : '') + h.name);
-    });
-    var txt = lines.join('\n');
-    function done(ok){
-      resultEl.innerHTML = ok
-        ? '<span>已复制 ' + state.history.length + ' 条记录，可直接粘贴到群里</span>'
-        : '<span>复制失败，可长按下方文字手动选中</span>';
-      if(!ok){
-        var ta = document.createElement('textarea');
-        ta.value = txt;
-        ta.style.cssText = 'width:100%;height:90px;margin-top:8px;font-size:12px';
-        resultEl.appendChild(ta);
-        ta.focus(); ta.select();
-      }
-    }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ done(false); });
-    }else{
-      done(false);
-    }
+  /* 抽奖记录：主页面只留入口，点开进独立整页 */
+  function openLogEntry(){ openLp(state.mode, false); }
+  $('logBox').addEventListener('click', openLogEntry);
+  $('logBox').addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openLogEntry(); }
   });
 
   /* 需要谨慎的操作：第一次点击变成「再点一次确认」 */
@@ -4183,7 +4183,9 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     b.addEventListener('click', closePage);
   });
   document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape') closeSheet();
+    if(e.key !== 'Escape') return;
+    if(lpOpen){ closeLp(); return; }
+    closeSheet();
   });
 
   userInput.addEventListener('input', function(){ hideNextBar(); renderCount(); });
