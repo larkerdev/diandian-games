@@ -1359,7 +1359,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     </summary>
     <ol class="rules-list">
       <li><span class="rn">1</span><span class="rt"><b>份数＝中奖名额</b>每项奖品右侧数字是剩余份数，抽中扣 1 份，扣到 0 为止。</span></li>
-      <li><span class="rn">2</span><span class="rt"><b>抽完了也不消失</b>份数为 0 的项照样占一格，抽到只显示“很遗憾，你来晚了，没有库存了”，不扣份数；点该行“＋”可补 1 份。</span></li>
+      <li><span class="rn">2</span><span class="rt"><b>抽完了也不消失</b>份数为 0 的项照样占一格，抽到按「未中奖」处理（不提示库存），不扣份数；点该行“＋”可补 1 份。</span></li>
       <li><span class="rn">3</span><span class="rt"><b>可自己设空位</b>名字带“谢谢参与／再来一次／未中奖”的项算空位，抽到只提示“差一点”，永不扣份数；想降低中奖率就多加几项。</span></li>
       <li><span class="rn">4</span><span class="rt"><b>数量固定</b>刮刮乐、盲盒、金蛋固定 9 格（九宫格），只取前 9 项奖品参与，不足 9 项时用「谢谢参与」补齐；竹签根数、转盘格数等于奖品项数；每轮里每项最多出现一次；老虎机三列最终停在同一个奖品上。</span></li>
       <li><span class="rn">5</span><span class="rt"><b>开奖全部公开</b>刮刮乐、竹签、盲盒、金蛋选定后，其余同一时间全部揭开（砸开），并在下方逐条列出“几号 · 什么奖品”；摇签筒只公开摇出的那一根，其余签保持不公开。</span></li>
@@ -2058,7 +2058,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     var total = 0, ws = [];
     for(var i=0;i<ps.length;i++){
       var w = Math.max(0, Number(ps[i].count) || 0);
-      if(w <= 0) w = 1;   /* 份数为 0 也保留在盘面上，抽到只是提示没库存 */
+      if(w <= 0) w = 1;   /* 份数为 0 也保留在盘面上，抽到按未中奖处理 */
       ws.push(w); total += w;
     }
     if(total <= 0) return -1;
@@ -2392,12 +2392,22 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
       beep(300, 0.16, 'sine', 0.05);
       return;
     }
-    if(!isBlank && stock <= 0){
-      resultEl.innerHTML = '<div class="win-txt">😢 ' + (activeUser ? esc(activeUser) + ' ' : '') + '很遗憾<br><em>你来晚了，没有库存了</em></div>';
-      beep(260, 0.2, 'sine', 0.05);
-    }else if(isBlank){
+    if(isBlank){
       resultEl.innerHTML = '<div class="win-txt">😅 ' + (activeUser ? esc(activeUser) + ' ' : '') + '差一点<br><em>' + esc(name) + '</em></div>';
       beep(300, 0.18, 'sine', 0.05);
+    }else if(stock <= 0){
+      /* 份数已抽完的项：按未中奖处理，不暴露库存状态 */
+      var missTips = [
+        '下次再来呀，好运正在排着队呢',
+        '别灰心，下一位说不定就是你',
+        '就差了那么一点点，运气正在攒',
+        '继续努力，好运气马上就到',
+        '再来一次，说不定就中了',
+        '没中也笑一个，下次准有你'
+      ];
+      var missTip = missTips[Math.floor(Math.random() * missTips.length)];
+      resultEl.innerHTML = '<div class="win-txt">😢 ' + (activeUser ? esc(activeUser) + ' ' : '') + '这次没中上<br><em>未中奖 · ' + missTip + '</em></div>';
+      beep(260, 0.2, 'sine', 0.05);
     }else{
       resultEl.innerHTML = '<div class="win-txt">🎉 ' + (activeUser ? '恭喜 ' + esc(activeUser) : '恭喜获得') + '<br><em>' + esc(name) + '</em></div>';
       burst();
@@ -2414,7 +2424,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     }
 
     state.history.unshift({
-      name: (!isBlank && stock <= 0) ? name + '（无库存）' : name,
+      name: (isBlank || stock <= 0) ? '未中奖' : name,
       user: activeUser || '未填写',
       mode: state.mode,
       rid: state.roundId || 1,
@@ -3296,7 +3306,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
       if(c <= 0){
         span.textContent = '＋';
         span.className = 'pct zero';
-        span.title = '份数已抽完，抽到只会提示没有库存；点这里补 1 份';
+        span.title = '份数已抽完，抽到按未中奖处理；点这里补 1 份';
         rows[i].classList.add('exhausted');
       }else{
         var pct = denom > 0 ? c / denom * 100 : 0;
