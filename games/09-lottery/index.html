@@ -1124,9 +1124,13 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
 
 /* 奖品列表 */
 .plist{ display:flex; flex-direction:column; gap:8px; }
-.prow{
-  display:grid; grid-template-columns:22px 1fr 60px 44px 28px; gap:6px; align-items:center;
-}
+.prow{ padding:8px 0; border-bottom:1px solid rgba(255,255,255,.06); }
+.prow:last-child{ border-bottom:0; }
+.p-l1{ display:grid; grid-template-columns:18px 1fr 44px 24px; gap:6px; align-items:center; }
+.p-l2{ display:flex; gap:14px; margin-top:7px; padding-left:24px; }
+.num-box{ display:flex; align-items:center; gap:6px; }
+.num-box i{ font-style:normal; font-size:11px; color:var(--muted); opacity:.8; letter-spacing:.2px; white-space:nowrap; flex:0 0 auto; }
+.num-box input{ width:58px; height:32px; padding:0 4px; text-align:center; font-variant-numeric:tabular-nums; }
 .idx{ font-size:12px; color:var(--muted); text-align:center; font-variant-numeric:tabular-nums; }
 .prow input{
   width:100%; font:inherit; font-size:14px; color:var(--text);
@@ -1134,7 +1138,8 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
   padding:9px 10px; outline:none; transition:border-color .15s ease;
 }
 .prow input:focus{ border-color:var(--accent); }
-.prow input.ct{ text-align:center; padding:9px 4px; font-variant-numeric:tabular-nums; }
+.prow input.cfg{ background:rgba(124,58,237,.12); }
+.prow .pct{ font-size:11.5px; text-align:center; }
 .prow .pct{ font-size:12px; color:var(--muted); text-align:right; font-variant-numeric:tabular-nums; }
 .prow .pct.zero{
   color:var(--accent); font-weight:900; font-size:14px; cursor:pointer; text-align:center;
@@ -1559,7 +1564,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
       <b class="page-title">奖品设置</b>
     </div>
     <div class="page-body">
-  <div class="set-tip">数字＝剩余份数；填 0 表示这份奖发完了——它仍留在奖池和盘面上，但概率为 0，永远不会被抽中。底部「兜底奖品」是系统内置的一项（可改名、数量不限、永不消耗），只在所有奖品都发完时生效。刮刮乐/盲盒/金蛋固定 9 格，不足自动补空位</div>
+  <div class="set-tip"><b>配置</b>＝决定中奖概率的份数（抽奖不会改它）；<b>剩余</b>＝当前库存（抽中扣 1）。剩余扣到 0 时，这一项虽然还写着概率，实际抽不到，那部分概率自动转给兜底奖品。底部「兜底奖品」可改名、数量不限、永不消耗。刮刮乐/盲盒/金蛋固定 9 格，不足自动补空位</div>
   <div class="plist" id="plist"></div>
   <div class="lib-pick">
     <select id="libSelect" aria-label="推荐奖品">
@@ -3393,12 +3398,18 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     var html = '';
     real.forEach(function(p){
       var c = Math.max(0, Number(p.count) || 0);
+      var f = fullOf(p);
       html += '<div class="prow' + (c <= 0 ? ' exhausted' : '') + '" data-pid="' + p.pid + '">'
-        + '<span class="idx">' + (real.indexOf(p) + 1) + '</span>'
-        + '<input class="nm" list="prizeLib" maxlength="20" value="' + esc(p.name) + '" placeholder="奖品名称">'
-        + '<input class="ct" type="number" min="0" max="999" step="1" value="' + c + '" title="剩余份数">'
-        + '<span class="pct">—</span>'
-        + '<button class="del" type="button" title="删除">✕</button>'
+        + '<div class="p-l1">'
+        +   '<span class="idx">' + (real.indexOf(p) + 1) + '</span>'
+        +   '<input class="nm" list="prizeLib" maxlength="20" value="' + esc(p.name) + '" placeholder="奖品名称">'
+        +   '<span class="pct">—</span>'
+        +   '<button class="del" type="button" title="删除">✕</button>'
+        + '</div>'
+        + '<div class="p-l2">'
+        +   '<label class="num-box"><i>配置</i><input class="cfg" type="number" min="0" max="999" step="1" value="' + f + '" title="配置数量＝决定中奖概率的份数，抽奖不会改变它"></label>'
+        +   '<label class="num-box"><i>剩余</i><input class="ct" type="number" min="0" max="999" step="1" value="' + c + '" title="当前剩余库存：抽中扣 1，扣到 0 时实际抽不到"></label>'
+        + '</div>'
         + '</div>';
     });
     if(!real.length){
@@ -3434,7 +3445,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
         var pct = denom > 0 ? fullOf(p) / denom * 100 : 0;
         span.textContent = (pct >= 10 ? pct.toFixed(0) : pct.toFixed(1)) + '%';
         span.className = 'pct';
-        span.title = isBlankName(p.name) ? '这是空位，抽到不扣份数' : '当前中奖概率';
+        span.title = isBlankName(p.name) ? '这是空位，抽到不扣份数' : '按配置数量算的中奖概率；剩余为 0 时实际抽不到';
         rows[i].classList.remove('exhausted');
       }
     }
@@ -3499,11 +3510,12 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     if(!p) return;
     if(t.classList.contains('nm')){
       p.name = t.value;
+    }else if(t.classList.contains('cfg')){
+      var fv = Math.max(0, Math.floor(Number(t.value) || 0));
+      p.full = fv;                      /* 只改配置份额（概率），不动剩余库存 */
     }else if(t.classList.contains('ct')){
       var cv = Math.max(0, Math.floor(Number(t.value) || 0));
-      if(isThanksItem(p)){ return; }   /* 兜底奖品数量不限，不参与编辑 */
-      p.count = cv;
-      p.full = cv;                      /* 改份数＝重新设定份额 */
+      p.count = cv;                     /* 只改剩余库存，不动配置份额（概率） */
     }
     updatePct();
     scheduleWheel();
@@ -3534,7 +3546,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
       var p = findByPid(pid);
       if(p){
         p.count = Math.max(0, Number(p.count) || 0) + 1;
-        if(fullOf(p) < p.count) p.full = p.count;
+        if(fullOf(p) < 1) p.full = p.count;
         save();
         renderPrizes();
         scheduleWheel();
@@ -3610,14 +3622,14 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
       return;
     }
     armConfirm(this, '重置份数', function(){
-      state.prizes.forEach(function(p){ p.count = 1; if(!isThanksItem(p)) p.full = 1; });
+      state.prizes.forEach(function(p){ if(!isThanksItem(p)){ p.count = Math.max(1, fullOf(p)); } });
       state.roundId = (state.roundId || 1) + 1;
       save();
       renderPrizes();
       scheduleWheel();
       if(state.mode === 'slot') renderReelStatic();
       refreshRound();
-      resultEl.innerHTML = '<span>已重置：' + state.prizes.length + ' 项奖品各恢复 1 份</span>';
+      resultEl.innerHTML = '<span>已重置：剩余库存已按各自配置数量填满</span>';
       beep(760, 0.08, 'sine', 0.05);
       setTimeout(function(){ beep(1020, 0.09, 'sine', 0.05); }, 90);
     });
