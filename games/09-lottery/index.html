@@ -682,6 +682,15 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
 .switch-row input:checked + .sw-track::after{ transform:translateX(18px); }
 
 .num-row{ display:flex; align-items:center; gap:12px; }
+/* 标签在上、控件整行在下 */
+.stack-row{ display:block; }
+.stack-row .sw-label{ margin-bottom:9px; }
+.stack-row input{
+  display:block; width:100%; box-sizing:border-box; font:inherit; font-size:14px;
+  color:var(--text); background:var(--panel2); border:1px solid var(--border);
+  border-radius:12px; padding:12px 13px; outline:none;
+}
+.stack-row input:focus{ border-color:var(--accent); }
 .num-row input{
   flex:0 0 auto; width:62px; text-align:center; font:inherit; font-size:15px; font-weight:900;
   color:var(--text); background:var(--panel2); border:1px solid var(--border);
@@ -814,7 +823,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
 .egg-box.glyph-on .wm-egg{ display:none; }
 /* 水印设置控件 */
 #wmInput{ width:118px; text-align:center; }
-#eggCharInput{ width:118px; text-align:center; }
+#eggCharInput{ width:100%; text-align:left; letter-spacing:2px; font-size:15px; }
 .wm-style{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-top:10px; font-size:12.5px; color:var(--muted); }
 .wm-cell{ display:flex; align-items:center; gap:7px; }
 .wm-cell input[type="color"]{
@@ -1211,6 +1220,10 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
   background:rgba(255,255,255,.05); border-radius:6px; padding:1px 0;
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
+.log .ns{
+  font-style:normal; font-size:10px; font-weight:600; letter-spacing:0;
+  color:var(--muted); opacity:.5; margin-left:4px; vertical-align:1px;
+}
 .log .hn{ font-weight:700; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .log .ht{ flex:0 0 42px; width:42px; text-align:right; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
 .log .empty{ color:var(--muted); border:0; justify-content:center; padding:18px 0; font-size:13px; }
@@ -1490,7 +1503,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     </div>
     <div class="page-body">
         <div class="set-tip">砸金蛋时每个蛋面显示「拼音 + 生字 + 常用词」，砸开前给学生认；开关在金蛋页右上角。</div>
-        <label class="num-row">
+        <label class="stack-row">
           <span class="sw-label"><b>要认的字</b><i>最多 9 个字，一蛋一个字，不足会循环；留空用内置生字库</i></span>
           <input id="eggCharInput" type="text" maxlength="9" autocomplete="off" placeholder="如：踌躇满志">
         </label>
@@ -2425,6 +2438,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
 
     state.history.unshift({
       name: (isBlank || stock <= 0) ? '未中奖' : name,
+      ns: (!isBlank && stock <= 0) ? 1 : 0,   /* 仅记录内部标记：该项份数已抽完，屏幕上不显示库存 */
       user: activeUser || '未填写',
       mode: state.mode,
       rid: state.roundId || 1,
@@ -3665,7 +3679,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
         .forEach(function(h){
           html += '<li><span class="hu">' + esc(h.user || '未填写') + '</span>'
                 + '<span class="hm">' + esc(modeLabel(h.mode)) + '</span>'
-                + '<span class="hn">' + esc(h.name) + '</span>'
+                + '<span class="hn">' + esc(h.name) + nsTag(h) + '</span>'
                 + '<span class="ht">' + esc(h.time) + '</span></li>';
         });
       html += '</ul></div>';
@@ -3732,6 +3746,11 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     });
   });
 
+  /* 份数已抽完的“未中奖”：记录里留一枚极淡标记，只有凑近看才知道是库存空了 */
+  function nsTag(h){
+    return h && h.ns ? '<i class="ns" title="该项份数已抽完，按未中奖处理">·已抽完</i>' : '';
+  }
+
   function renderLog(){
     var rid = state.roundId || 1;
     var cur = state.history.filter(function(h){ return (h.rid || 1) === rid; });
@@ -3748,7 +3767,7 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     cur.slice(0, LIMIT).forEach(function(h){
       html += '<li><span class="hu">' + esc(h.user || '未填写') + '</span>'
             + '<span class="hm">' + esc(modeLabel(h.mode)) + '</span>'
-            + '<span class="hn">' + esc(h.name) + '</span>'
+            + '<span class="hn">' + esc(h.name) + nsTag(h) + '</span>'
             + '<span class="ht">' + esc(h.time) + '</span></li>';
     });
     logEl.innerHTML = html;
