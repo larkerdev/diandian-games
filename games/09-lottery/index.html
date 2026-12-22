@@ -519,16 +519,88 @@ body[data-nav="hide"].nav-open .tabs{ display:flex; }
   margin-left:auto; width:30px; height:30px; border-radius:10px; cursor:pointer;
   background:var(--panel2); border:1px solid var(--border); color:var(--text); font-size:13px;
 }
-.set-block{ border-top:1px dashed var(--border); }
+.set-group{
+  display:flex; align-items:center; gap:9px; margin:18px 0 8px; padding-left:2px;
+  font-size:11px; font-weight:900; letter-spacing:1.2px; color:var(--muted);
+}
+.set-group:first-child{ margin-top:2px; }
+.set-group::after{ content:''; flex:1; height:1px; background:var(--border); }
+.sub-title{
+  margin:14px 0 7px; font-size:11.5px; font-weight:800; letter-spacing:.6px; color:var(--muted);
+}
+.set-block{ border-top:1px solid var(--border); }
 .set-block:first-child{ border-top:0; }
+.set-head .sum{
+  margin-left:auto; font-size:11.5px; font-weight:600; color:var(--muted);
+  max-width:52%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.set-head .sum:empty{ display:none; }
+.danger-zone{
+  margin-top:18px; border:1px dashed rgba(255,110,128,.42); border-radius:14px;
+  padding:0 12px; background:rgba(255,110,128,.05);
+}
+/* 列表行（点进去是详情页） */
+.set-card{
+  background:var(--panel2); border:1px solid var(--border); border-radius:15px;
+  overflow:hidden; margin-bottom:2px; box-shadow:0 2px 10px rgba(0,0,0,.10);
+}
+body[data-theme="candy"] .set-card{ background:#ffe1ef; border-color:#ffbcd9; box-shadow:0 3px 12px rgba(214,51,132,.10); }
+body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2; }
+.set-row{
+  width:100%; display:flex; align-items:center; gap:8px; padding:15px 13px;
+  background:none; border:0;
+  font:inherit; color:var(--text); font-size:14px; font-weight:800; letter-spacing:.3px;
+  text-align:left; cursor:pointer;
+}
+.set-card .set-row + .set-row{ border-top:1px solid var(--border); }
+.set-row .sum{ margin-left:auto; font-size:11.5px; font-weight:600; color:var(--muted); max-width:52%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.set-row .chev{ font-size:15px; color:var(--muted); line-height:1; }
+.set-row:active{ opacity:.7; }
+.set-row.danger-row{ color:#ff8f9a; margin-top:20px; border:1px dashed rgba(255,110,128,.42); border-radius:15px; padding:14px 13px; background:rgba(255,110,128,.05); }
+/* 详情页 */
+.sheet-page{ display:none; }
+.sheet.sub .sheet-body{ display:none; }
+.sheet.sub .sheet-page.on{ display:block; }
+.sheet.sub #sheetTitle{ display:none; }
+/* 详情页：✕ 浮到右上，标题独占一行居中 */
+.sheet.sub .sheet-head{ position:absolute; top:8px; right:12px; padding:0; margin:0; background:none; z-index:4; }
+.sheet.sub .sheet-page .page-head{ padding-right:44px; }
+.page-head{
+  position:sticky; top:0; z-index:2;
+  display:flex; align-items:center; justify-content:center;
+  padding:10px 0 12px; background:var(--solid, var(--panel)); border-bottom:1px solid var(--border);
+  margin-bottom:12px;
+}
+.page-head .page-title{
+  font-size:15px; font-weight:900; letter-spacing:.6px; text-align:center;
+}
+.page-back{
+  position:absolute; left:0; top:50%; transform:translateY(-50%);
+  font:inherit; font-size:13px; font-weight:800; color:var(--accent);
+  background:none; border:0; padding:6px 2px; cursor:pointer;
+}
+.page-body{ padding-bottom:6px; }
+/* 列表行：每一项都点进独立详情页 */
+.set-row .sum{ text-align:right; }
+/* 折叠区内的行间距统一，避免两行标签贴在一起 */
+.set-fold > * + .num-row,
+.set-fold > * + .switch-row{ margin-top:14px; }
+.set-fold > .btn-ghost.wide{ margin-top:14px; }
+.set-fold > .set-note{ margin-top:10px; }
 .set-head{
-  width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px;
   padding:13px 2px; background:none; border:0; cursor:pointer; font-family:inherit;
   color:var(--text); font-size:14px; font-weight:800; letter-spacing:.3px;
 }
 .set-head .arw{ font-size:10px; color:var(--muted); transition:transform .22s; }
 .set-block.open .set-head .arw{ transform:rotate(180deg); }
 .set-fold{ display:none; padding:0 0 14px; }
+.page-body > * + .num-row,
+.page-body > * + .switch-row{ margin-top:14px; }
+.page-body > .btn-ghost.wide,
+.page-body > * + .btn-ghost.wide{ margin-top:14px; }
+.page-body > .set-note{ margin-top:10px; }
+.page-body > * + .set-tip{ margin-top:14px; }
 .set-block.open .set-fold{ display:block; }
 .set-title{ display:flex; align-items:baseline; gap:8px; font-size:14px; font-weight:800; margin-bottom:10px; }
 
@@ -1334,30 +1406,72 @@ body[data-nav="hide"].nav-open .tabs{ display:flex; }
 <div class="sheet-mask" id="sheetMask" hidden></div>
 <section class="sheet" id="sheet" hidden aria-label="设置面板">
   <div class="sheet-head">
-    <h2>设置</h2>
+    <h2 id="sheetTitle">设置</h2>
     <button class="sheet-x" id="sheetClose" aria-label="关闭设置">✕</button>
   </div>
-  <div class="sheet-body">
-    <div class="set-block" data-fold>
-      <button class="set-head" type="button"><span>主题风格</span><span class="arw">▾</span></button>
-      <div class="set-fold">
+  <div class="sheet-body" id="sheetList">
+    <div class="set-group">外观</div>
+    <div class="set-card">
+    <button class="set-row" type="button" data-page="pageTheme">
+      <span>主题与导航</span><span class="sum" id="sumTheme"></span><span class="chev">›</span>
+    </button>
+    <button class="set-row" type="button" data-page="pageWm">
+      <span>水印</span><span class="sum" id="sumWm"></span><span class="chev">›</span>
+    </button>
+    <button class="set-row" type="button" data-page="pageChar">
+      <span>金蛋识字</span><span class="sum" id="sumChar"></span><span class="chev">›</span>
+    </button>
+    </div>
+
+    <div class="set-group">抽奖规则</div>
+    <div class="set-card">
+    <button class="set-row" type="button" data-page="pageRule">
+      <span>抽奖人与次数</span><span class="sum" id="sumRule"></span><span class="chev">›</span>
+    </button>
+    </div>
+
+    <div class="set-group">奖品与记录</div>
+    <div class="set-card">
+    <button class="set-row" type="button" data-page="pagePrize" id="openPrizePage">
+      <span>奖品设置</span><span class="sum" id="sumPrize"></span><span class="chev">›</span>
+    </button>
+    <button class="set-row" type="button" data-page="pageLog">
+      <span>抽奖记录</span><span class="sum" id="sumLog"></span><span class="chev">›</span>
+    </button>
+    </div>
+
+    <button class="set-row danger-row" type="button" data-page="pageFactory" id="openFactoryPage">
+      <span>恢复初始数据</span><span class="chev">›</span>
+    </button>
+  </div>
+
+  <section class="sheet-page" id="pageTheme" aria-label="主题与导航">
+    <div class="page-head">
+      <button class="page-back" type="button" id="themeBack" aria-label="返回设置">‹ 返回</button>
+      <b class="page-title">主题与导航</b>
+    </div>
+    <div class="page-body">
         <div class="theme-grid" id="themes">
           <button class="tchip" data-theme="neon" style="--sw:linear-gradient(135deg,#a78bfa,#22d3ee)"><i></i><span>霓虹夜色</span></button>
           <button class="tchip" data-theme="festive" style="--sw:linear-gradient(135deg,#ffd166,#c1121f)"><i></i><span>喜庆红金</span></button>
           <button class="tchip" data-theme="candy" style="--sw:linear-gradient(135deg,#ff9ecd,#8ee5f0)"><i></i><span>糖果清爽</span></button>
           <button class="tchip" data-theme="ink" style="--sw:linear-gradient(135deg,#e8d18a,#1b1b1e)"><i></i><span>黑金极简</span></button>
         </div>
+        <div class="sub-title">顶部玩法栏</div>
         <div class="nav-opts" id="navOpts">
-          <button type="button" class="nopt" data-nav="pill"><b>细条</b><i>只显当前玩法，点开再选</i></button>
-          <button type="button" class="nopt" data-nav="full"><b>常显</b><i>7 个玩法一直露出</i></button>
-          <button type="button" class="nopt" data-nav="hide"><b>隐藏</b><i>右边缘小把手唤出</i></button>
+          <button type="button" class="nopt" data-nav="pill"><b>细条</b><i>只显当前玩法</i></button>
+          <button type="button" class="nopt" data-nav="full"><b>常显</b><i>7 个一直露出</i></button>
+          <button type="button" class="nopt" data-nav="hide"><b>隐藏</b><i>右边缘把手唤出</i></button>
         </div>
-      </div>
     </div>
+  </section>
 
-    <div class="set-block" data-fold>
-      <button class="set-head" type="button"><span>水印</span><span class="arw">▾</span></button>
-      <div class="set-fold">
+  <section class="sheet-page" id="pageWm" aria-label="水印">
+    <div class="page-head">
+      <button class="page-back" type="button" id="wmBack" aria-label="返回设置">‹ 返回</button>
+      <b class="page-title">水印</b>
+    </div>
+    <div class="page-body">
         <label class="num-row">
           <span class="sw-label"><b>水印文字</b><i>最多 5 个字，留空不显示；会印在转盘、签筒、金蛋等道具上</i></span>
           <input id="wmInput" type="text" maxlength="5" placeholder="如：七班" autocomplete="off">
@@ -1366,89 +1480,97 @@ body[data-nav="hide"].nav-open .tabs{ display:flex; }
           <label class="wm-cell"><span>颜色</span><input id="wmColor" type="color" value="#ffffff"></label>
           <label class="wm-cell wm-range"><span>透明度</span><input id="wmAlpha" type="range" min="5" max="60" step="5" value="22"><b id="wmAlphaVal">22%</b></label>
         </div>
-      </div>
     </div>
+  </section>
 
-    <div class="set-block" data-fold>
-      <button class="set-head" type="button"><span>金蛋识字</span><span class="arw">▾</span></button>
-      <div class="set-fold">
-        <div class="set-tip">砸金蛋时每个蛋面中间显示一个字，砸开前给学生认；开关在金蛋页右上角。</div>
+  <section class="sheet-page" id="pageChar" aria-label="金蛋识字">
+    <div class="page-head">
+      <button class="page-back" type="button" id="charBack" aria-label="返回设置">‹ 返回</button>
+      <b class="page-title">金蛋识字</b>
+    </div>
+    <div class="page-body">
+        <div class="set-tip">砸金蛋时每个蛋面显示「拼音 + 生字 + 常用词」，砸开前给学生认；开关在金蛋页右上角。</div>
         <label class="num-row">
           <span class="sw-label"><b>要认的字</b><i>最多 9 个字，一蛋一个字，不足会循环；留空用内置生字库</i></span>
           <input id="eggCharInput" type="text" maxlength="9" autocomplete="off" placeholder="如：踌躇满志">
         </label>
-      </div>
     </div>
+  </section>
 
-    <div class="set-block" data-fold>
-      <button class="set-head" type="button"><span>抽奖人</span><span class="arw">▾</span></button>
-      <div class="set-fold">
+  <section class="sheet-page" id="pageRule" aria-label="抽奖人与次数">
+    <div class="page-head">
+      <button class="page-back" type="button" id="ruleBack" aria-label="返回设置">‹ 返回</button>
+      <b class="page-title">抽奖人与次数</b>
+    </div>
+    <div class="page-body">
         <label class="switch-row">
           <span class="sw-label"><b>抽奖人必填</b><i>开奖前必须先填学号或昵称</i></span>
           <input type="checkbox" id="reqUserToggle" checked>
           <span class="sw-track"></span>
         </label>
-      </div>
-    </div>
-
-    <div class="set-block" data-fold>
-      <button class="set-head" type="button"><span>抽奖次数</span><span class="arw">▾</span></button>
-      <div class="set-fold">
         <label class="num-row">
           <span class="sw-label"><b>同一人最多抽几次</b><i>本轮内超过次数会被拦住；抽中「再来一次」不占次数</i></span>
           <input id="limitInput" type="number" min="1" max="10" step="1" value="1" inputmode="numeric">
         </label>
         <button class="btn-ghost wide" id="newRoundBtn">开始新一轮（清零次数）</button>
         <div class="set-note" id="roundNote"></div>
-      </div>
     </div>
+  </section>
 
-    <div class="set-block" data-fold>
-      <button class="set-head" type="button"><span>奖品设置</span><span class="arw">▾</span></button>
-      <div class="set-fold">
-        <div class="set-tip">数字＝剩余份数。想让转盘有「谢谢参与」，直接加一项就行。刮刮乐/盲盒/金蛋固定 9 格，不够 9 项自动补「谢谢参与」</div>
-        <div class="plist" id="plist"></div>
-        <div class="lib-pick">
-          <select id="libSelect" aria-label="推荐奖品">
-            <option value="">从推荐奖品里选一项添加…</option>
-          </select>
-          <button class="btn-ghost" id="libAdd">添加</button>
-        </div>
-        <div class="plist-foot">
-          <button class="btn-ghost" id="addBtn">＋ 自定义奖品</button>
-          <button class="btn-ghost" id="refillBtn">重置份数</button>
-          <button class="btn-ghost" id="resetBtn">恢复默认</button>
-        </div>
-        <datalist id="prizeLib"></datalist>
-      </div>
+  <section class="sheet-page" id="pageLog" aria-label="抽奖记录">
+    <div class="page-head">
+      <button class="page-back" type="button" id="logBack" aria-label="返回设置">‹ 返回</button>
+      <b class="page-title">抽奖记录</b>
     </div>
-
-    <div class="set-block" data-fold>
-      <button class="set-head" type="button"><span>抽奖记录</span><span class="arw">▾</span></button>
-      <div class="set-fold">
+    <div class="page-body">
         <div class="set-note">全部记录按场次归档，可查看、按场次筛选、复制。</div>
         <button class="btn-ghost wide" id="openLogPage">查看全部抽奖记录 ›</button>
-      </div>
     </div>
+  </section>
 
-    <div class="set-block" data-fold>
-      <button class="set-head" type="button"><span>恢复初始数据</span><span class="arw">▾</span></button>
-      <div class="set-fold">
-        <div class="set-note">勾选要恢复的项，默认全选。记录与场次可分开处理。</div>
-        <div class="fx-list" id="fxList">
-          <label class="fx-item"><input type="checkbox" data-fx="prizes" checked><span>奖品清单</span></label>
-          <label class="fx-item"><input type="checkbox" data-fx="limit" checked><span>每人次数</span></label>
-          <label class="fx-item"><input type="checkbox" data-fx="require" checked><span>抽奖人必填</span></label>
-          <label class="fx-item"><input type="checkbox" data-fx="user" checked><span>当前抽奖人</span></label>
-          <label class="fx-item"><input type="checkbox" data-fx="log" checked><span>抽奖记录</span></label>
-          <label class="fx-item"><input type="checkbox" data-fx="rid" checked><span>场次编号</span></label>
-          <label class="fx-item"><input type="checkbox" data-fx="theme" checked><span>主题风格</span></label>
-          <label class="fx-item"><input type="checkbox" data-fx="wm" checked><span>水印·识字</span></label>
-        </div>
-        <button class="btn-ghost wide danger" id="factoryBtn">一键恢复初始数据（8 项）</button>
-      </div>
+  <section class="sheet-page" id="pagePrize" aria-label="奖品设置">
+    <div class="page-head">
+      <button class="page-back" type="button" id="prizeBack" aria-label="返回设置">‹ 返回</button>
+      <b class="page-title">奖品设置</b>
     </div>
+    <div class="page-body">
+  <div class="set-tip">数字＝剩余份数。想让转盘有「谢谢参与」，直接加一项就行。刮刮乐/盲盒/金蛋固定 9 格，不够 9 项自动补「谢谢参与」</div>
+  <div class="plist" id="plist"></div>
+  <div class="lib-pick">
+    <select id="libSelect" aria-label="推荐奖品">
+      <option value="">从推荐奖品里选一项添加…</option>
+    </select>
+    <button class="btn-ghost" id="libAdd">添加</button>
   </div>
+  <div class="plist-foot">
+    <button class="btn-ghost" id="addBtn">＋ 自定义奖品</button>
+    <button class="btn-ghost" id="refillBtn">重置份数</button>
+    <button class="btn-ghost" id="resetBtn">恢复默认</button>
+  </div>
+  <datalist id="prizeLib"></datalist>
+    </div>
+  </section>
+
+  <section class="sheet-page" id="pageFactory" aria-label="恢复初始数据">
+    <div class="page-head">
+      <button class="page-back" type="button" id="factoryBack" aria-label="返回设置">‹ 返回</button>
+      <b class="page-title">恢复初始数据</b>
+    </div>
+    <div class="page-body">
+        <div class="set-note">勾选要恢复的项，默认全选。记录与场次可分开处理。</div>
+  <div class="fx-list" id="fxList">
+    <label class="fx-item"><input type="checkbox" data-fx="prizes" checked><span>奖品清单</span></label>
+    <label class="fx-item"><input type="checkbox" data-fx="limit" checked><span>每人次数</span></label>
+    <label class="fx-item"><input type="checkbox" data-fx="require" checked><span>抽奖人必填</span></label>
+    <label class="fx-item"><input type="checkbox" data-fx="user" checked><span>当前抽奖人</span></label>
+    <label class="fx-item"><input type="checkbox" data-fx="log" checked><span>抽奖记录</span></label>
+    <label class="fx-item"><input type="checkbox" data-fx="rid" checked><span>场次编号</span></label>
+    <label class="fx-item"><input type="checkbox" data-fx="theme" checked><span>主题风格</span></label>
+    <label class="fx-item"><input type="checkbox" data-fx="wm" checked><span>水印·识字</span></label>
+  </div>
+  <button class="btn-ghost wide danger" id="factoryBtn">一键恢复初始数据（8 项）</button>
+    </div>
+  </section>
 </section>
 
 <script>
@@ -3745,6 +3867,7 @@ body[data-nav="hide"].nav-open .tabs{ display:flex; }
   function openSheet(){
     if(sheetOpen) return;
     renderRoundNote();
+    if(typeof updateSums === 'function') updateSums();
     sheetOpen = true;
     sheet.hidden = false;
     sheetMask.hidden = false;
@@ -3756,6 +3879,7 @@ body[data-nav="hide"].nav-open .tabs{ display:flex; }
   }
 
   function closeSheet(){
+    if(typeof closePage === 'function') closePage();
     if(!sheetOpen) return;
     sheetOpen = false;
     sheet.classList.remove('open');
@@ -3774,15 +3898,27 @@ body[data-nav="hide"].nav-open .tabs{ display:flex; }
   sheetMask.addEventListener('click', closeSheet);
 
   /* 设置项折叠：默认全收起，点标题展开 */
-  Array.prototype.forEach.call(sheet.querySelectorAll('.set-block[data-fold]'), function(blk){
-    var head = blk.querySelector('.set-head');
-    head.addEventListener('click', function(){
-      var open = blk.classList.contains('open');
-      Array.prototype.forEach.call(sheet.querySelectorAll('.set-block.open'), function(o){
-        o.classList.remove('open');
-      });
-      if(!open) blk.classList.add('open');
-    });
+  /* 列表项全部点进独立详情页（data-page） */
+
+  /* ===== 设置详情页：列表 → 详情，标题居中，左上返回 ===== */
+  var sheetList = $('sheetList');
+  var sheetPages = sheet.querySelectorAll('.sheet-page');
+  function openPage(id){
+    sheet.classList.add('sub');
+    Array.prototype.forEach.call(sheetPages, function(el){ el.classList.toggle('on', el.id === id); });
+    sheet.scrollTop = 0;
+    updateSums();
+  }
+  function closePage(){
+    sheet.classList.remove('sub');
+    Array.prototype.forEach.call(sheetPages, function(el){ el.classList.remove('on'); });
+    sheet.scrollTop = 0;
+  }
+  Array.prototype.forEach.call(sheetList.querySelectorAll('[data-page]'), function(row){
+    row.addEventListener('click', function(){ openPage(row.getAttribute('data-page')); });
+  });
+  Array.prototype.forEach.call(sheet.querySelectorAll('.page-back'), function(b){
+    b.addEventListener('click', closePage);
   });
   document.addEventListener('keydown', function(e){
     if(e.key === 'Escape') closeSheet();
@@ -3793,6 +3929,31 @@ body[data-nav="hide"].nav-open .tabs{ display:flex; }
   var limitInput = $('limitInput');
   var newRoundBtn = $('newRoundBtn');
   var roundNote = $('roundNote');
+
+  /* 折叠行右侧摘要：不展开也能看到当前状态 */
+  var THEME_NAME = { neon:'霓虹夜色', festive:'喜庆红金', candy:'糖果清爽', ink:'黑金极简' };
+  var NAV_NAME = { pill:'细条', full:'常显', hide:'隐藏' };
+  var sumEls = { theme:$('sumTheme'), wm:$('sumWm'), chr:$('sumChar'), rule:$('sumRule'), prize:$('sumPrize'), log:$('sumLog') };
+  function updateSums(){
+    if(sumEls.theme) sumEls.theme.textContent = (THEME_NAME[state.theme] || '霓虹夜色') + ' · ' + (NAV_NAME[state.navStyle || 'full'] || '常显');
+    if(sumEls.wm) sumEls.wm.textContent = state.watermark ? ('「' + state.watermark + '」 ' + state.wmAlpha + '%') : '未设置';
+    if(sumEls.chr) sumEls.chr.textContent = state.eggCharOn
+      ? ('已开 · ' + (state.eggChars ? ('自定义 ' + state.eggChars.length + ' 字') : '内置字库'))
+      : '关闭';
+    if(sumEls.rule) sumEls.rule.textContent = (state.requireUser ? '必填' : '可选')
+      + ' · 每人 ' + state.perUserLimit + ' 次 · 第 ' + (state.roundId || 1) + ' 场';
+    if(sumEls.prize){
+      var tot = 0;
+      for(var i = 0; i < state.prizes.length; i++) tot += Number(state.prizes[i].count) || 0;
+      sumEls.prize.textContent = state.prizes.length + ' 项 · 共 ' + tot + ' 份';
+    }
+    if(sumEls.log) sumEls.log.textContent = state.history.length + ' 条';
+  }
+  if(sheet){
+    sheet.addEventListener('input', updateSums);
+    sheet.addEventListener('change', updateSums);
+    sheet.addEventListener('click', function(){ requestAnimationFrame(updateSums); });
+  }
 
   function renderRoundNote(){
     var rid = state.roundId || 1;
@@ -4065,6 +4226,7 @@ body[data-nav="hide"].nav-open .tabs{ display:flex; }
   renderRoundNote();
   applyTheme();
   applyNavStyle(false);
+  updateSums();
   renderPrizes();
   renderLog();
   setMode(state.mode, true);
