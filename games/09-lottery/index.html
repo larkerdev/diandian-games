@@ -2778,6 +2778,11 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     if(idx < 0 || idx >= sCards.length) idx = 0;
     sChosen = idx;
     var winner = sCards[idx];
+    winner.prize = ensureWinName(winner.prize);
+    if(winner.el){
+      var pzEl = winner.el.querySelector('.pz');
+      if(pzEl) pzEl.textContent = winner.prize;
+    }
     if(winner.el) winner.el.classList.add('picked');
     winner.open = true;
     if(winner.canvas) winner.canvas.style.opacity = '0';
@@ -2791,11 +2796,6 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     });
 
 
-    winner.prize = ensureWinName(winner.prize);
-    if(winner.el){
-      var pz = winner.el.querySelector('.pz');
-      if(pz) pz.textContent = winner.prize;
-    }
     setTimeout(function(){ showWin(winner.prize); }, 560);
   }
 
@@ -2887,6 +2887,14 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     stickLock = true;
     stickPicked = i;
 
+    /* 抽的瞬间就把结果定死并写到签背上，翻开来直接就是最终奖名 */
+    stickRound[i] = ensureWinName(stickRound[i]);
+    var backPre = b.querySelector('.stick-back');
+    if(backPre){
+      var lblPre = stickRound[i].replace(/\s*[·•・|｜]\s*/g, '');
+      backPre.textContent = lblPre.length > 11 ? lblPre.slice(0, 11) + '…' : lblPre;
+    }
+
     var all = sticksEl.querySelectorAll('.stick');
     b.classList.add('open', 'picked');
     beep(1180, 0.07, 'triangle', 0.05);
@@ -2906,12 +2914,6 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
 
     setTimeout(function(){
       beep(1560, 0.14, 'triangle', 0.06);
-      stickRound[i] = ensureWinName(stickRound[i]);
-      var back = b.querySelector('.stick-back');
-      if(back){
-        var lbl = stickRound[i].replace(/\s*[·•・|｜]\s*/g, '');
-        back.textContent = lbl.length > 11 ? lbl.slice(0, 11) + '…' : lbl;
-      }
       showWin(stickRound[i]);
 
     }, 900);
@@ -3070,6 +3072,16 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     clearStickFlag();
     var idx = Math.floor(Math.random() * rattleRound.length);
     rattleTimers = [];
+    /* 摇之前就把结果定死并写进签背，摇出来直接就是最终奖名 */
+    rattleRound[idx] = ensureWinName(rattleRound[idx]);
+    (function(){
+      var nd = tubeSticks.querySelector('.rstick[data-i="' + idx + '"]');
+      var rb = nd ? nd.querySelector('.stick-back') : null;
+      if(rb){
+        var rl = rattleRound[idx].replace(/\s*[·•・|｜]\s*/g, '');
+        rb.textContent = rl.length > 10 ? rl.slice(0, 10) + '…' : rl;
+      }
+    })();
     spinBtn.textContent = hadOut ? '签收回筒…' : '摇签中…';
 
     function doShake(){
@@ -3085,14 +3097,6 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
         if(node) node.classList.add('out');
         beep(760, 0.14, 'triangle', 0.06);
 
-        rattleRound[idx] = ensureWinName(rattleRound[idx]);
-        if(node){
-          var rb = node.querySelector('.stick-back');
-          if(rb){
-            var rl = rattleRound[idx].replace(/\s*[·•・|｜]\s*/g, '');
-            rb.textContent = rl.length > 10 ? rl.slice(0, 10) + '…' : rl;
-          }
-        }
         rattleTimers.push(setTimeout(function(){
           pointAtStick(node, rattleRound[idx]);
           rattleLock = false;
@@ -3149,6 +3153,9 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     mboxLock = true;
     mboxDone = true;
     mboxChosen = i;
+    mboxRound[i] = ensureWinName(mboxRound[i]);
+    var mbodyPre = b.querySelector('.mbox-body');
+    if(mbodyPre) mbodyPre.textContent = mboxRound[i];
     var all = mboxesEl.querySelectorAll('.mbox');
     b.classList.add('open', 'picked');
     beep(1200, 0.07, 'triangle', 0.05);
@@ -3164,9 +3171,6 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
       })(all[k], k);
     }
 
-    mboxRound[i] = ensureWinName(mboxRound[i]);
-    var mbody = b.querySelector('.mbox-body');
-    if(mbody) mbody.textContent = mboxRound[i];
     setTimeout(function(){
       mboxLock = false;
       showWin(mboxRound[i]);
@@ -3366,6 +3370,14 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
     eggLock = true;
     eggDone = true;
 
+    /* 砸之前的瞬间就把结果定死并写到蛋面，裂纹/碎片揭开时直接是最终奖名 */
+    eggRound[i] = ensureWinName(eggRound[i]);
+    (function(){
+      var pz = b.querySelector('.prize');
+      if(!pz) return;
+      pz.textContent = eggRound[i];
+    })();
+
     /* 选中的蛋：举锤 → 砸下 → 蛋裂开 */
     b.classList.add('strike', 'picked');
     beep(300, 0.05, 'sawtooth', 0.04);
@@ -3385,7 +3397,6 @@ body[data-theme="candy"] .set-card .set-row + .set-row{ border-top-color:#ffcfe2
         setTimeout(function(){ el.classList.add('reveal'); }, 460 + n * 70);
       })(rest[k], k);
     }
-    eggRound[i] = ensureWinName(eggRound[i]);
     setTimeout(function(){
       eggLock = false;
       showWin(eggRound[i]);
