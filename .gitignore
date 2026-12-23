@@ -16,3 +16,6 @@ venv/
 # 临时/打包产物（按需保留 zip 时可注释掉）
 *.zip
 /tmp/
+
+# 子项目打包产物（build.py 生成，不提交）
+games/*/dist/
